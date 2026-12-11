@@ -26,3 +26,36 @@ Private evaluator sources and operational discovery are not uploaded to this pub
 repository. No hosted consumer-facing verification service is enabled. A checked
 finite model is separate from Rust implementation conformance, sandbox qualification
 of arbitrary Lean workloads and independent operator reproduction.
+
+## Integrity implementation checks
+
+The public `integrity.yml` workflow is a new, explicitly reviewable implementation
+qualification surface under the shared self-reviewed bootstrap authorisation. It
+does not replace or change the protected Bend evaluator. It runs formatting,
+Clippy, unit/integration/property tests, independent Go identity/canonical vectors,
+WASM core compilation, a native build, cargo-deny and cargo-audit. WASM compilation
+is not browser execution conformance. Property tests are not a formal proof or a
+coverage-guided fuzz campaign. Its report explicitly retains these limits.
+
+Application Rust 1.85.1, cargo-deny 0.22.3 and cargo-audit 0.23.0 are pinned.
+Audit tools build/run with separate Rust 1.99.0; they do not change the application
+compiler or lock. The latter tools
+use the advisory database available during the run; their full output is retained.
+Only pinned audit binaries are cached remotely, with their actual version and file
+digests retained in each run. Advisory database contents are not cached by this workflow.
+The application uses the committed Cargo.lock. Missing locks cause an intentional
+failure after printing the generated source lock for review and commitment; they
+never yield qualification success. Locally retrieving that small source file is
+distinct from downloading an evidence archive.
+
+The runner uses read-only repository permissions and no publication/signing secrets.
+It does not execute submitted proof code. The uploaded binary is a candidate build,
+not a signed release. Exact merged revisions must be requalified. Public CI is
+candidate-controlled; bootstrap self-review is disclosed rather than represented
+as independent review or independent operator verification.
+
+The first candidate run `48780531125` passed implementation checks but failed when
+cargo-deny 0.18.3 could not parse a CVSS 4 entry in the live advisory database.
+Its failed evidence is retained. The replacement pins support the current database;
+no advisory entries or acceptance conditions are removed. CLI integration tests also
+run in a network namespace with networking disabled and Cargo offline.

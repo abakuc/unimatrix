@@ -1,0 +1,141 @@
+#![forbid(unsafe_code)]
+use std::{
+    collections::BTreeMap,
+    fs::{self, File, OpenOptions},
+    io::{Read, Write},
+    path::Path,
+};
+use unimatrix_core::*;
+
+struct Failure {
+    code: &'static str,
+    exit: u8,
+}
+impl From<unimatrix_core::Error> for Failure {
+    fn from(e: unimatrix_core::Error) -> Self {
+        Self {
+            code: e.code(),
+            exit: 2,
+        }
+    }
+}
+fn invalid(code: &'static str) -> Failure {
+    Failure { code, exit: 2 }
+}
+fn io_error(_: std::io::Error) -> Failure {
+    Failure {
+        code: "local_io",
+        exit: 4,
+    }
+}
+fn read(path: &Path, limit: usize) -> Result<Vec<u8>, Failure> {
+    if !fs::symlink_metadata(path)
+        .map_err(io_error)?
+        .file_type()
+        .is_file()
+    {
+        return Err(invalid("nonregular_file"));
+    }
+    let file = File::open(path).map_err(io_error)?;
+    let metadata = file.metadata().map_err(io_error)?;
+    if !metadata.is_file() || metadata.len() > limit as u64 {
+        return Err(invalid("file_limit"));
+    }
+    let mut bytes = Vec::new();
+    file.take(limit as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(io_error)?;
+    if bytes.len() > limit {
+        return Err(invalid("file_limit"));
+    }
+    Ok(bytes)
+}
+fn pack(manifest_path: &str, directory: &str, output: &str) -> Result<String, Failure> {
+    let manifest = Manifest::from_json(&read(Path::new(manifest_path), MAX_MANIFEST)?)?;
+    let mut pending = manifest.references();
+    let mut objects = BTreeMap::new();
+    let mut total = 0usize;
+    while let Some(id) = pending.pop() {
+        if objects.contains_key(&id) {
+            continue;
+        }
+        if objects.len() >= MAX_OBJECTS {
+            return Err(invalid("object_count_limit"));
+        }
+        let bytes = read(&Path::new(directory).join(id.filename()), MAX_OBJECT)?;
+        total = total
+            .checked_add(bytes.len())
+            .ok_or(invalid("bundle_limit"))?;
+        if total > MAX_BUNDLE {
+            return Err(invalid("bundle_limit"));
+        }
+        let object = Object::new(id.kind(), bytes)?;
+        if object.id() != id {
+            return Err(invalid("object_digest_mismatch"));
+        }
+        if id.kind() == Kind::Package {
+            pending.extend(Manifest::from_canonical(object.bytes())?.references());
+        }
+        objects.insert(id, object);
+    }
+    let bundle = IntegrityChecked::from_objects(manifest, objects.into_values().collect())?;
+    let encoded = bundle.encode()?;
+    // Never unlink on failure: another process may have replaced the path.
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(output)
+        .map_err(io_error)?;
+    file.write_all(&encoded).map_err(io_error)?;
+    file.sync_all().map_err(io_error)?;
+    Ok(bundle.id().to_string())
+}
+fn report(path: &str, expected: Option<PackageId>, require_math: bool) -> Result<String, Failure> {
+    let bundle = IntegrityChecked::decode(&read(Path::new(path), MAX_BUNDLE)?, expected)?;
+    if require_math {
+        return Err(Failure {
+            code: "checker_unavailable",
+            exit: 3,
+        });
+    }
+    Ok(serde_json::json!({
+        "package": bundle.id().to_string(), "expected_identity_checked": expected.is_some(),
+        "results": {"integrity":"passed", "mathematical":"not_evaluated", "specification":"not_evaluated",
+                    "implementation":"not_evaluated", "empirical":"not_evaluated"}
+    }).to_string())
+}
+fn run(args: &[String]) -> Result<String, Failure> {
+    let a: Vec<&str> = args.iter().map(String::as_str).collect();
+    match a.as_slice() {
+        ["id", kind, path] => Ok(ObjectId::of(kind.parse()?, &read(Path::new(path), MAX_OBJECT)?)?.to_string()),
+        ["pack", manifest, directory, output] => pack(manifest, directory, output),
+        ["inspect", path] => report(path, None, false),
+        ["verify", "--offline", path, "--expect", id] => report(path, Some(id.parse()?), false),
+        ["verify", "--offline", path, "--expect", id, "--require-mathematical"] => report(path, Some(id.parse()?), true),
+        ["--help"] => Ok("unimatrix id KIND FILE\nunimatrix pack MANIFEST OBJECT_DIRECTORY OUTPUT\nunimatrix inspect BUNDLE\nunimatrix verify --offline BUNDLE --expect PACKAGE_ID [--require-mathematical]\nThis build checks integrity only.".into()),
+        _ => Err(invalid("invalid_arguments")),
+    }
+}
+fn main() -> std::process::ExitCode {
+    let args: Result<Vec<_>, _> = std::env::args_os()
+        .skip(1)
+        .map(|s| s.into_string())
+        .collect();
+    let result = args
+        .map_err(|_| invalid("invalid_arguments"))
+        .and_then(|a| run(&a));
+    match result {
+        Ok(output) => match writeln!(std::io::stdout().lock(), "{output}") {
+            Ok(()) => std::process::ExitCode::SUCCESS,
+            Err(_) => std::process::ExitCode::from(4),
+        },
+        Err(e) => {
+            let _ = writeln!(
+                std::io::stderr().lock(),
+                "{}",
+                serde_json::json!({"error": e.code})
+            );
+            std::process::ExitCode::from(e.exit)
+        }
+    }
+}

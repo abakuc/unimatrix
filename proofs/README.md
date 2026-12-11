@@ -1,7 +1,9 @@
 # Proof scope and procedure
 
-Status: finite contract candidate. Parser/compiler/reference checks are not Bend
-proofs. This repository does not claim a proved implementation or runnable verifier.
+Status: the finite admission model has passed the protected Bend gate at the
+bootstrap source revision. Each new candidate must retain its own bound receipt.
+Parser/compiler/reference checks are not Bend proofs. The Rust integrity checker
+is tested separately; no formal implementation proof is claimed.
 
 Use the existing docs/proofs/go evaluator and docs/proofs/portable tool/kernel locks,
 at the protected remote workflow's immutable revision. The manifest here is an explicit new component
