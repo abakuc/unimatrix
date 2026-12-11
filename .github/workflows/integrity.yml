@@ -44,6 +44,7 @@ jobs:
           cargo check -p unimatrix-attestation --locked --target wasm32-unknown-unknown 2>&1 | tee evidence/wasm-attestation.log
           go run conformance/identity.go 2>&1 | tee evidence/go.log
           cargo build --release --locked -p unimatrix 2>&1 | tee evidence/build.log
+          node conformance/signatures.mjs 2>&1 | tee evidence/signatures.log
           sha256sum target/release/unimatrix > evidence/binary.sha256
       - name: Install audit toolchain
         run: rustup toolchain install 1.99.0 --profile minimal
