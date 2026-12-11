@@ -30,7 +30,7 @@ function check(name,packet,expectedExit,expectedOutcome,{sandboxDigest=digest,ev
     : ['unshare','--net','--','runuser','-u','runner','--'];
   const r=spawnSync('sudo',[...prefix,binary,'verify-lean','--offline',packet.bundle,
     '--request',packet.request,'--installation',installation,'--sandbox',sandbox,'--sandbox-sha256',sandboxDigest,
-    '--evidence-directory',evidence],{encoding:'utf8',maxBuffer:1024*1024,timeout:180000});
+    '--evidence-directory',evidence],{env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8'},encoding:'utf8',maxBuffer:1024*1024,timeout:180000});
   writeFileSync(join(root,`native-${name}.log`),`${r.stdout??''}\n${r.stderr??''}`);
   console.log('UNIMATRIX_NATIVE_DIAGNOSTIC '+JSON.stringify({name,exit:r.status,excerpt:`${r.stdout??''}\n${r.stderr??''}`.slice(-4000)}));
   if(r.status!==expectedExit)throw new Error(`native ${name} exit ${r.status}, wanted ${expectedExit}`);
