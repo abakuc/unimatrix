@@ -18,6 +18,10 @@ Refuse root execution. Do not install tools or alter host policy to make it work
 Revalidate the bundle, all expected identities, Lean policy, supported toolchain
 descriptor and complete installation tree. A previous snapshot report is not an
 execution credential. Hash the supplied Bubblewrap executable before using it.
+This adapter accepts only the independently reproduced upstream tree digest
+`4e4581f328acbe658d220627e90356a63656a25b356fc218aeb2acfce67e9e61`, established
+from the checksum-pinned archive by PR #9. A package cannot nominate arbitrary
+checker bytes merely by providing a well-formed descriptor or expected request.
 Materialize only selected proof/statement exports and generated comparator config;
 never execute package source, configuration or dependency artifacts as commands.
 Create every retained file without clobbering and use a private directory. Treat

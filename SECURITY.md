@@ -1,9 +1,11 @@
 # Security status
 
-This repository contains an initial design and contract candidate. It is not an
-operational verification service and has no supported release. Do not use it to
-execute submitted proofs. Public submissions remain disabled by absence of any
-service implementation.
+This repository has no supported release or hosted verification service. Its
+experimental native adapter accepts exported proof data under the explicit local
+operator trust and isolation contract in specs/native-lean-replay.md. It executes
+no submitted source or build configuration. Public submissions remain disabled
+by absence of any service implementation. Qualified finite fixtures do not prove
+absence of parser, kernel or sandbox vulnerabilities.
 
 For sensitive findings, use an established private channel to an Abakuc repository
 maintainer. A dedicated reporting address or GitHub private reporting capability

@@ -319,6 +319,8 @@ mod linux {
         memory: String,
         stdout: Vec<u8>,
         stderr: Vec<u8>,
+        limits: BTreeMap<String, String>,
+        systemd: String,
     }
     struct Job {
         slice: String,
@@ -365,6 +367,7 @@ mod linux {
         uid: u32,
         gid: u32,
     ) -> Result<Observed, Failure> {
+        let systemd = control.command("/usr/bin/systemd", &["--version".into()], false)?;
         let definition = "[Unit]\nDescription=Unimatrix offline exported proof\n[Slice]\nMemoryAccounting=yes\nMemoryMax=1073741824\nMemorySwapMax=0\nTasksAccounting=yes\nTasksMax=64\nCPUAccounting=yes\nCPUQuota=100%\nCPUQuotaPeriodSec=100ms\n";
         private_file(&control.dir.join("slice.unit"), definition.as_bytes())?;
         if Path::new(&job.unit_file).exists() {
@@ -393,15 +396,18 @@ mod linux {
         {
             return Err(unavailable("unexpected_cgroup_path"));
         }
+        let mut limits = BTreeMap::new();
         for (file, value) in [
             ("memory.max", "1073741824"),
             ("memory.swap.max", "0"),
             ("pids.max", "64"),
             ("cpu.max", "100000 100000"),
         ] {
-            if kernel(&job.cgroup, file)? != value {
+            let observed = kernel(&job.cgroup, file)?;
+            if observed != value {
                 return Err(unavailable("aggregate_limit_mismatch"));
             }
+            limits.insert(file.into(), observed);
         }
         let work = control.dir.join("inputs");
         let which = fs::canonicalize("/usr/bin/which").map_err(io_error)?;
@@ -543,6 +549,8 @@ mod linux {
             memory,
             stdout,
             stderr,
+            limits,
+            systemd,
         })
     }
     pub fn verify(
@@ -562,6 +570,13 @@ mod linux {
         let inputs = bundle.bind_check_inputs(expected)?;
         let plan = LeanExportPlan::prepare(&inputs)?;
         let requirement = LeanToolchainRequirement::from_inputs(&inputs)?;
+        // Derived independently from the checksum-pinned upstream archive in PR #9.
+        // Package authors cannot nominate arbitrary executable trees for this adapter.
+        if requirement.tree_sha256()
+            != "4e4581f328acbe658d220627e90356a63656a25b356fc218aeb2acfce67e9e61"
+        {
+            return Err(unavailable("unsupported_runtime_toolchain"));
+        }
         let tree = toolchain::digest(Path::new(installation))?;
         if tree != requirement.tree_sha256() {
             return Err(invalid("toolchain_tree_mismatch"));
@@ -609,10 +624,7 @@ mod linux {
             .map_err(io_error)?
             .read_exact(&mut random)
             .map_err(io_error)?;
-        let token = random
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect::<String>();
+        let token = sha(&random);
         let base = format!("unimatrixreplay{token}");
         let mut job = Job {
             slice: format!("{base}.slice"),
@@ -652,6 +664,8 @@ mod linux {
             "outcome":result.outcome.name(),"results":{"integrity":"passed","mathematical":if accepted{"passed"}else{"inconclusive"},
                 "specification":"not_evaluated","implementation":"not_evaluated","empirical":"not_evaluated"},
             "toolchain_tree_sha256":tree,"sandbox_sha256":sandbox_digest,"adapter_sha256":sha(include_bytes!("replay.rs")),
+            "execution_id":base,"limits":result.limits,"runtime_max_usec":60000000,"stop_grace_usec":1000000,
+            "systemd":result.systemd,"kernel":kernel(Path::new("/proc/sys/kernel"),"osrelease")?,
             "verifier_version":env!("CARGO_PKG_VERSION"),"verifier_sha256":sha(&read(&executable,64*1024*1024)?),
             "supervisor":result.supervisor,"memory_events":result.memory,"stdout_sha256":sha(&result.stdout),"stderr_sha256":sha(&result.stderr),
             "cleanup":"confirmed","quiescence_before_cleanup":true,"cached":false,

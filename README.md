@@ -2,7 +2,7 @@
 
 A network for portable, independently verifiable engineering knowledge.
 
-Status: **Local package integrity implementation candidate; no release yet.**
+Status: **Local package integrity and experimental offline Lean replay; no release yet.**
 Rust and MIT are the implementation decisions. Allium owns behaviour; Bend owns
 formal model verification. Vinculum remains the engineering harness. Unimatrix
 will not require an Abakuc account or service to verify a retained package.
@@ -18,9 +18,11 @@ package offline. Hash validation, mathematical validity, specification mapping,
 implementation correctness and reproduced evidence are separate claims. None is
 established by the presence of a manifest or a successful build alone.
 
-The current CLI checks bounded portable package integrity. It does not execute Bend
-or Lean, validate signatures, or establish mathematical correctness. Requiring a
-mathematical check fails with `checker_unavailable`. There is no public submission
+The default CLI operations check bounded portable package integrity. The explicit
+`verify-lean` adapter replays exported proof data under a Linux supervisor and
+requires independently selected tools and inputs. Signatures are not yet supported.
+Requiring mathematics on the integrity-only command without an explicit runtime
+still fails with `checker_unavailable`. There is no public submission
 endpoint or distributed service. Research and subsequent milestones are not release
 capabilities.
 
@@ -41,8 +43,9 @@ includes parent/dependency packages. Every manifest field is required. See
 [the canonical fixture](conformance/manifest.json) for schema shape; its payloads
 are test strings, not a mathematical proof. Output creation refuses existing files.
 Verification needs no account, network connection or Vinculum installation. That
-statement currently applies to integrity only; independent offline mathematical
-verification is still the first release milestone.
+statement applies to integrity. Native mathematical replay additionally requires
+the supported local toolchain and execution environment described below; the full
+initial release criteria remain incomplete.
 
 For proof-term objects larger than 1 MiB, `id --profile 2` and `pack --profile 2`
 explicitly select the 4 MiB object profile. The complete bundle stays bounded at
@@ -67,3 +70,20 @@ checks a Linux x86-64 installation snapshot against an explicitly selected toolc
 descriptor. It executes no tool and grants no mathematical verdict. See the
 [installation contract](specs/toolchain-installation.md), including its quiescent-tree
 assumption and the distinction between snapshot matching and execution isolation.
+
+Experimental native replay:
+
+```
+unimatrix verify-lean --offline proof.bundle --request request.json \
+  --installation /path/to/lean-4.36.0-linux --sandbox /path/to/bwrap \
+  --sandbox-sha256 <independently-approved-binary-digest> \
+  --evidence-directory /path/to/new-private-directory
+```
+
+Read the [native replay contract](specs/native-lean-replay.md) before use. The
+supported installation tree is pinned; package authors cannot select arbitrary
+checker executables. The local operator must supply a trusted, quiescent Linux
+host with systemd, cgroup v2, user namespaces and noninteractive supervisor
+permissions. No tools or host policy are installed automatically. The command
+retains fresh execution evidence and reports separate verification dimensions.
+Generic checker nonacceptance is inconclusive, not a claim that a theorem is false.
