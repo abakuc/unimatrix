@@ -17,7 +17,18 @@ fn expected(b: &IntegrityChecked) -> ExpectedCheckInputs {
 
 #[test]
 fn selection_binds_every_input_without_mutation() {
-    let (m, objects) = fixture();
+    let (mut m, original) = fixture();
+    let objects: Vec<_> = original
+        .into_iter()
+        .map(|o| Object::new(o.id().kind(), o.id().kind().as_str().as_bytes().to_vec()).unwrap())
+        .collect();
+    m.proofs = vec![ProofId::of(b"proof").unwrap()];
+    m.statements = vec![StatementId::of(b"statement").unwrap()];
+    m.specifications = vec![SpecificationId::of(b"specification").unwrap()];
+    m.policy = PolicyId::of(b"policy").unwrap();
+    m.environment.configuration = ConfigurationId::of(b"configuration").unwrap();
+    m.environment.dependencies = DependencyId::of(b"dependency").unwrap();
+    m.environment.toolchain = ToolchainId::of(b"toolchain").unwrap();
     let b = IntegrityChecked::from_objects(m, objects).unwrap();
     let before = b.encode().unwrap();
     let e = expected(&b);

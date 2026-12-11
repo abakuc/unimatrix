@@ -52,3 +52,7 @@ remain independent of transport profile. See [ADR 0003](docs/adr/0003-proof-term
 Software, original specifications and documentation in this repository are MIT
 licensed. Published knowledge retains its own licensing; see
 [knowledge licensing](docs/knowledge-licensing.md).
+
+The deterministic core also [binds explicit checker inputs](specs/check-input-binding.md)
+to a checked bundle. This selects immutable artifacts against caller requirements;
+it does not execute or approve a mathematical checker.
