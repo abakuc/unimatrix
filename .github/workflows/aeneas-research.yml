@@ -53,6 +53,34 @@ jobs:
           (root/'result.json').write_text(json.dumps(result,indent=2)+'\n')
           print('UNIMATRIX_AENEAS '+json.dumps(result))
           PY
+      - name: Check properties of the generated Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$PWD/aeneas-evidence"
+          proof="$PWD/verification/aeneas/Proofs.lean"
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          printf '%s  %s\n' '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb' "$RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          rm "$RUNNER_TEMP/lean.tar.zst"
+          export PATH="$RUNNER_TEMP/lean-4.36.0-linux/bin:$PATH"
+          cd "$RUNNER_TEMP/aeneas/backends/lean"
+          cp lake-manifest.json "$evidence/lean-dependencies.json"
+          lake exe cache get 2>&1 | tee "$evidence/dependency-cache.log"
+          cmp lake-manifest.json "$evidence/lean-dependencies.json"
+          cp "$evidence/generated/Ledger.lean" Ledger.lean
+          lake env lean -o .lake/build/lib/lean/Ledger.olean Ledger.lean 2>&1 | tee "$evidence/generated-check.log"
+          cp "$proof" PilotProofs.lean
+          lake env lean PilotProofs.lean 2>&1 | tee "$evidence/proof.log"
+          sha256sum Ledger.lean PilotProofs.lean lake-manifest.json > "$evidence/proof-inputs.sha256"
+          python3 - "$evidence" <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path(sys.argv[1]);p=root/'result.json';r=json.loads(p.read_text())
+          r['formal_proof']='generated_function_properties_checked'
+          r['properties']=['transfer_conserves','insufficient_funds_rejected']
+          r['assumptions']='upstream translator and backend semantics, dependencies and Lean kernel'
+          p.write_text(json.dumps(r,indent=2)+'\n');print('UNIMATRIX_AENEAS_PROOF '+json.dumps(r))
+          PY
       - name: Retain research diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
