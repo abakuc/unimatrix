@@ -44,7 +44,7 @@ if (verified.status !== 0) throw new Error('offline transport verification faile
 const report = JSON.parse(verified.stdout);
 if (report.bundle_profile !== 2 || report.results.integrity !== 'passed' || report.results.mathematical !== 'not_evaluated') throw new Error('verification dimensions were conflated');
 const math = call('verify','--offline',bundle,'--expect',expected,'--require-mathematical');
-if (math.status !== 3) throw new Error('unimplemented native mathematical adapter did not fail closed');
+if (math.status !== 3) throw new Error('unspecified mathematical runtime did not fail closed');
 const request = {package:expected,proof,statement,policy,configuration,dependencies,toolchain};
 const requestFile = join(root,'check-request.json'); writeFileSync(requestFile,json(request));
 const prepared = call('prepare-check','--offline',bundle,'--request',requestFile);
@@ -74,6 +74,6 @@ console.log('UNIMATRIX_PREFLIGHT_RESEARCH '+JSON.stringify({source:process.env.G
   native_execution:'not_performed',external_research_replay:replay,production_sandbox:'not_qualified'}));
 const result = {source:process.env.GITHUB_SHA,package:expected,bundle_sha256:createHash('sha256').update(readFileSync(bundle)).digest('hex'),
   verifier_sha256:createHash('sha256').update(readFileSync(binary)).digest('hex'),profile:2,integrity:report.results.integrity,
-  native_mathematical:'not_implemented',specification_mapping:'not_evaluated',scope:'transport fixture; not a qualified ledger specification or implementation'};
+  native_mathematical:'not_performed_by_integrity_command',specification_mapping:'not_evaluated',scope:'transport fixture; not a qualified ledger specification or implementation'};
 writeFileSync(join(root,'transport-result.json'),JSON.stringify(result,null,2)+'\n');
 console.log('UNIMATRIX_TRANSPORT_FIXTURE '+JSON.stringify(result));

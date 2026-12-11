@@ -74,7 +74,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os
-          result = {"source":os.environ["SOURCE"], "integrity_implementation":"tests_passed", "mathematical_verification":"not_implemented", "formal_implementation_proof":"not_evaluated", "wasm":"compilation_only", "independent_operators":0}
+          result = {"source":os.environ["SOURCE"], "integrity_implementation":"tests_passed", "mathematical_verification":"not_evaluated_in_this_job", "formal_implementation_proof":"not_evaluated", "wasm":"compilation_only", "independent_operators":0}
           text = json.dumps(result, sort_keys=True)
           open("evidence/result.json", "w").write(text + "\n")
           print("UNIMATRIX_IMPLEMENTATION " + text)
