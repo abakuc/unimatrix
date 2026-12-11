@@ -27,8 +27,8 @@ to this example's MIT attribution. The package licence therefore preserves both;
 root MIT licensing does not relicense third-party definitions. Test signing seeds
 are public fixtures created outside retained artifacts and removed after use.
 
-All proof executions here are independently configured runs controlled by the same
-operator. There are zero independently established operators. Attached test evidence
+The native proof executions use separately started sandboxes on the same runner
+and under the same operator. Infrastructure diversity is not established. There are zero independently established operators. Attached test evidence
 is submitted and signed claims remain claims; neither is automatically independently
 reproduced. There is no public registry publication, witness or browser result in
 this demonstration. Full artifacts stay with the GitHub run for 30 days.

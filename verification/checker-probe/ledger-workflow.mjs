@@ -12,13 +12,14 @@ const sandbox=resolve(process.env.BWRAP_PROBE_BIN),installation=resolve(toolBin,
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const json=value=>Buffer.from(JSON.stringify(value));
 const cases=[];
-function offline(name,command,args,{cwd=demo,exit=0,fd}={}) {
+function offline(name,command,args,{cwd=demo,exit=0,fd,error}={}) {
   const r=spawnSync('sudo',['unshare','--net','--','runuser','-u','runner','--','env',`PATH=${toolBin}:/usr/bin:/bin`,
     'timeout','180',command,...args],{cwd,env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8'},encoding:'utf8',
     stdio:fd===undefined?undefined:['ignore',fd,'pipe'],maxBuffer:1024*1024,timeout:190000});
   writeFileSync(join(demo,`${name}.log`),`${r.stdout??''}\n${r.stderr??''}`);
   if(r.status!==exit)throw new Error(`${name}: exit ${r.status}: ${r.stderr??''}`);
-  cases.push({name,exit:r.status,network_disabled:true});return r.stdout;
+  if(error && JSON.parse(r.stderr).error!==error)throw new Error(`${name}: unexpected failure reason`);
+  cases.push({name,exit:r.status,network_disabled:true,...(error?{error}: {})});return r.stdout;
 }
 const cli=(name,args,options)=>offline(name,binary,args,options);
 const objects=join(root,'transport-objects');
@@ -119,10 +120,10 @@ try {
   cli('sign-report',['sign-report',join(demo,'execution-final','result.json'),'--request',finalRequestFile,'--key',seed,'--output',envelope]);
   const signature=JSON.parse(cli('verify-report',['verify-report',envelope,'--request',finalRequestFile,'--public-key',publicKey]));
   if(signature.provenance_signature!=='passed'||signature.results.mathematical!=='not_evaluated')throw new Error('signature conflated with mathematics');
-  cli('wrong-report-subject',['verify-report',envelope,'--request',original.requestFile,'--public-key',publicKey],{exit:2});
+  cli('wrong-report-subject',['verify-report',envelope,'--request',original.requestFile,'--public-key',publicKey],{exit:2,error:'report_binding_mismatch'});
 } finally {rmSync(keyDir,{recursive:true,force:true});}
 const result={source:process.env.GITHUB_SHA,original:original.id,fork:fork.package,extended:extended.id,final:final.id,
   subject,original_bundle_sha256:originalHash,portable_bundle_sha256:sha(readFileSync(exported)),lineage_nodes:4,
   mathematical:'fresh native checks accepted original and extended statements',implementation:'test evidence submitted',
-  specification_mapping:'not formally refined',independent_execution_environments:2,independent_operators:0,cases};
+  specification_mapping:'not formally refined',separate_sandbox_executions:2,infrastructure_diversity:'not established',independent_operators:0,cases};
 writeFileSync(join(demo,'result.json'),JSON.stringify(result,null,2)+'\n');console.log('UNIMATRIX_LEDGER_WORKFLOW '+JSON.stringify(result));
