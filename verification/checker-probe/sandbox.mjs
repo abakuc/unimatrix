@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync,unlinkSync,readdirSync,realpathSync} from 'no
 import {resolve,join} from 'node:path';
 import {createHash,randomBytes} from 'node:crypto';
 import {createServer} from 'node:net';
+import {processLimits,replayProfile} from './profile.mjs';
 
 const root = resolve('research-evidence');
 const bin = process.env.LEAN_PROBE_BIN;
@@ -13,16 +14,8 @@ if (!process.env.BWRAP_PROBE_BIN) throw new Error('explicit pinned sandbox tool 
 const bwrap = realpathSync(process.env.BWRAP_PROBE_BIN);
 const which = realpathSync('/usr/bin/which');
 const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex');
-const software = ['/usr','/lib','/lib64'];
-const limits = ['--as=4294967296','--cpu=30','--fsize=8388608','--nofile=128','--nproc=256'];
-const profile = ['--unshare-all','--die-with-parent','--new-session','--clearenv'];
-for (const path of software) profile.push('--ro-bind',path,path);
-profile.push('--dir','/home','--dir','/root','--dir','/run/user','--dir','/var',
-  '--symlink','usr/bin','/bin','--proc','/proc','--dev','/dev',
-  '--size','67108864','--tmpfs','/tmp','--ro-bind',toolchain,'/toolchain',
-  '--dir','/support','--ro-bind',which,'/support/which',
-  '--setenv','PATH','/support:/toolchain/bin:/usr/bin:/bin','--setenv','HOME','/tmp','--setenv','LANG','C.UTF-8',
-  '--setenv','LEAN_NUM_THREADS','1','--setenv','LEAN_STACK_SIZE_KB','65536');
+const limits = processLimits;
+const profile = replayProfile(toolchain, which);
 const sentinel = randomBytes(32).toString('hex');
 const secretPath = join(root,'host-canary-secret');
 writeFileSync(secretPath,sentinel,{flag:'wx',mode:0o600});
