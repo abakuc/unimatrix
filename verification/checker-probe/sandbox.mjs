@@ -17,7 +17,7 @@ const software = ['/usr','/lib','/lib64'];
 const limits = ['--as=4294967296','--cpu=30','--fsize=8388608','--nofile=128','--nproc=256'];
 const profile = ['--unshare-all','--die-with-parent','--new-session','--clearenv'];
 for (const path of software) profile.push('--ro-bind',path,path);
-profile.push('--dir','/home','--dir','/root','--dir','/run/user',
+profile.push('--dir','/home','--dir','/root','--dir','/run/user','--dir','/var',
   '--symlink','usr/bin','/bin','--proc','/proc','--dev','/dev',
   '--size','67108864','--tmpfs','/tmp','--ro-bind',toolchain,'/toolchain',
   '--dir','/support','--ro-bind',which,'/support/which',
@@ -48,7 +48,7 @@ try {
   for (const name of ['valid','weakened']) {
     if(readdirSync(join(root,`offline-${name}`)).some(n=>!allowed.has(n))) throw new Error('unexpected replay project content');
   }
-  const canary = `import os,socket,errno,resource\nassert resource.getrlimit(resource.RLIMIT_AS)[0] == 4294967296\nassert resource.getrlimit(resource.RLIMIT_CPU)[0] == 30\nassert resource.getrlimit(resource.RLIMIT_NPROC)[0] == 256\nassert os.statvfs('/tmp').f_blocks * os.statvfs('/tmp').f_frsize == 67108864\nassert 'UNIMATRIX_SANDBOX_CANARY' not in os.environ\nassert not os.path.exists(${JSON.stringify(secretPath)})\nassert not os.path.exists('/home/runner')\nassert os.listdir('/home') == [] and os.listdir('/root') == [] and os.listdir('/run/user') == []\ntry:\n open('/work/write-denied','w')\n raise AssertionError('project writable')\nexcept OSError as e:\n assert e.errno == errno.EROFS\ntry:\n socket.create_connection(('127.0.0.1',${port}),2).close()\n raise AssertionError('host listener reachable')\nexcept OSError as e:\n assert e.errno in (errno.ECONNREFUSED,errno.ENETUNREACH,errno.EHOSTUNREACH)\nprint('CANARIES_PASSED')\n`;
+  const canary = `import os,socket,errno,resource\nassert resource.getrlimit(resource.RLIMIT_AS)[0] == 4294967296\nassert resource.getrlimit(resource.RLIMIT_CPU)[0] == 30\nassert resource.getrlimit(resource.RLIMIT_NPROC)[0] == 256\nassert os.statvfs('/tmp').f_blocks * os.statvfs('/tmp').f_frsize == 67108864\nassert 'UNIMATRIX_SANDBOX_CANARY' not in os.environ\nassert not os.path.exists(${JSON.stringify(secretPath)})\nassert not os.path.exists('/home/runner')\nassert os.listdir('/home') == [] and os.listdir('/root') == [] and os.listdir('/run/user') == [] and os.listdir('/var') == []\ntry:\n open('/work/write-denied','w')\n raise AssertionError('project writable')\nexcept OSError as e:\n assert e.errno == errno.EROFS\ntry:\n socket.create_connection(('127.0.0.1',${port}),2).close()\n raise AssertionError('host listener reachable')\nexcept OSError as e:\n assert e.errno in (errno.ECONNREFUSED,errno.ENETUNREACH,errno.EHOSTUNREACH)\nprint('CANARIES_PASSED')\n`;
   const c = execute('canaries',dir,['/usr/bin/python3','-c',canary]);
   if(c.exit!==0 || !c.text.includes('CANARIES_PASSED')) throw new Error('sandbox canaries failed');
   const results = {};

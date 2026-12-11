@@ -60,3 +60,9 @@ Bubblewrap could not create /home after binding its root read-only. Create empty
 assert they contain no host content. Do not bind host directories or make the
 root writable. Preserve the failure as infrastructure setup: the comparator's
 "kernel rejected" wrapper message and exit 1 alone do not establish proof invalidity.
+
+Run 48797678926 identified the remaining absent /var mount point. Review of pinned
+Lake/CLI/Check.lean's complete buildSandboxArgs and forbiddenPaths lists confirms
+that /home, /root, /run/user, /tmp, /dev, /proc, /run and /var are required targets.
+Add empty /var and assert it has no host contents; /run already exists as the parent
+of /run/user. No host directory is introduced and no required check is removed.
