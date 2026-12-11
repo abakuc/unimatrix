@@ -53,3 +53,10 @@ executes `which`, whose distribution symlink traverses the intentionally absent
 and put that directory first on PATH. Record its hash. Do not expose host /etc
 or remove the upstream sandbox check. The built-in checker also uses nested
 namespaces; the outer tmpfs bound is not aggregate disk/memory accounting.
+
+Run 48797287466 passed canaries and reached the built-in kernel, but the inner
+Bubblewrap could not create /home after binding its root read-only. Create empty
+/home, /root and /run/user mount-point directories in the outer namespace, and
+assert they contain no host content. Do not bind host directories or make the
+root writable. Preserve the failure as infrastructure setup: the comparator's
+"kernel rejected" wrapper message and exit 1 alone do not establish proof invalidity.
