@@ -35,6 +35,10 @@ for (const [name, solution] of Object.entries(fixtures)) {
   writeFileSync(join(dir,'Challenge.lean'), challenge);
   writeFileSync(join(dir,'Solution.lean'), solution);
   writeFileSync(join(dir,'config.json'), JSON.stringify({challenge_module:'Challenge',solution_module:'Solution',theorem_names:['transfer_preserves_balance'],permitted_axioms:['propext','Quot.sound','Classical.choice']}));
+  // Generate the dependency manifest from our data-only, dependency-free lakefile.
+  // Do not compile submitted source outside the comparator sandbox.
+  const prepared = execute(`${name}-manifest`, ['update'], dir);
+  if (prepared.exit !== 0) throw new Error('research dependency manifest preparation failed');
   const result = execute(name, ['comparator','--config','config.json'], dir);
   results[name] = {exit:result.exit,signal:result.signal,error:result.error, accepted:result.exit === 0 && result.text.includes('Your solution is okay!')};
 }
