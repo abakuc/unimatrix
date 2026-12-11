@@ -1,7 +1,6 @@
 import Ledger
 open Aeneas Aeneas.Std
 open unimatrix_ledger_pilot
-set_option pp.width 1000
 
 -- This theorem concerns the generated function, not a manually rewritten model.
 theorem transfer_conserves
