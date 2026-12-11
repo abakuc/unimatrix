@@ -4,11 +4,13 @@
 mod bundle;
 mod check_inputs;
 mod id;
+mod lean_plan;
 mod manifest;
 
 pub use bundle::{IntegrityChecked, Object};
-pub use check_inputs::{BoundCheckInputs, ExpectedCheckInputs};
+pub use check_inputs::{BoundCheckInputs, ExpectedCheckInputs, MAX_CHECK_REQUEST};
 pub use id::*;
+pub use lean_plan::{LeanExportPlan, MAX_LEAN_POLICY};
 pub use manifest::{Environment, EvidenceBinding, Licence, Manifest};
 
 pub const MAX_BUNDLE: usize = 16 * 1024 * 1024;

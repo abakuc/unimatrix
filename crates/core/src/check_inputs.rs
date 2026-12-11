@@ -1,7 +1,11 @@
 use crate::*;
+use serde::{Deserialize, Serialize};
+
+pub const MAX_CHECK_REQUEST: usize = 4096;
 
 /// Caller-selected requirements. These identifiers confer no trust by themselves.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct ExpectedCheckInputs {
     pub package: PackageId,
     pub proof: ProofId,
@@ -97,5 +101,15 @@ impl IntegrityChecked {
             dependencies: bytes(expected.dependencies.object_id())?,
             toolchain: bytes(expected.toolchain.object_id())?,
         })
+    }
+}
+
+impl ExpectedCheckInputs {
+    /// Parse requirements only; the result carries no verification authority.
+    pub fn from_json(bytes: &[u8]) -> Result<Self, Error> {
+        if bytes.len() > MAX_CHECK_REQUEST {
+            return Err(Error("request_limit"));
+        }
+        serde_json::from_slice(bytes).map_err(|_| Error("invalid_check_request"))
     }
 }

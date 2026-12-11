@@ -117,6 +117,19 @@ fn report(path: &str, expected: Option<PackageId>, require_math: bool) -> Result
                     "implementation":"not_evaluated", "empirical":"not_evaluated"}
     }).to_string())
 }
+fn prepare_check(path: &str, request: &str) -> Result<String, Failure> {
+    let expected = ExpectedCheckInputs::from_json(&read(Path::new(request), MAX_CHECK_REQUEST)?)?;
+    let bundle =
+        IntegrityChecked::decode(&read(Path::new(path), MAX_BUNDLE)?, Some(expected.package))?;
+    let inputs = bundle.bind_check_inputs(expected)?;
+    let plan = LeanExportPlan::prepare(&inputs)?;
+    let configuration: serde_json::Value = serde_json::from_str(plan.comparator_configuration())
+        .map_err(|_| invalid("invalid_lean_policy"))?;
+    Ok(serde_json::json!({"schema":"unimatrix.lean-export-preflight.v1", "expected":plan.expected(),
+        "comparator_configuration":configuration, "execution":"not_performed",
+        "results":{"integrity":"passed","mathematical":"not_evaluated", "specification":"not_evaluated",
+        "implementation":"not_evaluated","empirical":"not_evaluated"}}).to_string())
+}
 fn run(args: &[String]) -> Result<String, Failure> {
     let a: Vec<&str> = args.iter().map(String::as_str).collect();
     match a.as_slice() {
@@ -124,10 +137,11 @@ fn run(args: &[String]) -> Result<String, Failure> {
         ["id", "--profile", "2", kind, path] => Ok(ObjectId::of_with_profile(BundleProfile::ProofTerms, kind.parse()?, &read(Path::new(path), MAX_PROOF_TERM_OBJECT)?)?.to_string()),
         ["pack", manifest, directory, output] => pack(BundleProfile::Compact, manifest, directory, output),
         ["pack", "--profile", "2", manifest, directory, output] => pack(BundleProfile::ProofTerms, manifest, directory, output),
+        ["prepare-check", "--offline", path, "--request", request] => prepare_check(path, request),
         ["inspect", path] => report(path, None, false),
         ["verify", "--offline", path, "--expect", id] => report(path, Some(id.parse()?), false),
         ["verify", "--offline", path, "--expect", id, "--require-mathematical"] => report(path, Some(id.parse()?), true),
-        ["--help"] => Ok("unimatrix id [--profile 2] KIND FILE\nunimatrix pack [--profile 2] MANIFEST OBJECT_DIRECTORY OUTPUT\nunimatrix inspect BUNDLE\nunimatrix verify --offline BUNDLE --expect PACKAGE_ID [--require-mathematical]\nThis build checks integrity only.".into()),
+        ["--help"] => Ok("unimatrix id [--profile 2] KIND FILE\nunimatrix pack [--profile 2] MANIFEST OBJECT_DIRECTORY OUTPUT\nunimatrix inspect BUNDLE\nunimatrix verify --offline BUNDLE --expect PACKAGE_ID [--require-mathematical]\nunimatrix prepare-check --offline BUNDLE --request REQUEST_JSON\nThis build checks integrity and prepares inputs only.".into()),
         _ => Err(invalid("invalid_arguments")),
     }
 }
