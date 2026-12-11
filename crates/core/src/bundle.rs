@@ -25,6 +25,11 @@ impl Object {
 }
 
 /// Only integrity is checked. Cannot be deserialised or constructed unchecked.
+///
+/// Persisted claims must be checked again, not deserialised into this state:
+/// ```compile_fail
+/// let state: unimatrix_core::IntegrityChecked = serde_json::from_str("{}").unwrap();
+/// ```
 #[derive(Debug)]
 pub struct IntegrityChecked {
     id: PackageId,
