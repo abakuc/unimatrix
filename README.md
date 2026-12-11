@@ -20,7 +20,8 @@ established by the presence of a manifest or a successful build alone.
 
 The default CLI operations check bounded portable package integrity. The explicit
 `verify-lean` adapter replays exported proof data under a Linux supervisor and
-requires independently selected tools and inputs. Signatures are not yet supported.
+requires independently selected tools and inputs. Separate report-signing commands
+authenticate supplied claims without reproducing them.
 Requiring mathematics on the integrity-only command without an explicit runtime
 still fails with `checker_unavailable`. There is no public submission
 endpoint or distributed service. Research and subsequent milestones are not release
@@ -87,3 +88,10 @@ host with systemd, cgroup v2, user namespaces and noninteractive supervisor
 permissions. No tools or host policy are installed automatically. The command
 retains fresh execution evidence and reports separate verification dimensions.
 Generic checker nonacceptance is inconclusive, not a claim that a theorem is false.
+
+`sign-report`, `export-public-key` and `verify-report` provide bounded DSSE/Ed25519
+report provenance. Signing is a separate key-holder endorsement; it executes no
+proof. Verification checks an independently selected public key and all seven
+expected input identifiers, leaving mathematics not evaluated. See the
+[signature contract](specs/report-signatures.md) for raw key formats, file protection,
+commands and the explicit absence of freshness, revocation and operator-policy checks.
