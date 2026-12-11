@@ -37,6 +37,10 @@ jobs:
           rustup toolchain install 1.85.1 --profile minimal
           cargo build --release --locked -p unimatrix
           node verification/checker-probe/package.mjs
+      - name: Probe minimal read-only export replay boundary
+        env:
+          LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
+        run: node verification/checker-probe/sandbox.mjs
       - name: Retain research diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
