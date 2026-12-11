@@ -45,3 +45,11 @@ is set. The replay profile now explicitly uses LEAN_NUM_THREADS=1 and
 LEAN_STACK_SIZE_KB=65536 (64 MiB), supported by those pinned runtime sources.
 The address-space, process and CPU limits are unchanged. This is a documented
 resource configuration adjustment, not a mathematical failure or removed check.
+
+Run 48796719969 passed the stronger access/resource canaries and started Lean,
+but upstream checker setup could not resolve Bubblewrap: its whichExe helper
+executes `which`, whose distribution symlink traverses the intentionally absent
+/etc/alternatives directory. Bind only the resolved software file at /support/which
+and put that directory first on PATH. Record its hash. Do not expose host /etc
+or remove the upstream sandbox check. The built-in checker also uses nested
+namespaces; the outer tmpfs bound is not aggregate disk/memory accounting.

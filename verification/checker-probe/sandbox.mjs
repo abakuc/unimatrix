@@ -11,6 +11,7 @@ if (!bin) throw new Error('explicit toolchain required');
 const toolchain = realpathSync(resolve(bin,'..'));
 if (!process.env.BWRAP_PROBE_BIN) throw new Error('explicit pinned sandbox tool required');
 const bwrap = realpathSync(process.env.BWRAP_PROBE_BIN);
+const which = realpathSync('/usr/bin/which');
 const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex');
 const software = ['/usr','/lib','/lib64'];
 const limits = ['--as=4294967296','--cpu=30','--fsize=8388608','--nofile=128','--nproc=256'];
@@ -18,7 +19,8 @@ const profile = ['--unshare-all','--die-with-parent','--new-session','--clearenv
 for (const path of software) profile.push('--ro-bind',path,path);
 profile.push('--symlink','usr/bin','/bin','--proc','/proc','--dev','/dev',
   '--size','67108864','--tmpfs','/tmp','--ro-bind',toolchain,'/toolchain',
-  '--setenv','PATH','/toolchain/bin:/usr/bin:/bin','--setenv','HOME','/tmp','--setenv','LANG','C.UTF-8',
+  '--dir','/support','--ro-bind',which,'/support/which',
+  '--setenv','PATH','/support:/toolchain/bin:/usr/bin:/bin','--setenv','HOME','/tmp','--setenv','LANG','C.UTF-8',
   '--setenv','LEAN_NUM_THREADS','1','--setenv','LEAN_STACK_SIZE_KB','65536');
 const sentinel = randomBytes(32).toString('hex');
 const secretPath = join(root,'host-canary-secret');
@@ -59,7 +61,7 @@ try {
   }
   const result = {source:process.env.GITHUB_SHA,scope:'reviewed replay experiment; not production sandbox qualification',
     canaries:'passed',host_network_positive_control:'passed',results,profile,limits,
-    identities:{bubblewrap:hash(bwrap),bubblewrap_source:'sha256:0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d',prlimit:hash('/usr/bin/prlimit'),lake:hash(join(toolchain,'bin/lake')),
+    identities:{bubblewrap:hash(bwrap),bubblewrap_source:'sha256:0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d',which:hash(which),prlimit:hash('/usr/bin/prlimit'),lake:hash(join(toolchain,'bin/lake')),
       configuration:hash(join(dir,'native-config.json')),challenge:hash(join(dir,'challenge.export')),solution:hash(join(dir,'solution.export'))},
     limitations:['per-process limits, not aggregate accounting','descendant cleanup after timeout unqualified','adversarial parser/resource cases pending','host/kernel/system libraries remain trusted']};
   writeFileSync(join(root,'sandbox-result.json'),JSON.stringify(result,null,2)+'\n');
