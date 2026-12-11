@@ -7,7 +7,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-unimatrix-core = { path = "../../crates/core" }
+unimatrix-core = { path = "../../crates/core", version = "=0.1.0" }
 serde_json.workspace = true
 
 [lints]

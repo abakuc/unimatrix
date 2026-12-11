@@ -41,6 +41,8 @@ Application Rust 1.85.1, cargo-deny 0.22.3 and cargo-audit 0.23.0 are pinned.
 Audit tools build/run with separate Rust 1.99.0; they do not change the application
 compiler or lock. The latter tools
 use the advisory database available during the run; their full output is retained.
+Only pinned audit binaries are cached remotely, with their actual version and file
+digests retained in each run. Advisory database contents are not cached by this workflow.
 The application uses the committed Cargo.lock. Missing locks cause an intentional
 failure after printing the generated source lock for review and commitment; they
 never yield qualification success. Locally retrieving that small source file is

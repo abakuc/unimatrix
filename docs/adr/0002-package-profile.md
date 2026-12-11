@@ -45,11 +45,16 @@ levels, 128 bytes per identifier and 4096 bytes per metadata string. Parse lengt
 before slicing/allocation. All failures are fallible, without unsafe code or panics.
 Filesystem paths belong exclusively to the CLI adapter.
 
-The initial dependencies are pinned serde 1.0.228, serde_json 1.0.145 and sha2 0.10.9,
+The initial dependencies are pinned serde 1.0.228, serde_json 1.0.157 and sha2 0.10.9,
 selected for Rust1.85.1 compatibility and a small established dependency graph.
 Property tests use proptest 1.6.0. The remotely generated Cargo.lock, cargo-deny and
 vulnerability checks are mandatory before accepting implementation. Third-party
 licences retain their terms; no third-party source is copied here.
+
+Remote run 48781568949 rejected the original serde_json 1.0.145 pin against
+RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659. Upgrade rather than
+adding advisory exceptions, even though the restricted manifest does not use
+RawValue or boolean-key maps. Regenerate and review Cargo.lock on the runner.
 
 Reference: https://www.rfc-editor.org/rfc/rfc8785.txt. This profile does not determine
 SPDX compatibility, publication rights, semantic theorem identity or axiom safety.
