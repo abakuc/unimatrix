@@ -95,3 +95,15 @@ proof. Verification checks an independently selected public key and all seven
 expected input identifiers, leaving mathematics not evaluated. See the
 [signature contract](specs/report-signatures.md) for raw key formats, file protection,
 commands and the explicit absence of freshness, revocation and operator-policy checks.
+
+Local contributions preserve immutable history:
+
+```
+unimatrix fork --offline parent.bundle --expect PACKAGE_ID --name 'Community fork' --output fork.bundle
+unimatrix evidence add --offline fork.bundle --expect FORK_ID --subject SUBJECT_ID --file evidence.json --output child.bundle
+unimatrix lineage --offline child.bundle --expect CHILD_ID
+```
+
+Each child retains its parent and licence attribution; attached evidence is
+submitted, not reproduced. Outputs are new private files. No publication, approval
+or mathematical verification is implied. See the [contribution contract](specs/local-contributions.md).

@@ -1,0 +1,46 @@
+-- allium: 3
+-- Preservation and integrity are adapter assumptions.
+enum Flag { no | yes }
+entity Contribution {
+    admitted: Flag
+    parent: Flag
+    licence: Flag
+    integrity: Flag
+    mathematical: Flag
+}
+given { item: Contribution }
+rule RecordContribution {
+    when: RecordContribution(parent, licence, integrity)
+    requires: parent = yes
+    requires: licence = yes
+    requires: integrity = yes
+    ensures: item.admitted = yes
+    ensures: item.parent = parent
+    ensures: item.licence = licence
+    ensures: item.integrity = integrity
+    ensures: item.mathematical = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.admitted = no
+    ensures: item.parent = no
+    ensures: item.licence = no
+    ensures: item.integrity = no
+    ensures: item.mathematical = no
+}
+invariant ContributionPreservesParent { item.admitted = no or item.parent = yes }
+invariant ContributionPreservesLicence { item.admitted = no or item.licence = yes }
+invariant ContributionNeedsIntegrity { item.admitted = no or item.integrity = yes }
+invariant ContributionDoesNotAdmitMathematics { item.mathematical = no }
+surface LocalContribution {
+    facing view: Contribution
+    exposes:
+        view.admitted
+        view.parent
+        view.licence
+        view.integrity
+        view.mathematical
+    provides:
+        RecordContribution(parent: Flag, licence: Flag, integrity: Flag)
+        Reset()
+}

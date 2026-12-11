@@ -70,5 +70,38 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-local-contribution",
+    "repo": "unimatrix",
+    "source": "specs/allium/local-contribution.allium",
+    "initial": "specs/allium/local-contribution.initial.json",
+    "source_sha256": "sha256:0d93501a1154ab90049e68c538f53955c3b7bb996c5a45d01b443f939bfe91af",
+    "initial_sha256": "sha256:53f9e0ec5bafe9ec9f0b2f24f523a261e81cfce8447dffd28f54c2af8ec750b9",
+    "required_yes": {
+      "RecordContribution": [
+        "parent",
+        "licence",
+        "integrity"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "RecordContribution",
+        "remove": "    requires: parent = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "RecordContribution",
+        "remove": "    requires: licence = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "RecordContribution",
+        "remove": "    requires: integrity = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]
