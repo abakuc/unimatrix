@@ -101,7 +101,7 @@ async function runCase(name,{memory=1073741824,pids=64,quota=100,seconds=60,mode
       '--property=LogRateLimitIntervalSec=1s','--property=LogRateLimitBurst=100','--',...exec]);
     record.launcher_returned=true;
     let terminal;
-    for(let i=0;i<750;i++) {
+    while(Date.now()-start < (seconds+15)*1000) {
       const state=properties(service);
       if(state.ActiveState==='failed' || (state.ActiveState==='active' && state.SubState==='exited')) { terminal=state;break; }
       if(state.ActiveState==='inactive') throw new Error('service disappeared without retained terminal state');
@@ -109,8 +109,13 @@ async function runCase(name,{memory=1073741824,pids=64,quota=100,seconds=60,mode
     }
     if(!terminal) throw new Error('supervisor terminal result unavailable within bound');
     record.elapsed_ms=Date.now()-start; record.supervisor=terminal;
+    const objectPath='/org/freedesktop/systemd1/unit/'+service.replace('.', '_2e');
+    const runtime=privileged('/usr/bin/busctl',['get-property','org.freedesktop.systemd1',objectPath,'org.freedesktop.systemd1.Service','RuntimeMaxUSec']);
+    const stopGrace=privileged('/usr/bin/busctl',['get-property','org.freedesktop.systemd1',objectPath,'org.freedesktop.systemd1.Service','TimeoutStopUSec']);
+    record.deadline_usec=runtime; record.stop_grace_usec=stopGrace;
+    if(runtime!==`t ${seconds*1000000}` || stopGrace!=='t 1000000') throw new Error('supervisor deadline/grace differs');
     if(terminal.KillMode!=='control-group' || terminal.SendSIGKILL!=='yes' || terminal.OOMPolicy!=='kill' ||
-      terminal.Delegate!=='no' || terminal.NoNewPrivileges!=='yes' || terminal.User!==String(process.getuid()))
+      terminal.Delegate!=='no' || terminal.NoNewPrivileges!=='yes' || terminal.User!==String(process.getuid()) || terminal.Group!==String(process.getgid()))
       throw new Error('supervisor enforcement properties differ');
     // Never force-stop first and then pretend the service deadline cleaned up.
     await quiescent(cgroup); record.quiescence_before_cleanup=true;

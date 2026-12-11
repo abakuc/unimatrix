@@ -59,14 +59,29 @@ if mode == "cpu":
 
 if mode in ("timeout", "supervisor-timeout"):
     signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    ready_read, ready_write = os.pipe()
     pid = os.fork()
     if pid == 0:
+        os.close(ready_read)
         os.setsid()
+        assert os.getsid(0) == os.getpid()
+        os.write(ready_write, b"C")
         grandchild = os.fork()
         if grandchild == 0:
             os.setsid()
+            assert os.getsid(0) == os.getpid()
+            os.write(ready_write, b"G")
+        os.close(ready_write)
         while True:
             signal.pause()
+    os.close(ready_write)
+    ready = b""
+    while len(ready) < 2:
+        part = os.read(ready_read, 2 - len(ready))
+        assert part
+        ready += part
+    os.close(ready_read)
+    assert ready == b"CG"
     print("DESCENDANTS_READY", flush=True)
     while True:
         signal.pause()
