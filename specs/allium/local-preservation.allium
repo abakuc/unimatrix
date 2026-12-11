@@ -1,0 +1,46 @@
+-- allium: 3
+-- Filesystem and identity facts are checked by runtime adapters.
+enum Flag { no | yes }
+entity Preservation {
+    stored: Flag
+    integrity: Flag
+    binding: Flag
+    private: Flag
+    mathematical: Flag
+}
+given { item: Preservation }
+rule RecordStorage {
+    when: RecordStorage(integrity, binding, private)
+    requires: integrity = yes
+    requires: binding = yes
+    requires: private = yes
+    ensures: item.stored = yes
+    ensures: item.integrity = integrity
+    ensures: item.binding = binding
+    ensures: item.private = private
+    ensures: item.mathematical = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.stored = no
+    ensures: item.integrity = no
+    ensures: item.binding = no
+    ensures: item.private = no
+    ensures: item.mathematical = no
+}
+invariant StorageNeedsIntegrity { item.stored = no or item.integrity = yes }
+invariant StorageNeedsBinding { item.stored = no or item.binding = yes }
+invariant StorageNeedsPrivateBoundary { item.stored = no or item.private = yes }
+invariant StorageDoesNotAdmitMathematics { item.mathematical = no }
+surface LocalPreservation {
+    facing view: Preservation
+    exposes:
+        view.stored
+        view.integrity
+        view.binding
+        view.private
+        view.mathematical
+    provides:
+        RecordStorage(integrity: Flag, binding: Flag, private: Flag)
+        Reset()
+}

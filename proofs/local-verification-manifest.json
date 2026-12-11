@@ -103,5 +103,38 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-local-preservation",
+    "repo": "unimatrix",
+    "source": "specs/allium/local-preservation.allium",
+    "initial": "specs/allium/local-preservation.initial.json",
+    "source_sha256": "sha256:1d6baf1bb23225e215da1be08c14fff84cd24b6056a9fcdd6c67f01c111f67e8",
+    "initial_sha256": "sha256:72457706859bfbece121f3aa1199888b14d85eb350bb35bfd8f33813d558f436",
+    "required_yes": {
+      "RecordStorage": [
+        "integrity",
+        "binding",
+        "private"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "RecordStorage",
+        "remove": "    requires: integrity = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "RecordStorage",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "RecordStorage",
+        "remove": "    requires: private = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

@@ -380,3 +380,158 @@ fn offline_contributions_preserve_history_and_do_not_qualify_evidence() {
         );
     }
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn content_addressed_preservation_revalidates_bytes_and_never_overwrites() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = Temp::new();
+    let (manifest, objects) = fixture::fixture();
+    let checked = IntegrityChecked::from_objects(manifest, objects).unwrap();
+    let id = checked.id().to_string();
+    let bytes = checked.encode().unwrap();
+    fs::write(dir.0.join("input.bundle"), &bytes).unwrap();
+    assert!(run(&dir, &["store", "init", "store"]).status.success());
+    assert_eq!(
+        run(&dir, &["store", "init", "store"]).status.code(),
+        Some(4)
+    );
+    let args = [
+        "pin",
+        "--offline",
+        "input.bundle",
+        "--expect",
+        &id,
+        "--store",
+        "store",
+    ];
+    for outcome in ["stored", "existing_valid"] {
+        let result = run(&dir, &args);
+        assert!(result.status.success(), "{result:?}");
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert_eq!(report["storage"], outcome);
+        assert_eq!(report["results"]["mathematical"], "not_evaluated");
+    }
+    let stored = dir
+        .0
+        .join("store")
+        .join(format!("{}.bundle", checked.id().object_id().filename()));
+    assert_eq!(
+        fs::metadata(&stored).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+    assert_eq!(
+        fs::metadata(dir.0.join("store"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o700
+    );
+    for command in ["pull", "export"] {
+        let output = format!("{command}.bundle");
+        let args = [command, &id, "--store", "store", "--output", &output];
+        assert!(run(&dir, &args).status.success());
+        assert_eq!(run(&dir, &args).status.code(), Some(4));
+        assert_eq!(fs::read(dir.0.join(&output)).unwrap(), bytes);
+    }
+    fs::write(&stored, b"interrupted or tampered storage").unwrap();
+    assert_eq!(run(&dir, &args).status.code(), Some(2));
+    assert_eq!(
+        fs::read(&stored).unwrap(),
+        b"interrupted or tampered storage"
+    );
+    assert_eq!(
+        run(
+            &dir,
+            &[
+                "pull",
+                &id,
+                "--store",
+                "store",
+                "--output",
+                "invalid.bundle"
+            ]
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert!(!dir.0.join("invalid.bundle").exists());
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn preservation_rejects_unsafe_boundaries_and_substitution() {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+    let dir = Temp::new();
+    let (manifest, objects) = fixture::fixture();
+    let checked = IntegrityChecked::from_objects(manifest, objects).unwrap();
+    let id = checked.id().to_string();
+    let bytes = checked.encode().unwrap();
+    fs::write(dir.0.join("input.bundle"), &bytes).unwrap();
+    assert!(run(&dir, &["store", "init", "store"]).status.success());
+    let wrong = PackageId::of(b"different").unwrap().to_string();
+    assert_eq!(
+        run(
+            &dir,
+            &[
+                "pin",
+                "--offline",
+                "input.bundle",
+                "--expect",
+                &wrong,
+                "--store",
+                "store"
+            ]
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert_eq!(fs::read_dir(dir.0.join("store")).unwrap().count(), 0);
+    symlink("store", dir.0.join("store-link")).unwrap();
+    assert_eq!(
+        run(
+            &dir,
+            &[
+                "pin",
+                "--offline",
+                "input.bundle",
+                "--expect",
+                &id,
+                "--store",
+                "store-link"
+            ]
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    fs::set_permissions(dir.0.join("store"), fs::Permissions::from_mode(0o755)).unwrap();
+    let pin = [
+        "pin",
+        "--offline",
+        "input.bundle",
+        "--expect",
+        &id,
+        "--store",
+        "store",
+    ];
+    assert_eq!(run(&dir, &pin).status.code(), Some(2));
+    fs::set_permissions(dir.0.join("store"), fs::Permissions::from_mode(0o700)).unwrap();
+    let stored = dir
+        .0
+        .join("store")
+        .join(format!("{}.bundle", checked.id().object_id().filename()));
+    symlink("../input.bundle", &stored).unwrap();
+    assert_eq!(run(&dir, &pin).status.code(), Some(4));
+    assert_eq!(fs::read(dir.0.join("input.bundle")).unwrap(), bytes);
+    fs::remove_file(&stored).unwrap();
+    assert!(run(&dir, &pin).status.success());
+    fs::hard_link(&stored, dir.0.join("linked")).unwrap();
+    assert_eq!(run(&dir, &pin).status.code(), Some(2));
+    fs::remove_file(dir.0.join("linked")).unwrap();
+    fs::set_permissions(&stored, fs::Permissions::from_mode(0o644)).unwrap();
+    assert_eq!(run(&dir, &pin).status.code(), Some(2));
+}

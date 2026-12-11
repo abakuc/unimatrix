@@ -46,3 +46,7 @@ implementation-semantics experiment. Its generated-function theorems do not repl
 these protected Bend model checks, nor establish refinement of the production Rust
 crates. Exact inputs, allowed axioms and negative mutation results must accompany
 any claim about that pilot.
+
+Local preservation adds a finite admission projection and three guard-removal
+controls. Filesystem isolation and crash semantics are adapter assumptions,
+not established by that model. Reset does not authorize deleting stored history.
