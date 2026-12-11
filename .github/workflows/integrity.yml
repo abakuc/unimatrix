@@ -63,6 +63,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          cargo +1.99.0 deny --version | tee evidence/deny-version.txt
+          cargo +1.99.0 audit --version | tee evidence/audit-version.txt
+          sha256sum "$(command -v cargo-deny)" "$(command -v cargo-audit)" > evidence/audit-tools.sha256
           cargo +1.99.0 deny --locked check 2>&1 | tee evidence/deny.log
           cargo +1.99.0 audit --json > evidence/audit.json
       - name: Record scoped result
