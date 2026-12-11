@@ -50,7 +50,12 @@ fn read(path: &Path, limit: usize) -> Result<Vec<u8>, Failure> {
     }
     Ok(bytes)
 }
-fn pack(manifest_path: &str, directory: &str, output: &str) -> Result<String, Failure> {
+fn pack(
+    profile: BundleProfile,
+    manifest_path: &str,
+    directory: &str,
+    output: &str,
+) -> Result<String, Failure> {
     let manifest = Manifest::from_json(&read(Path::new(manifest_path), MAX_MANIFEST)?)?;
     let mut pending = manifest.references();
     let mut objects = BTreeMap::new();
@@ -62,14 +67,17 @@ fn pack(manifest_path: &str, directory: &str, output: &str) -> Result<String, Fa
         if objects.len() >= MAX_OBJECTS {
             return Err(invalid("object_count_limit"));
         }
-        let bytes = read(&Path::new(directory).join(id.filename()), MAX_OBJECT)?;
+        let bytes = read(
+            &Path::new(directory).join(id.filename()),
+            profile.object_limit(),
+        )?;
         total = total
             .checked_add(bytes.len())
             .ok_or(invalid("bundle_limit"))?;
         if total > MAX_BUNDLE {
             return Err(invalid("bundle_limit"));
         }
-        let object = Object::new(id.kind(), bytes)?;
+        let object = Object::new_with_profile(profile, id.kind(), bytes)?;
         if object.id() != id {
             return Err(invalid("object_digest_mismatch"));
         }
@@ -78,7 +86,11 @@ fn pack(manifest_path: &str, directory: &str, output: &str) -> Result<String, Fa
         }
         objects.insert(id, object);
     }
-    let bundle = IntegrityChecked::from_objects(manifest, objects.into_values().collect())?;
+    let bundle = IntegrityChecked::from_objects_with_profile(
+        profile,
+        manifest,
+        objects.into_values().collect(),
+    )?;
     let encoded = bundle.encode()?;
     // Never unlink on failure: another process may have replaced the path.
     let mut file = OpenOptions::new()
@@ -100,6 +112,7 @@ fn report(path: &str, expected: Option<PackageId>, require_math: bool) -> Result
     }
     Ok(serde_json::json!({
         "package": bundle.id().to_string(), "expected_identity_checked": expected.is_some(),
+        "bundle_profile": bundle.profile().number(),
         "results": {"integrity":"passed", "mathematical":"not_evaluated", "specification":"not_evaluated",
                     "implementation":"not_evaluated", "empirical":"not_evaluated"}
     }).to_string())
@@ -108,11 +121,13 @@ fn run(args: &[String]) -> Result<String, Failure> {
     let a: Vec<&str> = args.iter().map(String::as_str).collect();
     match a.as_slice() {
         ["id", kind, path] => Ok(ObjectId::of(kind.parse()?, &read(Path::new(path), MAX_OBJECT)?)?.to_string()),
-        ["pack", manifest, directory, output] => pack(manifest, directory, output),
+        ["id", "--profile", "2", kind, path] => Ok(ObjectId::of_with_profile(BundleProfile::ProofTerms, kind.parse()?, &read(Path::new(path), MAX_PROOF_TERM_OBJECT)?)?.to_string()),
+        ["pack", manifest, directory, output] => pack(BundleProfile::Compact, manifest, directory, output),
+        ["pack", "--profile", "2", manifest, directory, output] => pack(BundleProfile::ProofTerms, manifest, directory, output),
         ["inspect", path] => report(path, None, false),
         ["verify", "--offline", path, "--expect", id] => report(path, Some(id.parse()?), false),
         ["verify", "--offline", path, "--expect", id, "--require-mathematical"] => report(path, Some(id.parse()?), true),
-        ["--help"] => Ok("unimatrix id KIND FILE\nunimatrix pack MANIFEST OBJECT_DIRECTORY OUTPUT\nunimatrix inspect BUNDLE\nunimatrix verify --offline BUNDLE --expect PACKAGE_ID [--require-mathematical]\nThis build checks integrity only.".into()),
+        ["--help"] => Ok("unimatrix id [--profile 2] KIND FILE\nunimatrix pack [--profile 2] MANIFEST OBJECT_DIRECTORY OUTPUT\nunimatrix inspect BUNDLE\nunimatrix verify --offline BUNDLE --expect PACKAGE_ID [--require-mathematical]\nThis build checks integrity only.".into()),
         _ => Err(invalid("invalid_arguments")),
     }
 }

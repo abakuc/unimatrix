@@ -192,3 +192,93 @@ proptest! {
         prop_assert_eq!(&decoded.manifest().name, &name);
     }
 }
+
+#[test]
+fn profiles_preserve_identity_but_enforce_distinct_bounds() {
+    let p = BundleProfile::ProofTerms;
+    let (manifest, objects) = fixture();
+    let compact = IntegrityChecked::from_objects(manifest.clone(), objects.clone()).unwrap();
+    let extended =
+        IntegrityChecked::from_objects_with_profile(p, manifest.clone(), objects).unwrap();
+    assert_eq!(compact.id(), extended.id());
+    assert_eq!(
+        &compact.encode().unwrap()[6..],
+        &extended.encode().unwrap()[6..]
+    );
+    assert_eq!(
+        IntegrityChecked::decode(&extended.encode().unwrap(), None)
+            .unwrap()
+            .profile(),
+        p
+    );
+    assert_eq!(
+        ProofId::of(b"same").unwrap(),
+        ProofId::of_with_profile(p, b"same").unwrap()
+    );
+    assert!(Object::new(Kind::Proof, vec![0; MAX_OBJECT]).is_ok());
+    assert!(Object::new(Kind::Proof, vec![0; MAX_OBJECT + 1]).is_err());
+    assert!(Object::new_with_profile(p, Kind::Proof, vec![0; MAX_PROOF_TERM_OBJECT + 1]).is_err());
+
+    let large = Object::new_with_profile(p, Kind::Proof, vec![0; MAX_PROOF_TERM_OBJECT]).unwrap();
+    let (mut manifest, mut objects) = fixture();
+    objects.retain(|o| o.id().kind() != Kind::Proof);
+    manifest.proofs = vec![large.id().to_string().parse().unwrap()];
+    objects.push(large);
+    assert_eq!(
+        IntegrityChecked::from_objects(manifest.clone(), objects.clone())
+            .unwrap_err()
+            .code(),
+        "object_limit"
+    );
+    let checked = IntegrityChecked::from_objects_with_profile(p, manifest, objects).unwrap();
+    let bytes = checked.encode().unwrap();
+    assert_eq!(
+        IntegrityChecked::decode(&bytes, Some(checked.id()))
+            .unwrap()
+            .encode()
+            .unwrap(),
+        bytes
+    );
+    let mut downgrade = bytes.clone();
+    downgrade[5] = 1;
+    assert_eq!(
+        IntegrityChecked::decode(&downgrade, None)
+            .unwrap_err()
+            .code(),
+        "object_limit"
+    );
+    let mut unknown = bytes;
+    unknown[5] = 3;
+    assert_eq!(
+        IntegrityChecked::decode(&unknown, None).unwrap_err().code(),
+        "unsupported_bundle"
+    );
+}
+
+#[test]
+fn extended_profile_counts_framing_against_total_limit() {
+    let p = BundleProfile::ProofTerms;
+    let (mut manifest, mut objects) = fixture();
+    objects.retain(|o| o.id().kind() != Kind::Proof);
+    let existing_bytes: usize = objects.iter().map(|o| o.bytes().len()).sum();
+    manifest.proofs.clear();
+    for n in 0..4u8 {
+        let len = MAX_PROOF_TERM_OBJECT - if n == 3 { existing_bytes } else { 0 };
+        let object = Object::new_with_profile(p, Kind::Proof, vec![n; len]).unwrap();
+        manifest
+            .proofs
+            .push(object.id().to_string().parse().unwrap());
+        objects.push(object);
+    }
+    manifest.proofs.sort();
+    assert_eq!(
+        objects.iter().map(|o| o.bytes().len()).sum::<usize>(),
+        MAX_BUNDLE
+    );
+    assert_eq!(
+        IntegrityChecked::from_objects_with_profile(p, manifest, objects)
+            .unwrap_err()
+            .code(),
+        "bundle_limit"
+    );
+}

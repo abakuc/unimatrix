@@ -49,3 +49,21 @@ the exported objects fit the current one-MiB object bound; exceeding it is a pro
 limitation, not mathematical invalidity. Preserve any incompatibility as failed
 research evidence. This does not yet implement native CLI mathematical verification
 or qualify arbitrary hostile proof-term parsing.
+
+Exports include upstream Lean/Std definitions. Retain the pinned upstream Apache-2.0
+licence (LEAN-LICENSE) and attribution in the research artifacts and any derived
+package; do not relabel all exported knowledge as MIT. Unimatrix's implementation
+and original fixtures remain MIT. The upstream licence was read at Lean v4.36.0;
+its SHA-256 is 8b28515ffffc5c0fe2807d8ae3735b00b324d9b7ce807dd63ff6ac8922fbce7e.
+A general knowledge licensing
+compatibility engine is not implemented.
+
+The transport fixture packages those exports through the native CLI using explicit
+profile 2. Independent Node SHA-256 framing checks every object and the canonical
+manifest against the Rust output. Profile 1 must refuse the oversized proof. The
+actual bundle is verified with networking disabled. Its CLI mathematical dimension
+must stay not_evaluated and requiring mathematical verification must still fail.
+The included Allium artifact governs verifier admission, not ledger semantics;
+specification mapping is explicitly not evaluated. This is not the complete ledger
+reference demonstration. Exported knowledge retains MIT AND Apache-2.0 metadata and
+the upstream licence artifact; the Unimatrix software licence remains MIT.

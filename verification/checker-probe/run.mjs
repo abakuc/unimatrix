@@ -6,6 +6,8 @@ import {createHash} from 'node:crypto';
 
 const root = resolve('research-evidence');
 mkdirSync(root, {recursive:true});
+copyFileSync(resolve('verification/checker-probe/LEAN-LICENSE'),join(root,'LEAN-LICENSE'));
+writeFileSync(join(root,'ATTRIBUTION.txt'),'Original fixture and Unimatrix code: Abakuc, MIT.\nExported Lean/Std definitions retain upstream Apache-2.0 licensing and attribution to Microsoft Corporation and Lean contributors.\nUpstream: https://github.com/leanprover/lean4/tree/v4.36.0\nThe Lean toolchain itself is not redistributed in these artifacts.\n');
 const toolBin = process.env.LEAN_PROBE_BIN;
 if (!toolBin) throw new Error('explicit research toolchain is required');
 const lake = join(toolBin, 'lake');

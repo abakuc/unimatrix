@@ -117,3 +117,93 @@ fn symlinks_are_not_input_files() {
             .contains("nonregular_file")
     );
 }
+
+#[test]
+fn large_objects_require_explicit_pack_profile() {
+    let dir = Temp::new();
+    let (mut manifest, mut objects) = fixture::fixture();
+    let large = Object::new_with_profile(
+        BundleProfile::ProofTerms,
+        Kind::Proof,
+        vec![b'x'; MAX_OBJECT + 1],
+    )
+    .unwrap();
+    fs::write(dir.0.join("large.proof"), large.bytes()).unwrap();
+    assert_eq!(
+        run(&dir, &["id", "proof", "large.proof"]).status.code(),
+        Some(2)
+    );
+    let id = run(&dir, &["id", "--profile", "2", "proof", "large.proof"]);
+    assert!(id.status.success());
+    assert_eq!(
+        String::from_utf8(id.stdout).unwrap().trim(),
+        large.id().to_string()
+    );
+    objects.retain(|o| o.id().kind() != Kind::Proof);
+    manifest.proofs = vec![large.id().to_string().parse().unwrap()];
+    objects.push(large);
+    fs::create_dir(dir.0.join("objects")).unwrap();
+    fs::write(
+        dir.0.join("manifest.json"),
+        manifest.canonical_bytes().unwrap(),
+    )
+    .unwrap();
+    for o in objects {
+        fs::write(dir.0.join("objects").join(o.id().filename()), o.bytes()).unwrap();
+    }
+    assert_eq!(
+        run(
+            &dir,
+            &["pack", "manifest.json", "objects", "default.bundle"]
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert!(!dir.0.join("default.bundle").exists());
+    assert!(
+        run(
+            &dir,
+            &[
+                "pack",
+                "--profile",
+                "2",
+                "manifest.json",
+                "objects",
+                "proof.bundle"
+            ]
+        )
+        .status
+        .success()
+    );
+    let report = run(
+        &dir,
+        &[
+            "verify",
+            "--offline",
+            "proof.bundle",
+            "--expect",
+            &manifest.id().unwrap().to_string(),
+        ],
+    );
+    assert!(report.status.success());
+    let report: serde_json::Value = serde_json::from_slice(&report.stdout).unwrap();
+    assert_eq!(report["bundle_profile"], 2);
+    assert_eq!(report["results"]["mathematical"], "not_evaluated");
+    assert_eq!(
+        run(
+            &dir,
+            &[
+                "pack",
+                "--profile",
+                "2",
+                "manifest.json",
+                "objects",
+                "proof.bundle"
+            ]
+        )
+        .status
+        .code(),
+        Some(4)
+    );
+}
