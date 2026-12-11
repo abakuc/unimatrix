@@ -27,7 +27,7 @@ Required controls:
 - A reviewed bounded allocation exceeds a 128 MiB aggregate cap; the run fails and
   the parent memory.events records an OOM kill. It is resource exhaustion, never
   mathematical failure.
-- A bounded fork fixture reaches a 32-task group cap with EAGAIN; pids.events must
+- A bounded fork fixture reaches a 32-task group cap with EAGAIN; pids.events in the owned cgroup hierarchy must
   record a maximum-limit event, and the fixture must reap its children.
 - Two short busy workers under a 10% CPU quota produce cpu.stat throttling evidence;
   this is limit qualification, not a performance benchmark.
@@ -58,3 +58,12 @@ cleanup, and then remove the owned slice. Run the timeout control both inside th
 shared Bubblewrap profile and as a direct, fixed reviewed canary, so SIGKILL of a
 TERM-resistant main process is demonstrated independently of namespace teardown.
 Only that fixed canary may bypass Bubblewrap; it accepts no submitted code.
+
+Run 48801117765 accepted valid proof, rejected weakened statement and recorded
+an aggregate OOM kill, with quiescence and removal in each case. It then failed
+the task criterion because only parent pids.events had been inspected. Linux
+v6.8 kernel/cgroup/pids.c records a rejected fork on the calling task's cgroup,
+including when an ancestor limit rejects it. Sample the owned descendant hierarchy
+while the finite fixture remains alive, retaining actual kernel max events. Do not
+accept EAGAIN alone or drop the required event evidence. Full failed records remain
+with the run. This corrects evidence collection, not the configured task bound.

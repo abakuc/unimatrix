@@ -37,6 +37,8 @@ if mode == "tasks":
             children.append(pid)
         assert rejected
         print("TASK_LIMIT_OBSERVED", flush=True)
+        # Keep the rejecting cgroup alive while the external controller samples it.
+        time.sleep(1)
     finally:
         for pid in children:
             os.kill(pid, signal.SIGTERM)

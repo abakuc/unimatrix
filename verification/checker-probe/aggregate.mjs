@@ -49,6 +49,17 @@ function tasks(path) {
   };
   walk(path,0); return found;
 }
+function pidEvents(path) {
+  const observed=[];
+  const visit=(dir,depth)=>{
+    if(depth>8 || observed.length>256) throw new Error('unexpected cgroup event traversal size');
+    try {
+      observed.push({path:dir.slice(path.length)||'/',events:parseCounters(readFileSync(join(dir,'pids.events'),'utf8'))});
+      for(const e of readdirSync(dir,{withFileTypes:true})) if(e.isDirectory()) visit(join(dir,e.name),depth+1);
+    } catch(error) { if(error.code!=='ENOENT' || dir===path) throw error; }
+  };
+  visit(path,0); return observed;
+}
 async function quiescent(path) {
   for(let i=0;i<50;i++) {
     if(parseCounters(readFileSync(join(path,'cgroup.events'),'utf8')).populated===0 && tasks(path).length===0) return;
@@ -101,7 +112,12 @@ async function runCase(name,{memory=1073741824,pids=64,quota=100,seconds=60,mode
       '--property=LogRateLimitIntervalSec=1s','--property=LogRateLimitBurst=100','--',...exec]);
     record.launcher_returned=true;
     let terminal;
+    record.pid_event_observations=[];
     while(Date.now()-start < (seconds+15)*1000) {
+      for(const observation of pidEvents(cgroup)) {
+        if(observation.events.max>0 && !record.pid_event_observations.some(o=>o.path===observation.path && o.events.max===observation.events.max))
+          record.pid_event_observations.push(observation);
+      }
       const state=properties(service);
       if(state.ActiveState==='failed' || (state.ActiveState==='active' && state.SubState==='exited')) { terminal=state;break; }
       if(state.ActiveState==='inactive') throw new Error('service disappeared without retained terminal state');
@@ -124,7 +140,7 @@ async function runCase(name,{memory=1073741824,pids=64,quota=100,seconds=60,mode
     writeFileSync(join(root,`aggregate-${name}.log`),log+'\n');
     const success=terminal.Result==='success' && terminal.ExecMainStatus==='0';
     const memoryEvents=parseCounters(record.after['memory.events']);
-    const pidsEvents=parseCounters(record.after['pids.events']);
+    const pidsLimitObserved=record.pid_event_observations.some(o=>o.events.max>0);
     const cpuEvents=parseCounters(record.after['cpu.stat']);
     if(name==='valid') {
       if(!success || !log.includes('Your solution is okay!')) throw new Error('valid proof failed under aggregate bounds');
@@ -137,7 +153,7 @@ async function runCase(name,{memory=1073741824,pids=64,quota=100,seconds=60,mode
       if(success || !(memoryEvents.oom_kill>0) || !log.includes('MEMORY_READY')) throw new Error('no attributable cgroup OOM failure');
       record.classification='resource_exhaustion';
     } else if(mode==='tasks') {
-      if(!success || !(pidsEvents.max>0) || !log.includes('TASK_LIMIT_OBSERVED')) throw new Error('no attributable task-limit rejection');
+      if(!success || !pidsLimitObserved || !log.includes('TASK_LIMIT_OBSERVED')) throw new Error('no attributable task-limit rejection');
       record.classification='task_limit_control';
     } else if(mode==='cpu') {
       if(!success || !(cpuEvents.nr_throttled>0) || !log.includes('CPU_WORKERS_COMPLETED')) throw new Error('CPU quota control failed');
@@ -167,7 +183,7 @@ async function runCase(name,{memory=1073741824,pids=64,quota=100,seconds=60,mode
     writeFileSync(join(root,`aggregate-${name}.json`),JSON.stringify(record,null,2)+'\n');
     console.log('UNIMATRIX_AGGREGATE_CASE '+JSON.stringify({source:report.source,name,status:record.status,
       classification:record.classification,supervisor:record.supervisor,quiescent:record.quiescence_before_cleanup,
-      removed:record.owned_cgroup_removed,error:record.error,cleanup_error:record.cleanup_error}));
+      removed:record.owned_cgroup_removed,counters:record.after,pid_events:record.pid_event_observations,error:record.error,cleanup_error:record.cleanup_error}));
   }
   if(failure) throw failure;
 }
@@ -185,7 +201,7 @@ try {
 } catch(error) { report.status='failed';report.error=error.message;process.exitCode=1; }
 finally {
   writeFileSync(join(root,'aggregate-result.json'),JSON.stringify(report,null,2)+'\n');
-  console.log('UNIMATRIX_AGGREGATE_RESEARCH '+JSON.stringify({source:report.source,status:report.status,
+  console.log('UNIMATRIX_AGGREGATE_RESEARCH '+JSON.stringify({source:report.source,status:report.status,kernel:report.kernel,systemd:report.systemd?.split('\n')[0],
     cases:report.cases.map(r=>({name:r.name,status:r.status,classification:r.classification,removed:r.owned_cgroup_removed})),
     error:report.error,limitations:report.limitations}));
 }
