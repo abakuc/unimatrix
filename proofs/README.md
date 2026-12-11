@@ -1,0 +1,31 @@
+# Proof scope and procedure
+
+Status: finite contract candidate. Parser/compiler/reference checks are not Bend
+proofs. This repository does not claim a proved implementation or runnable verifier.
+
+Use the existing docs/proofs/go evaluator and docs/proofs/portable tool/kernel locks,
+at the protected remote workflow's immutable revision. The manifest here is an explicit new component
+input proposal, not a replacement for the shared mandatory manifest. Its five
+guard-removal controls must fail their corresponding Bend obligations; none may be
+omitted. Generated AST/IR/Bend/results remain outside Git with their digests.
+
+The gate currently requires Linux ARM64, its pinned Lean-built BendTT kernel and
+network-disabled protected container. Unimatrix is not registered in the shared
+Abakuc repository list. The existing `--customer unimatrix` component path
+can evaluate the local manifest without editing that list or dropping shared models;
+protected coordinator admission still needs an exact packet and qualified runner.
+
+Preparation and qualified invocation are documented in the pinned sibling
+docs/proofs/portable/README.md and proofs/go/README.md. Do not use the historical
+private compiler or retired Python check.py. Compile/compare on x86-64 can inspect
+this candidate but cannot replace the mandatory kernel and isolation checks.
+
+Prove the five named MathematicsNeeds invariants for the finite projection. Model
+facts are assumptions supplied by adapters: bytes, theorem identity, axiom inventory,
+successful checking and exact binding. They do not prove SHA-256, real theorem
+identity, sandboxing or Rust correctness. Reset is a test projection, not permission
+to erase history. Preserve separate implementation-conformance and rig evidence.
+
+Aeneas is a separate proposed implementation proof pilot. Adopt no mandatory new
+release gate until that pilot is qualified. Plain Lean
+compilation, translation success and bounded model checking are distinct results.

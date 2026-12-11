@@ -1,0 +1,17 @@
+{
+  "status": "planned-not-executed",
+  "contract": "specs/local-verification.md",
+  "cases": [
+    {"id":"all-facts","input":{"integrity":"yes","statement":"yes","axioms":"yes","checker":"yes","binding":"yes"},"expected":"admit-mathematical-only"},
+    {"id":"changed-bytes","fact":"integrity","value":"no","expected":"reject"},
+    {"id":"weakened-statement","fact":"statement","value":"no","expected":"reject"},
+    {"id":"sorry-or-unapproved-axiom","fact":"axioms","value":"no","expected":"reject"},
+    {"id":"checker-unavailable","fact":"checker","value":"no","expected":"unavailable-not-mathematical-failure"},
+    {"id":"wrong-subject-or-policy","fact":"binding","value":"no","expected":"reject"},
+    {"id":"remote-success","expected":"received-claim-not-local-check"},
+    {"id":"cached-success","expected":"reused-not-new-execution"},
+    {"id":"implementation-unchecked","expected":"not-evaluated-after-mathematical-success"},
+    {"id":"qualified-state-deserialisation","expected":"no-public-trusted-constructor"},
+    {"id":"all-model-rows","expected":"future-Rust-equals-independent-reference-including-rejected-events"}
+  ]
+}

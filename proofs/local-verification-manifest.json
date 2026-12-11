@@ -1,0 +1,47 @@
+[
+  {
+    "name": "unimatrix-local-verification",
+    "repo": "unimatrix",
+    "source": "specs/allium/local-verification.allium",
+    "initial": "specs/allium/local-verification.initial.json",
+    "source_sha256": "sha256:90b64b06b03a089e423e47563f521cd0a219eed21ee3a8433b5f6606753b8f16",
+    "initial_sha256": "sha256:4df8006bc61f76dd0d21e83cdca854c54596257d7868526bea12c0327a54ea9b",
+    "required_yes": {
+      "RecordMathematical": [
+        "integrity",
+        "statement",
+        "axioms",
+        "checker",
+        "binding"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "RecordMathematical",
+        "remove": "    requires: integrity = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "RecordMathematical",
+        "remove": "    requires: statement = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "RecordMathematical",
+        "remove": "    requires: axioms = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "RecordMathematical",
+        "remove": "    requires: checker = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "RecordMathematical",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      }
+    ]
+  }
+]

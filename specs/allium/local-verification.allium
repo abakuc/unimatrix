@@ -1,0 +1,53 @@
+-- allium: 3
+-- Admission projection only; facts must be derived by independently checked adapters.
+enum Flag { no | yes }
+entity Verification {
+    mathematical: Flag
+    integrity: Flag
+    statement: Flag
+    axioms: Flag
+    checker: Flag
+    binding: Flag
+}
+given { item: Verification }
+rule RecordMathematical {
+    when: RecordMathematical(integrity, statement, axioms, checker, binding)
+    requires: integrity = yes
+    requires: statement = yes
+    requires: axioms = yes
+    requires: checker = yes
+    requires: binding = yes
+    ensures: item.mathematical = yes
+    ensures: item.integrity = integrity
+    ensures: item.statement = statement
+    ensures: item.axioms = axioms
+    ensures: item.checker = checker
+    ensures: item.binding = binding
+}
+rule Reset {
+    when: Reset()
+    ensures: item.mathematical = no
+    ensures: item.integrity = no
+    ensures: item.statement = no
+    ensures: item.axioms = no
+    ensures: item.checker = no
+    ensures: item.binding = no
+}
+invariant MathematicsNeedsIntegrity { item.mathematical = no or item.integrity = yes }
+invariant MathematicsNeedsStatement { item.mathematical = no or item.statement = yes }
+invariant MathematicsNeedsAxioms { item.mathematical = no or item.axioms = yes }
+invariant MathematicsNeedsChecker { item.mathematical = no or item.checker = yes }
+invariant MathematicsNeedsBinding { item.mathematical = no or item.binding = yes }
+surface LocalVerification {
+    facing view: Verification
+    exposes:
+        view.mathematical
+        view.integrity
+        view.statement
+        view.axioms
+        view.checker
+        view.binding
+    provides:
+        RecordMathematical(integrity: Flag, statement: Flag, axioms: Flag, checker: Flag, binding: Flag)
+        Reset()
+}
