@@ -37,6 +37,25 @@ jobs:
           rustup toolchain install 1.85.1 --profile minimal
           cargo build --release --locked -p unimatrix
           node verification/checker-probe/package.mjs
+      - name: Build checksum-pinned replay sandbox tool
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y meson ninja-build libcap-dev pkg-config
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/bubblewrap.tar.xz" https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz
+          printf '%s  %s\n' '0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d' "$RUNNER_TEMP/bubblewrap.tar.xz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/bubblewrap.tar.xz" -C "$RUNNER_TEMP"
+          meson setup "$RUNNER_TEMP/bwrap-build" "$RUNNER_TEMP/bubblewrap-0.13.1" -Dtests=false -Dman=disabled -Dselinux=disabled
+          ninja -C "$RUNNER_TEMP/bwrap-build" 2>&1 | tee research-evidence/bubblewrap-build.log
+          "$RUNNER_TEMP/bwrap-build/bwrap" --version > research-evidence/bubblewrap-version.txt
+          cc --version > research-evidence/bubblewrap-compiler.txt
+          meson --version > research-evidence/bubblewrap-meson.txt
+          sha256sum "$RUNNER_TEMP/bwrap-build/bwrap" > research-evidence/bubblewrap-binary.sha256
+      - name: Probe minimal read-only export replay boundary
+        env:
+          LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
+          BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
+        run: node verification/checker-probe/sandbox.mjs
       - name: Retain research diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
