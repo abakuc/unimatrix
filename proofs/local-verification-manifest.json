@@ -43,5 +43,32 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-report-provenance",
+    "repo": "unimatrix",
+    "source": "specs/allium/report-provenance.allium",
+    "initial": "specs/allium/report-provenance.initial.json",
+    "source_sha256": "sha256:7b50a42018270389980857a69082e4a5bfecc1dc435876858267ec7a60fac34e",
+    "initial_sha256": "sha256:47676e038c8d2690bba99a0763abaf803c2aaa1765386206221621f9e2cffc13",
+    "required_yes": {
+      "RecordProvenance": [
+        "signature",
+        "binding"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "RecordProvenance",
+        "remove": "    requires: signature = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "RecordProvenance",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

@@ -31,3 +31,8 @@ to erase history. Preserve separate implementation-conformance and rig evidence.
 Aeneas is a separate proposed implementation proof pilot. Adopt no mandatory new
 release gate until that pilot is qualified. Plain Lean
 compilation, translation success and bounded model checking are distinct results.
+
+The report-provenance projection adds three invariants and two guard-removal
+controls. Signature and exact binding are adapter assumptions. Provenance admission
+never admits mathematics. This model does not prove Ed25519 or the Rust parser.
+The original mandatory model and its five controls remain unchanged.

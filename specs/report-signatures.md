@@ -58,3 +58,8 @@ never retain real signing keys in evidence artifacts.
 This is the first signed-report primitive, not the complete node/operator identity,
 revocation, trust-policy or in-toto predicate milestone. See ADR 0004 for the format
 evaluation and compatibility boundary.
+
+The finite contract is `allium/report-provenance.allium`: provenance requires
+signature and exact binding, and never admits mathematics. Both prerequisite
+guard-removal controls must fail Bend checking. Cryptographic and parser
+implementation conformance remain separate from this abstract model.
