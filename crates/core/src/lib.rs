@@ -6,12 +6,14 @@ mod check_inputs;
 mod id;
 mod lean_plan;
 mod manifest;
+mod toolchain;
 
 pub use bundle::{IntegrityChecked, Object};
 pub use check_inputs::{BoundCheckInputs, ExpectedCheckInputs, MAX_CHECK_REQUEST};
 pub use id::*;
 pub use lean_plan::{LeanExportPlan, MAX_LEAN_POLICY};
 pub use manifest::{Environment, EvidenceBinding, Licence, Manifest};
+pub use toolchain::{LeanToolchainRequirement, MAX_TOOLCHAIN_DESCRIPTOR};
 
 pub const MAX_BUNDLE: usize = 16 * 1024 * 1024;
 pub const MAX_OBJECT: usize = 1024 * 1024;
