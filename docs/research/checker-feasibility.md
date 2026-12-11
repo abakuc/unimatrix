@@ -42,3 +42,11 @@ capabilities remotely; test original versus weakened statements, sorry, added ax
 forged output, modified dependencies and resource limits; demonstrate offline replay
 with preserved toolchains. Keep environment failure distinct from invalid proof.
 Do not expose public execution until the sandbox threat model and controls qualify.
+
+Initial probe runs 48782196155 and 48782412176 did not have the dependency manifest
+required by comparator. Run 48782638213 generated that manifest without compiling
+proofs, but Ubuntu 24.04 then denied Bubblewrap's UID namespace setup for every
+fixture. These are infrastructure failures, including the valid fixture; they are
+not evidence that incomplete or weakened proofs were rejected mathematically.
+The next probe selects Ubuntu 22.04 while retaining comparator's sandbox. It must
+not use the no-sandbox flag or disable host security controls to turn green.
