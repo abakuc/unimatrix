@@ -12,6 +12,12 @@ fn write_child(
     output: &str,
     evidence: bool,
 ) -> Result<String, Failure> {
+    if !cfg!(unix) {
+        return Err(Failure {
+            code: "private_output_unsupported",
+            exit: 3,
+        });
+    }
     let bytes = child.encode()?;
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);

@@ -22,7 +22,8 @@ truth, provenance, reproduction or licence. Parent attribution is preserved, but
 this does not license newly attached content. No redistribution is performed.
 
 Both commands require an exact expected parent identity and write through exclusive
-create-new with private permissions. No input or existing output may be replaced.
+create-new with Unix private permissions. Non-Unix contribution output fails
+with private_output_unsupported (exit 3) until a private ACL adapter is qualified. No input or existing output may be replaced.
 Any I/O failure can leave an incomplete output, which must fail verification.
 Concurrent hostile mutation of operator-owned input directories is outside the
 current local adapter contract. Core operations are pure and borrow the parent.
