@@ -1,8 +1,10 @@
 # Local package verification contract candidate
 
-Status: proposed first increment. The finite projection is
+Status: staged implementation contract. The finite projection is
 allium/local-verification.allium; its initial valuation and proof manifest travel
-with this file. No parser, package format or checker implementation is delivered.
+with this file. The package format, integrity parser and CLI are implemented under
+package-integrity.md; qualification is bound to exact runner candidates. The
+mathematical checker adapter and trusted admission reducer remain unimplemented.
 
 ## Objective and authority
 
@@ -18,17 +20,17 @@ claims. The application must derive validation facts, not accept caller-provided
 
 ## Proposed protocol obligations
 
-Before implementation, freeze the canonical media type and framing in an ADR.
+The initial canonical profile and framing are frozen in ADR 0002.
 Identity uses SHA-256 with an explicit algorithm and unambiguous length-delimited
 object-type domain. Never hash a package's own ID into its payload. Signatures and
 operational publication metadata reference the package externally. Reject unsupported
 algorithms; no fallback/downgrade. Identifiers distinguish proof, statement, subject,
 policy, manifest and evidence. A digest-shaped string establishes no existence.
 
-Evaluate JCS against existing Abakuc encodings. Define duplicate rejection before
-map construction, numeric limits, Unicode handling, field order, unknown fields,
-malformed input, maximum bytes/depth/counts and canonical byte comparison. Those
-wire decisions are unresolved and block portable implementation claims.
+The fixed-schema string/array profile defines duplicate rejection, Unicode,
+field order, unknown fields, malformed input, maximum bytes/depth/counts and
+canonical byte comparison in package-integrity.md. General JCS numeric/extension
+support is not implemented; expansion needs a separately qualified profile.
 
 A manifest binds specification, independent statement, proof, dependencies,
 toolchain/configuration, subjects, evidence and policy. Knowledge licence metadata
@@ -58,8 +60,9 @@ Typed failures: invalid package/digest/signature/proof; statement mismatch; reje
 axioms/policy; missing dependency/trust roots; unsupported toolchain/engine;
 unavailable evidence; timeout/resource exhaustion; unauthorised access; inconclusive.
 Only checker-established mathematical rejection is a mathematical failure. Exact
-CLI exit-code and machine-output schemas must be frozen with conformance vectors
-before implementing the CLI; failed checks must never return success.
+CLI exit-code and machine-output schemas for integrity are frozen in
+package-integrity.md; failed checks must never return success. Mathematical
+verification failures require the future adapter's own qualified result schema.
 
 ## Finite scope and invariants
 
