@@ -25,7 +25,7 @@ function packet(name) {
   return {bundle,request:requestFile};
 }
 function check(name,packet,expectedExit,expectedOutcome,{sandboxDigest=digest,evidence=join(root,`native-replay-${name}`),missingSupervisor=false}={}) {
-  const prefix=missingSupervisor ? ['unshare','--mount','--propagation','private','--net','--','/bin/bash','-euc',
+  const prefix=missingSupervisor ? ['unshare','--mount','--propagation','private','--net','--','/bin/sh','-ec',
     'mount --bind /usr/bin/false /usr/bin/systemd-run; exec runuser -u runner -- "$@"','unimatrix-reviewed-control']
     : ['unshare','--net','--','runuser','-u','runner','--'];
   const r=spawnSync('sudo',[...prefix,binary,'verify-lean','--offline',packet.bundle,
