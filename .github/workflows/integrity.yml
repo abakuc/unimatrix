@@ -21,7 +21,7 @@ jobs:
         run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
       - name: Require committed dependency lock
         run: |
-          if [ ! -f Cargo.lock ]; then
+          if ! cargo fetch --locked; then
             cargo generate-lockfile
             printf 'CARGO_LOCK_BASE64 '
             base64 -w0 Cargo.lock
@@ -41,8 +41,10 @@ jobs:
           cargo test --workspace --locked 2>&1 | tee evidence/tests.log
           sudo unshare --net -- su -s /bin/bash runner -c "cd '$PWD' && '$HOME/.cargo/bin/cargo' test --offline --locked -p unimatrix --test commands" 2>&1 | tee evidence/offline-network-disabled.log
           cargo check -p unimatrix-core --locked --target wasm32-unknown-unknown 2>&1 | tee evidence/wasm.log
+          cargo check -p unimatrix-attestation --locked --target wasm32-unknown-unknown 2>&1 | tee evidence/wasm-attestation.log
           go run conformance/identity.go 2>&1 | tee evidence/go.log
           cargo build --release --locked -p unimatrix 2>&1 | tee evidence/build.log
+          node conformance/signatures.mjs 2>&1 | tee evidence/signatures.log
           sha256sum target/release/unimatrix > evidence/binary.sha256
       - name: Install audit toolchain
         run: rustup toolchain install 1.99.0 --profile minimal

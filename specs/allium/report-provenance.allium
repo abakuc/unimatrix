@@ -1,0 +1,40 @@
+-- allium: 3
+-- Signature and binding are adapter facts, not cryptographic proofs.
+enum Flag { no | yes }
+entity Report {
+    provenance: Flag
+    signature: Flag
+    binding: Flag
+    mathematical: Flag
+}
+given { item: Report }
+rule RecordProvenance {
+    when: RecordProvenance(signature, binding)
+    requires: signature = yes
+    requires: binding = yes
+    ensures: item.provenance = yes
+    ensures: item.signature = signature
+    ensures: item.binding = binding
+    ensures: item.mathematical = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.provenance = no
+    ensures: item.signature = no
+    ensures: item.binding = no
+    ensures: item.mathematical = no
+}
+invariant ProvenanceNeedsSignature { item.provenance = no or item.signature = yes }
+invariant ProvenanceNeedsBinding { item.provenance = no or item.binding = yes }
+invariant SignatureDoesNotAdmitMathematics { item.mathematical = no }
+surface ReportProvenance {
+    facing view: Report
+    exposes:
+        view.provenance
+        view.signature
+        view.binding
+        view.mathematical
+    provides:
+        RecordProvenance(signature: Flag, binding: Flag)
+        Reset()
+}

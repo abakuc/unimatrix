@@ -2,6 +2,11 @@ name: Checker capability research
 on:
   push:
     paths:
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - 'crates/**'
+      - 'apps/**'
       - '.github/workflows/checker-research.yml'
       - 'verification/checker-probe/**'
   workflow_dispatch:
