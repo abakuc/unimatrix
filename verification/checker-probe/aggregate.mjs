@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync,mkdirSync,copyFileSync,existsSync,readdirSync
 import {resolve,join} from 'node:path';
 import {createHash,randomBytes} from 'node:crypto';
 import {processLimits,replayProfile} from './profile.mjs';
+import {prepareAdversarial} from './adversarial.mjs';
 
 if(process.env.GITHUB_ACTIONS !== 'true' || process.platform !== 'linux' || process.getuid() === 0)
   throw new Error('requires the unprivileged ephemeral GitHub Linux runner');
@@ -68,11 +69,12 @@ async function quiescent(path) {
   throw new Error('descendants remain after supervisor termination');
 }
 const report = {source:process.env.GITHUB_SHA,scope:'reviewed aggregate resource/cleanup research; not production qualification',status:'running',cases:[],
+  toolchain_tree:JSON.parse(readFileSync(join(root,'installation-result.json'),'utf8')).upstreamTree,
   tools:{systemd_run:hash('/usr/bin/systemd-run'),systemctl:hash('/usr/bin/systemctl'),bubblewrap:hash(bwrap),
     profile:hash('verification/checker-probe/profile.mjs'),fixture:hash('verification/checker-probe/resource-fixture.py')},
   limitations:['host/kernel/systemd and controller remain trusted','no arbitrary submitted code interface','host reboot/controller crash reconciliation not qualified','native mathematical adapter remains unavailable']};
 
-async function runCase(name,{memory=1073741824,pids=64,quota=100,seconds=60,mode=null,direct=false}={}) {
+async function runCase(name,{memory=1073741824,pids=64,quota=100,seconds=60,mode=null,direct=false,expectedFailure=null}={}) {
   const token=randomBytes(10).toString('hex');
   const slice=`unimatrixaggregate${token}.slice`, service=`unimatrixaggregate${token}.service`;
   const unitFile=`/run/systemd/system/${slice}`;
@@ -95,6 +97,7 @@ async function runCase(name,{memory=1073741824,pids=64,quota=100,seconds=60,mode
        record.before['pids.max']!==String(pids) || record.before['cpu.max']!==`${quota*1000} 100000`)
       throw new Error('effective aggregate limits do not match requested limits');
     const dir=mode ? input : join(root,`offline-${name}`);
+    if(!mode)record.inputs=Object.fromEntries(['challenge.export','solution.export','native-config.json'].map(file=>[file,hash(join(dir,file))]));
     const payload=mode ? ['/usr/bin/python3','-u','/work/fixture.py',mode] :
       ['/toolchain/bin/lake','comparator','--config','native-config.json','--challenge-from-export','challenge.export','--solution-from-export','solution.export'];
     let exec=['/usr/bin/env','-i','PATH=/usr/bin:/bin','HOME=/tmp','LANG=C.UTF-8','/usr/bin/prlimit',...processLimits,'--',bwrap,...profile,
@@ -138,11 +141,18 @@ async function runCase(name,{memory=1073741824,pids=64,quota=100,seconds=60,mode
     record.after=snapshot(cgroup);
     const log=privileged('/usr/bin/journalctl',['--unit',service,'--no-pager','--output=cat']);
     writeFileSync(join(root,`aggregate-${name}.log`),log+'\n');
+    record.diagnostic_excerpt=log.slice(-1500);
+    if(!mode && /Resolving dependencies|Building |Exporting /.test(log))throw new Error('unexpected source execution during export replay');
     const success=terminal.Result==='success' && terminal.ExecMainStatus==='0';
     const memoryEvents=parseCounters(record.after['memory.events']);
     const pidsLimitObserved=record.pid_event_observations.some(o=>o.events.max>0);
     const cpuEvents=parseCounters(record.after['cpu.stat']);
-    if(name==='valid') {
+    if(expectedFailure) {
+      if(terminal.Result!=='exit-code' || terminal.ExecMainStatus!=='1' || memoryEvents.oom_kill>0 ||
+        log.includes('Your solution is okay!') || !expectedFailure.reason.some(reason=>log.includes(reason)))
+        throw new Error('adversarial export did not fail for its required reason');
+      record.classification=expectedFailure.classification;
+    } else if(name==='valid') {
       if(!success || !log.includes('Your solution is okay!')) throw new Error('valid proof failed under aggregate bounds');
       record.classification='research_mathematical_acceptance';
     } else if(name==='weakened') {
@@ -183,7 +193,8 @@ async function runCase(name,{memory=1073741824,pids=64,quota=100,seconds=60,mode
     writeFileSync(join(root,`aggregate-${name}.json`),JSON.stringify(record,null,2)+'\n');
     console.log('UNIMATRIX_AGGREGATE_CASE '+JSON.stringify({source:report.source,name,status:record.status,
       classification:record.classification,supervisor:record.supervisor,quiescent:record.quiescence_before_cleanup,
-      removed:record.owned_cgroup_removed,counters:record.after,pid_events:record.pid_event_observations,error:record.error,cleanup_error:record.cleanup_error}));
+      removed:record.owned_cgroup_removed,counters:record.after,pid_events:record.pid_event_observations,
+      inputs:record.inputs,diagnostic:record.diagnostic_excerpt,error:record.error,cleanup_error:record.cleanup_error}));
   }
   if(failure) throw failure;
 }
@@ -197,6 +208,7 @@ try {
   await runCase('cpu',{quota:10,mode:'cpu'});
   await runCase('timeout',{seconds:2,mode:'timeout'});
   await runCase('supervisor-timeout',{seconds:2,mode:'supervisor-timeout',direct:true});
+  for(const control of prepareAdversarial(root))await runCase(control.name,{expectedFailure:control});
   report.status='passed';
 } catch(error) { report.status='failed';report.error=error.message;process.exitCode=1; }
 finally {
