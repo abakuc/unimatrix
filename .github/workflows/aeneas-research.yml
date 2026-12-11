@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'verification/aeneas/**'
+      - 'crates/core/tests/ledger_pilot.rs'
       - '.github/workflows/aeneas-research.yml'
   workflow_dispatch:
 permissions:
@@ -72,6 +73,15 @@ jobs:
           lake env lean -o .lake/build/lib/lean/Ledger.olean Ledger.lean 2>&1 | tee "$evidence/generated-check.log"
           cp "$proof" PilotProofs.lean
           lake env lean PilotProofs.lean 2>&1 | tee "$evidence/proof.log"
+          python3 - "$evidence/proof.log" <<'PY'
+          import pathlib,re,sys
+          text=pathlib.Path(sys.argv[1]).read_text()
+          for name in ['transfer_conserves','insufficient_funds_rejected']:
+              match=re.search(re.escape("'"+name+"' depends on axioms: [")+r"([^\]]*)\]",text)
+              if not match: raise SystemExit('missing axiom inventory: '+name)
+              axioms={s.strip() for s in match.group(1).split(',') if s.strip()}
+              if not axioms <= {'propext','Quot.sound','Classical.choice'}: raise SystemExit('unapproved axioms: '+str(axioms))
+          PY
           sha256sum Ledger.lean PilotProofs.lean lake-manifest.json > "$evidence/proof-inputs.sha256"
           python3 - "$evidence" <<'PY'
           import json,pathlib,sys
