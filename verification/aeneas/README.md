@@ -36,3 +36,9 @@ failures, never substituted with a hand-written model labelled as extracted code
 References: [pinned Aeneas README](https://github.com/AeneasVerif/aeneas/blob/0a8562fa5bf989a4ecfd7d89af51f6b70509142b/README.md),
 [release](https://github.com/AeneasVerif/aeneas/releases/tag/nightly-2026.12.11-0a8562f),
 [Charon toolchain](https://github.com/AeneasVerif/charon/blob/3f69bd9f4c823f77943875ae377a43b7e2c3117a/rust-toolchain).
+
+The workflow now also attempts properties against the generated function, checks
+its axiom inventory, and requires rejection of a newly translated incorrect Rust
+implementation. The same source participates in stable-toolchain property tests.
+See [qualification scope](QUALIFICATION.md) for the exact distinctions and linked
+candidate results; the experiment remains separate from release acceptance.
