@@ -56,3 +56,8 @@ licensed. Published knowledge retains its own licensing; see
 The deterministic core also [binds explicit checker inputs](specs/check-input-binding.md)
 to a checked bundle. This selects immutable artifacts against caller requirements;
 it does not execute or approve a mathematical checker.
+
+`unimatrix prepare-check --offline proof.bundle --request request.json` binds
+explicit requirements and produces a restricted Lean comparator configuration.
+It executes no checker and reports mathematics as not evaluated. See the
+[preflight contract](specs/lean-export-preflight.md) for request and policy schemas.

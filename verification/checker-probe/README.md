@@ -67,3 +67,11 @@ The included Allium artifact governs verifier admission, not ledger semantics;
 specification mapping is explicitly not evaluated. This is not the complete ledger
 reference demonstration. Exported knowledge retains MIT AND Apache-2.0 metadata and
 the upstream licence artifact; the Unimatrix software licence remains MIT.
+
+The transport fixture now uses an explicit Unimatrix Lean-export policy. The Rust
+CLI prepares a comparator configuration from bound expected inputs, rejecting
+unknown fields and unsupported axiom requirements. The research harness separately
+replays valid and weakened exports with that generated configuration and network
+access disabled. Native preflight never reports mathematical execution; this
+external experiment still does not qualify a production sandbox or installed-tool
+validation. Original fixture identities change when the policy artifact changes.

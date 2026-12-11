@@ -207,3 +207,54 @@ fn large_objects_require_explicit_pack_profile() {
         Some(4)
     );
 }
+
+#[test]
+fn prepare_check_is_bound_and_never_reports_execution() {
+    let dir = Temp::new();
+    let (mut m, mut objects) = fixture::fixture();
+    let policy = br#"{"schema":"unimatrix.lean-export-policy.v1","theorem_names":["transfer"],"permitted_axioms":[]}"#;
+    objects.retain(|o| o.id().kind() != Kind::Policy);
+    m.policy = PolicyId::of(policy).unwrap();
+    objects.push(Object::new(Kind::Policy, policy.to_vec()).unwrap());
+    let mut request = ExpectedCheckInputs {
+        package: m.id().unwrap(),
+        proof: m.proofs[0],
+        statement: m.statements[0],
+        policy: m.policy,
+        configuration: m.environment.configuration,
+        dependencies: m.environment.dependencies,
+        toolchain: m.environment.toolchain,
+    };
+    let b = IntegrityChecked::from_objects(m, objects).unwrap();
+    fs::write(dir.0.join("bundle"), b.encode().unwrap()).unwrap();
+    fs::write(dir.0.join("request"), serde_json::to_vec(&request).unwrap()).unwrap();
+    let args = [
+        "prepare-check",
+        "--offline",
+        "bundle",
+        "--request",
+        "request",
+    ];
+    let output = run(&dir, &args);
+    assert!(output.status.success(), "{:?}", output);
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["execution"], "not_performed");
+    assert_eq!(report["results"]["mathematical"], "not_evaluated");
+    assert_eq!(report["expected"], serde_json::to_value(request).unwrap());
+    assert_eq!(
+        report["comparator_configuration"]["theorem_names"],
+        serde_json::json!(["transfer"])
+    );
+    request.policy = PolicyId::of(b"different").unwrap();
+    fs::write(dir.0.join("request"), serde_json::to_vec(&request).unwrap()).unwrap();
+    let output = run(&dir, &args);
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+    assert_eq!(
+        serde_json::from_slice::<serde_json::Value>(&output.stderr).unwrap()["error"],
+        "policy_mismatch"
+    );
+    fs::write(dir.0.join("request"), b"{}").unwrap();
+    assert_eq!(run(&dir, &args).status.code(), Some(2));
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 2);
+}
