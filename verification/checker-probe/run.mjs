@@ -1,7 +1,8 @@
 // Research harness for reviewed first-party fixtures, not a production verifier.
 import {spawnSync} from 'node:child_process';
-import {mkdirSync, writeFileSync} from 'node:fs';
+import {mkdirSync, writeFileSync, readFileSync, openSync, closeSync, statSync, copyFileSync} from 'node:fs';
 import {resolve, join} from 'node:path';
+import {createHash} from 'node:crypto';
 
 const root = resolve('research-evidence');
 mkdirSync(root, {recursive:true});
@@ -11,8 +12,12 @@ const lake = join(toolBin, 'lake');
 // Whitelist environment inputs; no workflow credentials enter the research command.
 const env = {PATH: `${toolBin}:${process.env.PATH}`, HOME:process.env.HOME,
   USER:process.env.USER, LANG:'C.UTF-8', LAKE_NO_CACHE:'1'};
-const execute = (name, args, cwd=root) => {
-  const result = spawnSync('timeout', ['180', lake, ...args], {cwd,env,encoding:'utf8',maxBuffer:8*1024*1024,timeout:190000});
+const execute = (name, args, cwd=root, offline=false) => {
+  const command = offline ? 'sudo' : 'timeout';
+  const commandArgs = offline
+    ? ['unshare','--net','--','runuser','-u','runner','--','env',`PATH=${env.PATH}`,'timeout','180',lake,...args]
+    : ['180',lake,...args];
+  const result = spawnSync(command, commandArgs, {cwd,env,encoding:'utf8',maxBuffer:8*1024*1024,timeout:190000});
   writeFileSync(join(root, `${name}.log`), `${result.stdout ?? ''}\n${result.stderr ?? ''}\n`);
   console.log('UNIMATRIX_PROBE_DIAGNOSTIC '+JSON.stringify({name,exit:result.status,
     excerpt:`${result.stdout ?? ''}\n${result.stderr ?? ''}`.slice(-3000)}));
@@ -54,3 +59,45 @@ writeFileSync(join(root,'result.json'), JSON.stringify(report,null,2)+'\n');
 console.log('UNIMATRIX_CHECKER_RESEARCH '+JSON.stringify(report));
 // Infrastructure failure must not satisfy a mathematical negative control.
 if (!results.valid.accepted || Object.entries(results).some(([n,r])=>n !== 'valid' && !r.expected_rejection_observed)) process.exitCode=1;
+
+// Export only the reviewed modules above. Never expose this producer as an
+// arbitrary source-input interface. The replay below receives data alone.
+if (!process.exitCode) {
+  const roots = ['transfer_preserves_balance','propext','Quot.sound','Classical.choice',
+    'Quot','Quot.mk','Quot.lift','Quot.ind','Nat.add','Nat.sub','Nat.mul','Nat.pow',
+    'Nat.gcd','Nat.div','Nat.mod','Nat.beq','Nat.ble','Nat.land','Nat.lor','Nat.xor',
+    'Nat.shiftLeft','Nat.shiftRight','String.ofList','Char.ofNat','List','eagerReduce',
+    'Nat','String','String.mk','Char','optParam','autoParam','semiOutParam','outParam'];
+  const exports = {};
+  for (const [fixture, module] of [['valid','Challenge'],['valid','Solution'],['weakened','Solution']]) {
+    const name = `${fixture}-${module}`;
+    const path = join(root, `${name}.export`);
+    const fd = openSync(path,'wx',0o600);
+    let result;
+    try {
+      result = spawnSync('timeout',['180','prlimit','--fsize=8388608','--',lake,'env','leanexport',module,'--',...roots],
+        {cwd:join(root,fixture),env,encoding:'utf8',stdio:['ignore',fd,'pipe'],maxBuffer:65536,timeout:190000});
+    } finally { closeSync(fd); }
+    writeFileSync(join(root,`${name}-export.log`),result.stderr ?? '');
+    if (result.status !== 0) throw new Error(`reviewed fixture export failed: ${name}`);
+    const size = statSync(path).size;
+    exports[name] = {bytes:size,sha256:createHash('sha256').update(readFileSync(path)).digest('hex'),fits_object_profile:size <= 1048576};
+  }
+  const offline = {};
+  for (const fixture of ['valid','weakened']) {
+    const dir = join(root,`offline-${fixture}`); mkdirSync(dir);
+    for (const file of ['lakefile.toml','lake-manifest.json','config.json']) copyFileSync(join(root,'valid',file),join(dir,file));
+    copyFileSync(join(root,'valid-Challenge.export'),join(dir,'challenge.export'));
+    copyFileSync(join(root,`${fixture}-Solution.export`),join(dir,'solution.export'));
+    const r = execute(`offline-${fixture}`,['comparator','--config','config.json',
+      '--challenge-from-export','challenge.export','--solution-from-export','solution.export'],dir,true);
+    const noBuild = !/Resolving dependencies|Building |Exporting /.test(r.text);
+    const expected = fixture === 'valid' ? r.exit === 0 && r.text.includes('Your solution is okay!')
+      : r.exit === 1 && r.text.includes(expectedRejections.weakened);
+    offline[fixture] = {exit:r.exit,source_free:true,network_disabled:true,no_build_observed:noBuild,expected_result_observed:expected};
+    if (!expected || !noBuild) process.exitCode=1;
+  }
+  const replay = {schema:1,source:process.env.GITHUB_SHA,scope:'reviewed exported proof data; no native mathematical adapter',exports,offline};
+  writeFileSync(join(root,'offline-result.json'),JSON.stringify(replay,null,2)+'\n');
+  console.log('UNIMATRIX_OFFLINE_EXPORT '+JSON.stringify(replay));
+}
