@@ -1,0 +1,28 @@
+# Minimal export sandbox experiment
+
+Status: proposed research qualification, not a production worker profile.
+Only reviewed first-party probe inputs run here. No public submission endpoint.
+
+Replay the already bound/configured proof exports with an outer bubblewrap
+boundary: new user, PID, IPC, UTS and network namespaces, read-only system software
+and pinned toolchain mounts, a read-only project containing data/configuration only,
+private bounded /tmp, no host home/workspace mount, no ambient credentials, no
+inherited input, a new session and parent-death termination. Explicit per-process
+CPU, address-space, file-size and descriptor limits supplement the namespace boundary.
+Do not interpret these per-process limits as aggregate process/memory accounting.
+
+The valid fixture must still pass and the weakened theorem must fail specifically
+for statement mismatch. A reviewed shell canary must see neither an environment
+secret nor a host file secret, must fail writing the project, and must fail reaching
+a listener in the host network namespace. The network control must first show that
+the host listener is reachable outside the boundary. Any missing prerequisite or
+unexpected denial on the positive fixture fails the experiment; never bypass the
+sandbox to get a green result.
+
+Record exact bubblewrap, prlimit, toolchain, configuration and export hashes, limits,
+command profile and diagnostics in runner artifacts. Keep compact results queryable.
+The existing source build experiment remains separate and is not protected by this
+new replay-only outer boundary. No claim of complete sandbox qualification follows
+from the canaries. Aggregate resource control, descendant cleanup after timeout,
+adversarial parser/resource cases, portability and host/kernel/namespace TCB review
+remain required before a native hostile-input adapter is enabled.
