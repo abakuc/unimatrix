@@ -14,6 +14,8 @@ const env = {PATH: `${toolBin}:${process.env.PATH}`, HOME:process.env.HOME,
 const execute = (name, args, cwd=root) => {
   const result = spawnSync('timeout', ['180', lake, ...args], {cwd,env,encoding:'utf8',maxBuffer:8*1024*1024,timeout:190000});
   writeFileSync(join(root, `${name}.log`), `${result.stdout ?? ''}\n${result.stderr ?? ''}\n`);
+  console.log('UNIMATRIX_PROBE_DIAGNOSTIC '+JSON.stringify({name,exit:result.status,
+    excerpt:`${result.stdout ?? ''}\n${result.stderr ?? ''}`.slice(-3000)}));
   return {exit:result.status,signal:result.signal,error:result.error?.code ?? null, text:`${result.stdout ?? ''}\n${result.stderr ?? ''}`};
 };
 execute('version', ['--version']);
