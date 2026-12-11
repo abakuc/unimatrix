@@ -6,6 +6,7 @@ on:
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
       - 'crates/**'
+      - 'examples/ledger/**'
       - 'apps/**'
       - '.github/workflows/checker-research.yml'
       - 'verification/checker-probe/**'
@@ -75,6 +76,24 @@ jobs:
           LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
           BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
         run: node verification/checker-probe/native.mjs
+      - name: Prepare pinned ledger test dependencies
+        run: cargo test --no-run --locked -p unimatrix-core --test ledger_pilot
+      - name: Check generic ledger Allium contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/allium"
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/allium.tar.gz" https://github.com/juxt/allium-tools/releases/download/v3.0.3/allium-x86_64-unknown-linux-gnu.tar.gz
+          printf '%s  %s\n' '7d322faffd8349bf6171379c24499efefdc1d7fd4d018615414e899457942b7e' "$RUNNER_TEMP/allium.tar.gz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/allium.tar.gz" -C "$RUNNER_TEMP/allium"
+          "$RUNNER_TEMP/allium/allium" check examples/ledger/conservation.allium 2>&1 | tee research-evidence/ledger-allium-original.log
+          "$RUNNER_TEMP/allium/allium" check examples/ledger/non-negative.allium 2>&1 | tee research-evidence/ledger-allium-fork.log
+          sha256sum examples/ledger/*.allium examples/ledger/Extended.lean "$RUNNER_TEMP/allium/allium" > research-evidence/ledger-inputs.sha256
+      - name: Qualify complete local ledger contribution workflow
+        env:
+          LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
+          BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
+        run: node verification/checker-probe/ledger-workflow.mjs
       - name: Retain research diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

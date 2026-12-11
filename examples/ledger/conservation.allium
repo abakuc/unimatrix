@@ -1,0 +1,32 @@
+-- allium: 3
+-- Mathematical integer contract; not a bounded or concurrent production ledger.
+entity Transfer {
+    debit_before: Integer
+    credit_before: Integer
+    amount: Integer
+    debit_after: Integer
+    credit_after: Integer
+}
+given { item: Transfer }
+rule TransferValue {
+    when: TransferValue(debit, credit, amount)
+    ensures: item.debit_before = debit
+    ensures: item.credit_before = credit
+    ensures: item.amount = amount
+    ensures: item.debit_after = debit - amount
+    ensures: item.credit_after = credit + amount
+}
+invariant Conservation {
+    item.debit_after + item.credit_after = item.debit_before + item.credit_before
+}
+surface LedgerTransfer {
+    facing view: Transfer
+    exposes:
+        view.debit_before
+        view.credit_before
+        view.amount
+        view.debit_after
+        view.credit_after
+    provides:
+        TransferValue(debit: Integer, credit: Integer, amount: Integer)
+}

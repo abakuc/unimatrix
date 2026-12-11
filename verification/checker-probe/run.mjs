@@ -1,5 +1,6 @@
 // Research harness for reviewed first-party fixtures, not a production verifier.
 import {spawnSync} from 'node:child_process';
+import {foundationalRoots} from './export-roots.mjs';
 import {mkdirSync, writeFileSync, readFileSync, openSync, closeSync, statSync, copyFileSync} from 'node:fs';
 import {resolve, join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -65,11 +66,7 @@ if (!results.valid.accepted || Object.entries(results).some(([n,r])=>n !== 'vali
 // Export only the reviewed modules above. Never expose this producer as an
 // arbitrary source-input interface. The replay below receives data alone.
 if (!process.exitCode) {
-  const roots = ['transfer_preserves_balance','propext','Quot.sound','Classical.choice',
-    'Quot','Quot.mk','Quot.lift','Quot.ind','Nat.add','Nat.sub','Nat.mul','Nat.pow',
-    'Nat.gcd','Nat.div','Nat.mod','Nat.beq','Nat.ble','Nat.land','Nat.lor','Nat.xor',
-    'Nat.shiftLeft','Nat.shiftRight','String.ofList','Char.ofNat','List','eagerReduce',
-    'Nat','String','String.mk','Char','optParam','autoParam','semiOutParam','outParam'];
+  const roots = ['transfer_preserves_balance',...foundationalRoots];
   const exports = {};
   for (const [fixture, module] of [['valid','Challenge'],['valid','Solution'],['weakened','Solution'],['incomplete','Solution'],['unapproved_axiom','Solution']]) {
     const name = `${fixture}-${module}`;
