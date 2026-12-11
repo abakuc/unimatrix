@@ -15,7 +15,8 @@ missing checker, unavailable sandbox or generic build failure cannot satisfy the
 Replay a bounded malformed-data corpus: empty export, invalid JSON, invalid UTF-8,
 unknown record schema, a one-MiB invalid record and a truncated JSON record. These
 are parser/format controls, not claims of mathematically false theorems. Require an
-ordinary comparator exit 1, a parser diagnostic, no acceptance message, no build,
+ordinary comparator exit 1, a parser diagnostic (or the expected missing-statement
+diagnostic for an empty export), no acceptance message, no build,
 export or dependency resolution, and no OOM or timeout. Record bounded diagnostic
 excerpts and full logs as run artifacts. If the pinned parser accepts an unexpected
 format, retain the failure and investigate rather than changing the gate to pass it.
@@ -29,3 +30,10 @@ kernel vulnerabilities, or exhaustive fuzz coverage. The full upstream checker,
 host kernel, systemd and controller remain trusted. Unknown failures remain
 inconclusive in a future adapter. Upstream source at the pinned v4.36.0 release,
 not master documentation, determines supported flags and result semantics.
+
+The v4.36.0 export reader skips a metadata line before parsing NDJSON records.
+Malformed record fixtures therefore include a metadata line so they exercise the
+record parser, rather than only the missing-statement path. Empty data must fail
+specifically because the registered theorem is absent. Source references:
+`src/LeanExport/Parse.lean`, `src/lake/Lake/Check/Compare.lean` and
+`src/lake/Lake/CLI/Check.lean` at leanprover/lean4 v4.36.0.

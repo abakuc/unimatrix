@@ -71,7 +71,7 @@ if (!process.exitCode) {
     'Nat.shiftLeft','Nat.shiftRight','String.ofList','Char.ofNat','List','eagerReduce',
     'Nat','String','String.mk','Char','optParam','autoParam','semiOutParam','outParam'];
   const exports = {};
-  for (const [fixture, module] of [['valid','Challenge'],['valid','Solution'],['weakened','Solution']]) {
+  for (const [fixture, module] of [['valid','Challenge'],['valid','Solution'],['weakened','Solution'],['incomplete','Solution'],['unapproved_axiom','Solution']]) {
     const name = `${fixture}-${module}`;
     const path = join(root, `${name}.export`);
     const fd = openSync(path,'wx',0o600);
