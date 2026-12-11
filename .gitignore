@@ -1,2 +1,7 @@
 /target/
+/.tools/
+/evidence/
+/state/
+/research-evidence/
+*.bundle
 **/*.proptest-regressions
