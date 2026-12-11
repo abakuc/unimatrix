@@ -25,7 +25,8 @@ jobs:
           tar -xf "$RUNNER_TEMP/aeneas.tar.gz" -C "$RUNNER_TEMP/aeneas"
           rustup toolchain install nightly-2026-11-25 --profile minimal --component rustc-dev,rust-src,llvm-tools
           "$RUNNER_TEMP/aeneas/aeneas" -version | tee aeneas-evidence/aeneas-version.txt
-          "$RUNNER_TEMP/aeneas/charon" --version | tee aeneas-evidence/charon-version.txt
+          "$RUNNER_TEMP/aeneas/charon" --help | tee aeneas-evidence/charon-help.txt
+          sha256sum "$RUNNER_TEMP/aeneas/aeneas" "$RUNNER_TEMP/aeneas/charon" "$RUNNER_TEMP/aeneas/charon-driver" > aeneas-evidence/tool-binaries.sha256
           rustc +nightly-2026-11-25 -Vv | tee aeneas-evidence/rustc.txt
           sha256sum verification/aeneas/pilot/src/lib.rs verification/aeneas/pilot/Cargo.toml verification/aeneas/pilot/Cargo.lock > aeneas-evidence/inputs.sha256
       - name: Translate bounded checked arithmetic
