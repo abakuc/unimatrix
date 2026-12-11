@@ -39,20 +39,22 @@ jobs:
           cargo fmt --all -- --check 2>&1 | tee evidence/fmt.log
           cargo clippy --workspace --all-targets --locked -- -D warnings 2>&1 | tee evidence/clippy.log
           cargo test --workspace --locked 2>&1 | tee evidence/tests.log
+          sudo unshare --net -- su -s /bin/bash runner -c "cd '$PWD' && '$HOME/.cargo/bin/cargo' test --offline --locked -p unimatrix --test commands" 2>&1 | tee evidence/offline-network-disabled.log
           cargo check -p unimatrix-core --locked --target wasm32-unknown-unknown 2>&1 | tee evidence/wasm.log
           go run conformance/identity.go 2>&1 | tee evidence/go.log
           cargo build --release --locked -p unimatrix 2>&1 | tee evidence/build.log
           sha256sum target/release/unimatrix > evidence/binary.sha256
       - name: Install pinned supply-chain tools
         run: |
-          cargo install cargo-deny --version 0.18.3 --locked
-          cargo install cargo-audit --version 0.21.2 --locked
+          rustup toolchain install 1.99.0 --profile minimal
+          cargo +1.99.0 install cargo-deny --version 0.22.3 --locked
+          cargo +1.99.0 install cargo-audit --version 0.23.0 --locked
       - name: Dependency licence and advisory policy
         shell: bash
         run: |
           set -euo pipefail
-          cargo deny --locked check 2>&1 | tee evidence/deny.log
-          cargo audit --json > evidence/audit.json
+          cargo +1.99.0 deny --locked check 2>&1 | tee evidence/deny.log
+          cargo +1.99.0 audit --json > evidence/audit.json
       - name: Record scoped result
         env:
           SOURCE: ${{ github.sha }}

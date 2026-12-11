@@ -37,7 +37,9 @@ WASM core compilation, a native build, cargo-deny and cargo-audit. WASM compilat
 is not browser execution conformance. Property tests are not a formal proof or a
 coverage-guided fuzz campaign. Its report explicitly retains these limits.
 
-Rust 1.85.1, cargo-deny 0.18.3 and cargo-audit 0.21.2 are pinned. The latter tools
+Application Rust 1.85.1, cargo-deny 0.22.3 and cargo-audit 0.23.0 are pinned.
+Audit tools build/run with separate Rust 1.99.0; they do not change the application
+compiler or lock. The latter tools
 use the advisory database available during the run; their full output is retained.
 The application uses the committed Cargo.lock. Missing locks cause an intentional
 failure after printing the generated source lock for review and commitment; they
@@ -49,3 +51,9 @@ It does not execute submitted proof code. The uploaded binary is a candidate bui
 not a signed release. Exact merged revisions must be requalified. Public CI is
 candidate-controlled; bootstrap self-review is disclosed rather than represented
 as independent review or independent operator verification.
+
+The first candidate run `48780531125` passed implementation checks but failed when
+cargo-deny 0.18.3 could not parse a CVSS 4 entry in the live advisory database.
+Its failed evidence is retained. The replacement pins support the current database;
+no advisory entries or acceptance conditions are removed. CLI integration tests also
+run in a network namespace with networking disabled and Cargo offline.
