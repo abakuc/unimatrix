@@ -107,3 +107,16 @@ unimatrix lineage --offline child.bundle --expect CHILD_ID
 Each child retains its parent and licence attribution; attached evidence is
 submitted, not reproduced. Outputs are new private files. No publication, approval
 or mathematical verification is implied. See the [contribution contract](specs/local-contributions.md).
+
+A private Linux store can preserve and retrieve complete bundles by package ID:
+
+```
+unimatrix store init ./private-store
+unimatrix pin --offline proof.bundle --expect PACKAGE_ID --store ./private-store
+unimatrix pull PACKAGE_ID --store ./private-store --output retrieved.bundle
+unimatrix export PACKAGE_ID --store ./private-store --output portable.bundle
+```
+
+Persisted content is revalidated on every retrieval. Existing entries and outputs
+are never replaced. This is local retention, not guaranteed long-term availability
+or a public registry. See [preservation and recovery limits](specs/local-preservation.md).
