@@ -26,3 +26,13 @@ new replay-only outer boundary. No claim of complete sandbox qualification follo
 from the canaries. Aggregate resource control, descendant cleanup after timeout,
 adversarial parser/resource cases, portability and host/kernel/namespace TCB review
 remain required before a native hostile-input adapter is enabled.
+
+Initial rebased experiment 48795724093 failed before canary execution because the
+Ubuntu 22.04 package lacks --size. Retain the failure. Build Bubblewrap 0.13.1 from
+the upstream release archive with SHA-256
+0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d
+on the runner and record compiler/Meson/version/binary evidence. This changes the
+research tool prerequisite, not the required tmpfs bound or expected outcomes.
+The runner compiler and system libraries remain trusted; upstream build tests are
+not claimed as performed. The inner upstream comparator still uses its packaged
+Bubblewrap inside the outer boundary.

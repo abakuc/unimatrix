@@ -9,6 +9,8 @@ const root = resolve('research-evidence');
 const bin = process.env.LEAN_PROBE_BIN;
 if (!bin) throw new Error('explicit toolchain required');
 const toolchain = realpathSync(resolve(bin,'..'));
+if (!process.env.BWRAP_PROBE_BIN) throw new Error('explicit pinned sandbox tool required');
+const bwrap = realpathSync(process.env.BWRAP_PROBE_BIN);
 const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex');
 const software = ['/usr','/lib','/lib64'];
 const limits = ['--as=4294967296','--cpu=30','--fsize=8388608','--nofile=128','--nproc=256'];
@@ -22,7 +24,7 @@ const secretPath = join(root,'host-canary-secret');
 writeFileSync(secretPath,sentinel,{flag:'wx',mode:0o600});
 const env = {PATH:'/usr/bin:/bin',HOME:process.env.HOME,LANG:'C.UTF-8',UNIMATRIX_SANDBOX_CANARY:sentinel};
 const execute = (name,dir,command) => {
-  const r = spawnSync('/usr/bin/prlimit',[...limits,'--','/usr/bin/bwrap',...profile,
+  const r = spawnSync('/usr/bin/prlimit',[...limits,'--',bwrap,...profile,
     '--ro-bind',dir,'/work','--chdir','/work','--',...command],
     {env,encoding:'utf8',input:'',maxBuffer:1024*1024,timeout:60000});
   const text = `${r.stdout ?? ''}\n${r.stderr ?? ''}`;
@@ -56,7 +58,7 @@ try {
   }
   const result = {source:process.env.GITHUB_SHA,scope:'reviewed replay experiment; not production sandbox qualification',
     canaries:'passed',host_network_positive_control:'passed',results,profile,limits,
-    identities:{bubblewrap:hash('/usr/bin/bwrap'),prlimit:hash('/usr/bin/prlimit'),lake:hash(join(toolchain,'bin/lake')),
+    identities:{bubblewrap:hash(bwrap),bubblewrap_source:'sha256:0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d',prlimit:hash('/usr/bin/prlimit'),lake:hash(join(toolchain,'bin/lake')),
       configuration:hash(join(dir,'native-config.json')),challenge:hash(join(dir,'challenge.export')),solution:hash(join(dir,'solution.export'))},
     limitations:['per-process limits, not aggregate accounting','descendant cleanup after timeout unqualified','adversarial parser/resource cases pending','host/kernel/system libraries remain trusted']};
   writeFileSync(join(root,'sandbox-result.json'),JSON.stringify(result,null,2)+'\n');
