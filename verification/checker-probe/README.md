@@ -32,3 +32,20 @@ No mathematical or implementation pass is added to the integrity CLI by this wor
 
 Full outputs remain in GitHub run artifacts. Compact observations and bounded
 diagnostics are queryable from job logs without downloading artifact archives.
+
+## Offline export experiment
+
+The next experiment exports the already checked, reviewed first-party Challenge and
+Solution modules to proof-term data using the same pinned toolchain. It records
+export sizes and SHA-256 digests. This producer step is restricted to the fixtures
+in this repository; it is not an adapter for executing arbitrary submitted source.
+
+Copy only exports and fixed dependency-free configuration into a fresh directory:
+no Lean source or compiled module caches. Invoke comparator with both from-export
+options in a network-disabled process namespace. The valid export must be accepted;
+an export of the weakened statement must fail for the expected mismatch. No build,
+export or dependency-resolution stage may run during this replay. Record whether
+the exported objects fit the current one-MiB object bound; exceeding it is a profile
+limitation, not mathematical invalidity. Preserve any incompatibility as failed
+research evidence. This does not yet implement native CLI mathematical verification
+or qualify arbitrary hostile proof-term parsing.
