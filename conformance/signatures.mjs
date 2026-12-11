@@ -1,6 +1,6 @@
 // Independent OpenSSL/Node and Go checks. The seed is a public RFC 8032 fixture.
 import {createPrivateKey,createPublicKey,sign,verify,createHash} from 'node:crypto';
-import {mkdtempSync,writeFileSync,readFileSync,chmodSync,rmSync,symlinkSync,linkSync} from 'node:fs';
+import {mkdtempSync,writeFileSync,readFileSync,chmodSync,rmSync,symlinkSync,linkSync,statSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -22,6 +22,23 @@ function call(name,args,exit=0,error=null) {
 }
 try {
   writeFileSync(join(temp,'seed'),seed,{mode:0o600});writeFileSync(join(temp,'report'),report);writeFileSync(join(temp,'request'),JSON.stringify(expected));
+  const nodeDir=join(temp,'node'),nodeDir2=join(temp,'node-two');
+  const generated=JSON.parse(call('node-init',['node','init','--directory',nodeDir]).stdout);
+  call('node-init-no-clobber',['node','init','--directory',nodeDir],4,'local_io');
+  call('second-node-init',['node','init','--directory',nodeDir2]);
+  const generatedSeed=readFileSync(join(nodeDir,'signing-seed'));
+  const generatedPublic=readFileSync(join(nodeDir,'public-key'));
+  if(generatedSeed.length!==32||generatedPublic.length!==32||generatedPublic.equals(readFileSync(join(nodeDir2,'public-key'))))throw new Error('identity generation dimensions or distinct samples failed');
+  if((statSync(nodeDir).mode&0o777)!==0o700||['signing-seed','public-key','identity.json'].some(f=>(statSync(join(nodeDir,f)).mode&0o777)!==0o600))throw new Error('identity files are not private');
+  const independentKey=createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),generatedSeed]),format:'der',type:'pkcs8'});
+  if(!createPublicKey(independentKey).export({format:'der',type:'spki'}).subarray(-32).equals(generatedPublic))throw new Error('generated key binding mismatch');
+  if(generated.fingerprint!==`ed25519:sha256:${createHash('sha256').update(generatedPublic).digest('hex')}`||generated.operator_independence!=='not_established'||generated.services_started!==false)throw new Error('key identity overstated operator authority');
+  const generatedEnvelope=join(temp,'generated-envelope');
+  call('generated-key-sign',['sign-report',join(temp,'report'),'--request',join(temp,'request'),'--key',join(nodeDir,'signing-seed'),'--output',generatedEnvelope]);
+  const generatedSigned=JSON.parse(readFileSync(generatedEnvelope));
+  if(!verify(null,pae(type,Buffer.from(generatedSigned.payload,'base64')),createPublicKey(independentKey),Buffer.from(generatedSigned.signatures[0].sig,'base64')))throw new Error('independent verifier rejected generated identity signature');
+  call('generated-key-verify',['verify-report',generatedEnvelope,'--request',join(temp,'request'),'--public-key',join(nodeDir,'public-key')]);
+  generatedSeed.fill(0);
   call('export-public',['export-public-key',join(temp,'seed'),'--output',join(temp,'public')]);
   if(!readFileSync(join(temp,'public')).equals(publicBytes))throw new Error('independent public key mismatch');
   const signArgs=['sign-report',join(temp,'report'),'--request',join(temp,'request'),'--key',join(temp,'seed'),'--output',join(temp,'envelope')];

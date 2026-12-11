@@ -1,0 +1,46 @@
+-- allium: 3
+-- Entropy, privacy and key binding are runtime adapter assumptions.
+enum Flag { no | yes }
+entity LocalIdentity {
+    created: Flag
+    entropy: Flag
+    private: Flag
+    binding: Flag
+    operator: Flag
+}
+given { item: LocalIdentity }
+rule RecordIdentity {
+    when: RecordIdentity(entropy, private, binding)
+    requires: entropy = yes
+    requires: private = yes
+    requires: binding = yes
+    ensures: item.created = yes
+    ensures: item.entropy = entropy
+    ensures: item.private = private
+    ensures: item.binding = binding
+    ensures: item.operator = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.created = no
+    ensures: item.entropy = no
+    ensures: item.private = no
+    ensures: item.binding = no
+    ensures: item.operator = no
+}
+invariant IdentityNeedsEntropy { item.created = no or item.entropy = yes }
+invariant IdentityNeedsPrivacy { item.created = no or item.private = yes }
+invariant IdentityNeedsBinding { item.created = no or item.binding = yes }
+invariant KeyDoesNotEstablishOperator { item.operator = no }
+surface LocalNodeIdentity {
+    facing view: LocalIdentity
+    exposes:
+        view.created
+        view.entropy
+        view.private
+        view.binding
+        view.operator
+    provides:
+        RecordIdentity(entropy: Flag, private: Flag, binding: Flag)
+        Reset()
+}

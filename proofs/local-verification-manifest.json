@@ -136,5 +136,38 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-local-node-identity",
+    "repo": "unimatrix",
+    "source": "specs/allium/local-node-identity.allium",
+    "initial": "specs/allium/local-node-identity.initial.json",
+    "source_sha256": "sha256:3911b8e4b1cf7d33d29f6cd60d158335db0ee8a8e5fe304ddbff2bab4f9f7f01",
+    "initial_sha256": "sha256:7f1a399e0dfc526ac3b7f37e2b3530dda80fd9375269fa55f01467829e082f99",
+    "required_yes": {
+      "RecordIdentity": [
+        "entropy",
+        "private",
+        "binding"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "RecordIdentity",
+        "remove": "    requires: entropy = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "RecordIdentity",
+        "remove": "    requires: private = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "RecordIdentity",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]
