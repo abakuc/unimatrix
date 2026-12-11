@@ -51,3 +51,10 @@ still does not establish hostile parser containment, all crash/reboot scenarios,
 installed-toolchain validation, cross-platform support, independent operator
 verification or production readiness. Native CLI mathematical execution remains
 unavailable until its full adapter contract and qualification are complete.
+
+Retain terminal service properties with RemainAfterExit=yes; the launcher does not
+wait for completion. Poll the supervisor, require quiescence before administrative
+cleanup, and then remove the owned slice. Run the timeout control both inside the
+shared Bubblewrap profile and as a direct, fixed reviewed canary, so SIGKILL of a
+TERM-resistant main process is demonstrated independently of namespace teardown.
+Only that fixed canary may bypass Bubblewrap; it accepts no submitted code.
