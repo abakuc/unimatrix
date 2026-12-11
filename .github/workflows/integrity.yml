@@ -44,9 +44,19 @@ jobs:
           go run conformance/identity.go 2>&1 | tee evidence/go.log
           cargo build --release --locked -p unimatrix 2>&1 | tee evidence/build.log
           sha256sum target/release/unimatrix > evidence/binary.sha256
+      - name: Install audit toolchain
+        run: rustup toolchain install 1.99.0 --profile minimal
+      - name: Restore pinned audit binaries
+        id: audit-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          key: audit-linux-x64-rust1.99.0-deny0.22.3-audit0.23.0
+          path: |
+            ~/.cargo/bin/cargo-deny
+            ~/.cargo/bin/cargo-audit
       - name: Install pinned supply-chain tools
+        if: steps.audit-cache.outputs.cache-hit != 'true'
         run: |
-          rustup toolchain install 1.99.0 --profile minimal
           cargo +1.99.0 install cargo-deny --version 0.22.3 --locked
           cargo +1.99.0 install cargo-audit --version 0.23.0 --locked
       - name: Dependency licence and advisory policy
