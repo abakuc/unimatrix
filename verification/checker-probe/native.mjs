@@ -24,8 +24,11 @@ function packet(name) {
   const requestFile=join(root,`native-${name}-request.json`);writeFileSync(requestFile,JSON.stringify(request));
   return {bundle,request:requestFile};
 }
-function check(name,packet,expectedExit,expectedOutcome,{sandboxDigest=digest,evidence=join(root,`native-replay-${name}`)}={}) {
-  const r=spawnSync('sudo',['unshare','--net','--','runuser','-u','runner','--',binary,'verify-lean','--offline',packet.bundle,
+function check(name,packet,expectedExit,expectedOutcome,{sandboxDigest=digest,evidence=join(root,`native-replay-${name}`),missingSupervisor=false}={}) {
+  const prefix=missingSupervisor ? ['unshare','--mount','--propagation','private','--net','--','/bin/bash','-euc',
+    'mount --bind /usr/bin/false /usr/bin/systemd-run; exec runuser -u runner -- "$@"','unimatrix-reviewed-control']
+    : ['unshare','--net','--','runuser','-u','runner','--'];
+  const r=spawnSync('sudo',[...prefix,binary,'verify-lean','--offline',packet.bundle,
     '--request',packet.request,'--installation',installation,'--sandbox',sandbox,'--sandbox-sha256',sandboxDigest,
     '--evidence-directory',evidence],{encoding:'utf8',maxBuffer:1024*1024,timeout:180000});
   writeFileSync(join(root,`native-${name}.log`),`${r.stdout??''}\n${r.stderr??''}`);
@@ -40,13 +43,22 @@ function check(name,packet,expectedExit,expectedOutcome,{sandboxDigest=digest,ev
     const retained=JSON.parse(readFileSync(join(evidence,'result.json')));
     if(JSON.stringify(report)!==JSON.stringify(retained))throw new Error('retained report mismatch');
   } else if(JSON.parse(r.stderr).error!==expectedOutcome)throw new Error('unexpected preflight failure');
+  if(missingSupervisor) {
+    const failure=JSON.parse(readFileSync(join(evidence,'failure.json')));
+    if(failure.mathematical!=='not_evaluated')throw new Error('infrastructure failure claimed mathematics');
+    const commands=JSON.parse(readFileSync(join(evidence,'commands.json')));
+    const slices=commands.flatMap(c=>c.args).filter(a=>/^unimatrixreplay[0-9a-f]+\.slice$/.test(a));
+    if(!slices.length || slices.some(s=>existsSync(`/sys/fs/cgroup/${s}`)||existsSync(`/run/systemd/system/${s}`)))throw new Error('failed-start resources remain');
+  }
   results.push({name,exit:r.status,outcome:expectedOutcome,network_disabled:true,expected_result_observed:true});
 }
 const valid=packet('valid');
+check('unapproved-tree',{bundle:join(root,'installation-fixture.bundle'),request:join(root,'installation-fixture-request.json')},3,'unsupported_runtime_toolchain');
 check('wrong-sandbox',valid,2,'sandbox_digest_mismatch',{sandboxDigest:'0'.repeat(64)});
 if(existsSync(join(root,'native-replay-wrong-sandbox')))throw new Error('preflight created execution evidence');
 check('valid',valid,0,'accepted');
 check('existing-evidence',valid,4,'local_io',{evidence:join(root,'native-replay-valid')});
+check('missing-supervisor',valid,3,'supervisor_command_failed',{missingSupervisor:true});
 for(const name of ['weakened','incomplete-export','unapproved-export','invalid-json'])check(name,packet(name),5,'checker_nonacceptance');
 const result={source:process.env.GITHUB_SHA,scope:'native offline export replay under operator-controlled Linux supervisor',results,
   independent_operators:0,implementation_proof:'not_evaluated',release:'not_qualified'};
