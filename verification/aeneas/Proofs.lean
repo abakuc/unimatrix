@@ -13,7 +13,7 @@ theorem transfer_conserves
   have ha := U64.checked_add_bv_spec credit amount
   cases hsub : U64.checked_sub debit amount <;>
     cases hadd : U64.checked_add credit amount <;>
-    simp_all [transfer] <;> omega
+    simp_all [transfer, lift] <;> omega
 
 -- Error results are distinguished from accepted transfers.
 theorem insufficient_funds_rejected
@@ -22,7 +22,7 @@ theorem insufficient_funds_rejected
     transfer debit credit amount = .ok (.Err .InsufficientFunds) := by
   have hs := U64.checked_sub_bv_spec debit amount
   cases hsub : U64.checked_sub debit amount <;>
-    simp_all [transfer] <;> omega
+    simp_all [transfer, lift] <;> omega
 
 #print axioms transfer_conserves
 #print axioms insufficient_funds_rejected
