@@ -44,6 +44,11 @@ Verification needs no account, network connection or Vinculum installation. That
 statement currently applies to integrity only; independent offline mathematical
 verification is still the first release milestone.
 
+For proof-term objects larger than 1 MiB, `id --profile 2` and `pack --profile 2`
+explicitly select the 4 MiB object profile. The complete bundle stays bounded at
+16 MiB. Default commands retain profile 1 limits; object and package identities
+remain independent of transport profile. See [ADR 0003](docs/adr/0003-proof-term-bundle-profile.md).
+
 Software, original specifications and documentation in this repository are MIT
 licensed. Published knowledge retains its own licensing; see
 [knowledge licensing](docs/knowledge-licensing.md).

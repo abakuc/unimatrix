@@ -1,7 +1,7 @@
 use crate::*;
 use std::collections::{BTreeMap, BTreeSet};
 
-const MAGIC: &[u8] = b"UMXB\0\x01";
+const MAGIC_LEN: usize = 6;
 
 /// Content identity does not confer verification, provenance or publication rights.
 #[derive(Clone, Debug)]
@@ -11,8 +11,15 @@ pub struct Object {
 }
 impl Object {
     pub fn new(kind: Kind, bytes: Vec<u8>) -> Result<Self, Error> {
+        Self::new_with_profile(BundleProfile::Compact, kind, bytes)
+    }
+    pub fn new_with_profile(
+        profile: BundleProfile,
+        kind: Kind,
+        bytes: Vec<u8>,
+    ) -> Result<Self, Error> {
         Ok(Self {
-            id: ObjectId::of(kind, &bytes)?,
+            id: ObjectId::of_with_profile(profile, kind, &bytes)?,
             bytes,
         })
     }
@@ -32,12 +39,20 @@ impl Object {
 /// ```
 #[derive(Debug)]
 pub struct IntegrityChecked {
+    profile: BundleProfile,
     id: PackageId,
     manifest: Manifest,
     objects: BTreeMap<ObjectId, Object>,
 }
 impl IntegrityChecked {
     pub fn from_objects(manifest: Manifest, objects: Vec<Object>) -> Result<Self, Error> {
+        Self::from_objects_with_profile(BundleProfile::Compact, manifest, objects)
+    }
+    pub fn from_objects_with_profile(
+        profile: BundleProfile,
+        manifest: Manifest,
+        objects: Vec<Object>,
+    ) -> Result<Self, Error> {
         let id = manifest.id()?;
         if objects.len() > MAX_OBJECTS {
             return Err(Error("object_count_limit"));
@@ -45,6 +60,9 @@ impl IntegrityChecked {
         let mut map = BTreeMap::new();
         let mut size = 0usize;
         for object in objects {
+            if object.bytes.len() > profile.object_limit() {
+                return Err(Error("object_limit"));
+            }
             size = size
                 .checked_add(object.bytes.len())
                 .ok_or(Error("bundle_limit"))?;
@@ -63,6 +81,7 @@ impl IntegrityChecked {
             return Err(Error("unused_object"));
         }
         let checked = Self {
+            profile,
             id,
             manifest,
             objects: map,
@@ -75,9 +94,11 @@ impl IntegrityChecked {
             return Err(Error("bundle_limit"));
         }
         let mut r = Reader { bytes, offset: 0 };
-        if r.take(MAGIC.len())? != MAGIC {
-            return Err(Error("unsupported_bundle"));
-        }
+        let profile = match r.take(MAGIC_LEN)? {
+            b"UMXB\0\x01" => BundleProfile::Compact,
+            b"UMXB\0\x02" => BundleProfile::ProofTerms,
+            _ => return Err(Error("unsupported_bundle")),
+        };
         let manifest_len = r.u32()?;
         if manifest_len > MAX_MANIFEST {
             return Err(Error("manifest_limit"));
@@ -106,10 +127,10 @@ impl IntegrityChecked {
             }
             previous = Some(id);
             let len = r.u32()?;
-            if len > MAX_OBJECT {
+            if len > profile.object_limit() {
                 return Err(Error("object_limit"));
             }
-            let object = Object::new(id.kind(), r.take(len)?.to_vec())?;
+            let object = Object::new_with_profile(profile, id.kind(), r.take(len)?.to_vec())?;
             if object.id != id {
                 return Err(Error("object_digest_mismatch"));
             }
@@ -118,7 +139,10 @@ impl IntegrityChecked {
         if r.offset != bytes.len() {
             return Err(Error("trailing_bytes"));
         }
-        Self::from_objects(manifest, objects)
+        Self::from_objects_with_profile(profile, manifest, objects)
+    }
+    pub fn profile(&self) -> BundleProfile {
+        self.profile
     }
     pub fn id(&self) -> PackageId {
         self.id
@@ -133,7 +157,7 @@ impl IntegrityChecked {
         self.objects.get(&id)
     }
     fn encoded_size(&self) -> Result<usize, Error> {
-        let mut size = MAGIC.len() + 4 + self.manifest.canonical_bytes()?.len() + 2;
+        let mut size = MAGIC_LEN + 4 + self.manifest.canonical_bytes()?.len() + 2;
         for o in self.objects.values() {
             size = size
                 .checked_add(2 + o.id.to_string().len() + 4 + o.bytes.len())
@@ -146,7 +170,7 @@ impl IntegrityChecked {
     }
     pub fn encode(&self) -> Result<Vec<u8>, Error> {
         let mut bytes = Vec::with_capacity(self.encoded_size()?);
-        bytes.extend_from_slice(MAGIC);
+        bytes.extend_from_slice(self.profile.magic());
         let manifest = self.manifest.canonical_bytes()?;
         bytes.extend_from_slice(
             &u32::try_from(manifest.len())

@@ -11,8 +11,36 @@ pub use manifest::{Environment, EvidenceBinding, Licence, Manifest};
 
 pub const MAX_BUNDLE: usize = 16 * 1024 * 1024;
 pub const MAX_OBJECT: usize = 1024 * 1024;
+pub const MAX_PROOF_TERM_OBJECT: usize = 4 * 1024 * 1024;
 pub const MAX_MANIFEST: usize = 64 * 1024;
 pub const MAX_OBJECTS: usize = 256;
+
+/// Transport limits are separate from content identity and mathematical validity.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum BundleProfile {
+    Compact,
+    ProofTerms,
+}
+impl BundleProfile {
+    pub fn number(self) -> u8 {
+        match self {
+            Self::Compact => 1,
+            Self::ProofTerms => 2,
+        }
+    }
+    pub fn object_limit(self) -> usize {
+        match self {
+            Self::Compact => MAX_OBJECT,
+            Self::ProofTerms => MAX_PROOF_TERM_OBJECT,
+        }
+    }
+    pub(crate) fn magic(self) -> &'static [u8; 6] {
+        match self {
+            Self::Compact => b"UMXB\0\x01",
+            Self::ProofTerms => b"UMXB\0\x02",
+        }
+    }
+}
 
 /// Stable diagnostic code. Untrusted bytes are never included in diagnostics.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

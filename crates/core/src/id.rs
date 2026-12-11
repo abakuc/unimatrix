@@ -1,4 +1,4 @@
-use crate::{Error, MAX_OBJECT};
+use crate::{BundleProfile, Error};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{fmt, str::FromStr};
@@ -62,7 +62,14 @@ pub struct ObjectId {
 
 impl ObjectId {
     pub fn of(kind: Kind, bytes: &[u8]) -> Result<Self, Error> {
-        if bytes.len() > MAX_OBJECT {
+        Self::of_with_profile(BundleProfile::Compact, kind, bytes)
+    }
+    pub fn of_with_profile(
+        profile: BundleProfile,
+        kind: Kind,
+        bytes: &[u8],
+    ) -> Result<Self, Error> {
+        if bytes.len() > profile.object_limit() {
             return Err(Error("object_limit"));
         }
         let name = kind.as_str().as_bytes();
@@ -152,6 +159,13 @@ macro_rules! typed_id {
         impl $name {
             pub fn of(bytes: &[u8]) -> Result<Self, Error> {
                 Ok(Self(ObjectId::of(Kind::$kind, bytes)?))
+            }
+            pub fn of_with_profile(profile: BundleProfile, bytes: &[u8]) -> Result<Self, Error> {
+                Ok(Self(ObjectId::of_with_profile(
+                    profile,
+                    Kind::$kind,
+                    bytes,
+                )?))
             }
             pub fn object_id(self) -> ObjectId {
                 self.0
