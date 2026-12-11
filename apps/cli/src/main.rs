@@ -7,6 +7,7 @@ use std::{
 };
 use unimatrix_core::*;
 mod replay;
+mod signatures;
 mod toolchain;
 
 struct Failure {
@@ -152,6 +153,9 @@ fn check_toolchain(path: &str, request: &str, installation: &str) -> Result<Stri
 fn run_simple(args: &[String]) -> Result<String, Failure> {
     let a: Vec<&str> = args.iter().map(String::as_str).collect();
     match a.as_slice() {
+        ["sign-report",report,"--request",request,"--key",key,"--output",output] => signatures::sign(report,request,key,output),
+        ["verify-report",envelope,"--request",request,"--public-key",key] => signatures::verify(envelope,request,key),
+        ["export-public-key",key,"--output",output] => signatures::public_key(key,output),
         ["id", kind, path] => Ok(ObjectId::of(kind.parse()?, &read(Path::new(path), MAX_OBJECT)?)?.to_string()),
         ["id", "--profile", "2", kind, path] => Ok(ObjectId::of_with_profile(BundleProfile::ProofTerms, kind.parse()?, &read(Path::new(path), MAX_PROOF_TERM_OBJECT)?)?.to_string()),
         ["pack", manifest, directory, output] => pack(BundleProfile::Compact, manifest, directory, output),

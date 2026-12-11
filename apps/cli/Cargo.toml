@@ -10,6 +10,8 @@ repository.workspace = true
 unimatrix-core = { path = "../../crates/core", version = "=0.1.0" }
 serde_json.workspace = true
 sha2.workspace = true
+unimatrix-attestation = { path = "../../crates/attestation", version = "=0.1.0" }
+zeroize.workspace = true
 
 [lints]
 workspace = true
