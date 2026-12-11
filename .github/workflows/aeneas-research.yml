@@ -1,0 +1,104 @@
+name: Aeneas feasibility research
+on:
+  push:
+    paths:
+      - 'verification/aeneas/**'
+      - 'crates/core/tests/ledger_pilot.rs'
+      - '.github/workflows/aeneas-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  translate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prepare checksum-pinned research tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p aeneas-evidence "$RUNNER_TEMP/aeneas"
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/aeneas.tar.gz" https://github.com/AeneasVerif/aeneas/releases/download/nightly-2026.12.11-0a8562f/aeneas-linux-x86_64.tar.gz
+          printf '%s  %s\n' 'adcadafc968cbeb12ee311a0e15c9f791db27587c519640c61a0faf7a7e24f87' "$RUNNER_TEMP/aeneas.tar.gz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/aeneas.tar.gz" -C "$RUNNER_TEMP/aeneas"
+          rustup toolchain install nightly-2026-11-25 --profile minimal --component rustc-dev,rust-src,llvm-tools
+          "$RUNNER_TEMP/aeneas/aeneas" -version | tee aeneas-evidence/aeneas-version.txt
+          "$RUNNER_TEMP/aeneas/charon" --help | tee aeneas-evidence/charon-help.txt
+          sha256sum "$RUNNER_TEMP/aeneas/aeneas" "$RUNNER_TEMP/aeneas/charon" "$RUNNER_TEMP/aeneas/charon-driver" > aeneas-evidence/tool-binaries.sha256
+          rustc +nightly-2026-11-25 -Vv | tee aeneas-evidence/rustc.txt
+          sha256sum verification/aeneas/pilot/src/lib.rs verification/aeneas/pilot/Cargo.toml verification/aeneas/pilot/Cargo.lock > aeneas-evidence/inputs.sha256
+      - name: Translate bounded checked arithmetic
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/aeneas:$PATH"
+          export RUSTUP_TOOLCHAIN=nightly-2026-11-25
+          evidence="$PWD/aeneas-evidence"
+          cd verification/aeneas/pilot
+          cargo check --locked 2>&1 | tee "$evidence/rust-check.log"
+          charon cargo --preset=aeneas --dest-file "$evidence/ledger.llbc" 2>&1 | tee "$evidence/charon.log"
+          aeneas -backend lean -dest "$evidence/generated" "$evidence/ledger.llbc" 2>&1 | tee "$evidence/aeneas.log"
+          find "$evidence/generated" -type f -name '*.lean' -print -exec sha256sum '{}' \;
+          python3 - "$evidence" <<'PY'
+          import json,os,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          files=list((root/'generated').rglob('*.lean'))
+          if not files: raise SystemExit('no generated Lean files')
+          for p in files:
+              print('AENEAS_GENERATED '+p.name)
+              print(p.read_text()[:18000])
+          result={'source':os.environ['GITHUB_SHA'],'translation':'completed','lean_files':len(files),'formal_proof':'not_evaluated','refinement':'not_evaluated','production_implementation':'not_evaluated'}
+          (root/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+          print('UNIMATRIX_AENEAS '+json.dumps(result))
+          PY
+      - name: Check properties of the generated Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$PWD/aeneas-evidence"
+          repo="$PWD"
+          proof="$PWD/verification/aeneas/Proofs.lean"
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          printf '%s  %s\n' '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb' "$RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          rm "$RUNNER_TEMP/lean.tar.zst"
+          export PATH="$RUNNER_TEMP/lean-4.36.0-linux/bin:$PATH"
+          cd "$RUNNER_TEMP/aeneas/backends/lean"
+          cp lake-manifest.json "$evidence/lean-dependencies.json"
+          lake exe cache get 2>&1 | tee "$evidence/dependency-cache.log"
+          cmp lake-manifest.json "$evidence/lean-dependencies.json"
+          cp "$evidence/generated/Ledger.lean" Ledger.lean
+          lake env lean -o .lake/build/lib/lean/Ledger.olean Ledger.lean 2>&1 | tee "$evidence/generated-check.log"
+          cp "$proof" PilotProofs.lean
+          lake env lean PilotProofs.lean 2>&1 | tee "$evidence/proof.log"
+          python3 - "$evidence/proof.log" <<'PY'
+          import pathlib,re,sys
+          text=pathlib.Path(sys.argv[1]).read_text()
+          for name in ['transfer_conserves','insufficient_funds_rejected']:
+              match=re.search(re.escape("'"+name+"' depends on axioms: [")+r"([^\]]*)\]",text)
+              if not match: raise SystemExit('missing axiom inventory: '+name)
+              axioms={s.strip() for s in match.group(1).split(',') if s.strip()}
+              if not axioms <= {'propext','Quot.sound','Classical.choice'}: raise SystemExit('unapproved axioms: '+str(axioms))
+          PY
+          sha256sum Ledger.lean PilotProofs.lean lake-manifest.json > "$evidence/proof-inputs.sha256"
+          bash "$repo/verification/aeneas/negative.sh" "$repo" "$evidence"
+          python3 - "$evidence" <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path(sys.argv[1]);p=root/'result.json';r=json.loads(p.read_text())
+          r['formal_proof']='generated_function_properties_checked'
+          r['negative_control']='credit_substitution_rejected'
+          r['properties']=['transfer_conserves','insufficient_funds_rejected']
+          r['assumptions']='upstream translator and backend semantics, dependencies and Lean kernel'
+          p.write_text(json.dumps(r,indent=2)+'\n');print('UNIMATRIX_AENEAS_PROOF '+json.dumps(r))
+          PY
+      - name: Retain research diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: aeneas-research-${{ github.sha }}-${{ github.run_attempt }}
+          path: aeneas-evidence/
+          retention-days: 30
+          if-no-files-found: warn

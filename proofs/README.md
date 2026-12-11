@@ -40,3 +40,9 @@ The original mandatory model and its five controls remain unchanged.
 The local-contribution projection adds four preservation/admission invariants
 and three guard-removal controls. They are conditional on adapter facts and
 do not establish Rust implementation refinement or cryptographic guarantees.
+
+The Aeneas ledger pilot under verification/aeneas is a separately qualified
+implementation-semantics experiment. Its generated-function theorems do not replace
+these protected Bend model checks, nor establish refinement of the production Rust
+crates. Exact inputs, allowed axioms and negative mutation results must accompany
+any claim about that pilot.
