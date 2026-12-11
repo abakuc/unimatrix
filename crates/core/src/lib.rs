@@ -2,10 +2,12 @@
 #![forbid(unsafe_code)]
 
 mod bundle;
+mod check_inputs;
 mod id;
 mod manifest;
 
 pub use bundle::{IntegrityChecked, Object};
+pub use check_inputs::{BoundCheckInputs, ExpectedCheckInputs};
 pub use id::*;
 pub use manifest::{Environment, EvidenceBinding, Licence, Manifest};
 
