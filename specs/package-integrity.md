@@ -35,7 +35,8 @@ are bounded when opened, not only through a prior metadata observation. The oper
 controls the directory; protection against another process replacing a directory
 during a read is outside this initial adapter. Validate every byte against its ID.
 Creation writes a new bundle using create-new, never replacing an existing file.
-Partial write failure removes only the newly created output. No global registry,
+Partial write failure may leave an incomplete output, which verification rejects;
+the CLI never unlinks a path that another process might have replaced. No global registry,
 mutable alias, account, network request or ambient signing identity is involved.
 
 CLI commands:

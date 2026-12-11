@@ -1,0 +1,76 @@
+name: Package integrity qualification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Install pinned Rust and WASM target
+        run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+      - name: Require committed dependency lock
+        run: |
+          if [ ! -f Cargo.lock ]; then
+            cargo generate-lockfile
+            printf 'CARGO_LOCK_BASE64 '
+            base64 -w0 Cargo.lock
+            printf '\n'
+            echo 'Commit the remotely generated source lock before qualification.'
+            exit 1
+          fi
+      - name: Qualify deterministic implementation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          rustc -Vv | tee evidence/rustc.txt
+          sha256sum Cargo.lock rust-toolchain.toml specs/package-integrity.md > evidence/inputs.sha256
+          cargo fmt --all -- --check 2>&1 | tee evidence/fmt.log
+          cargo clippy --workspace --all-targets --locked -- -D warnings 2>&1 | tee evidence/clippy.log
+          cargo test --workspace --locked 2>&1 | tee evidence/tests.log
+          cargo check -p unimatrix-core --locked --target wasm32-unknown-unknown 2>&1 | tee evidence/wasm.log
+          go run conformance/identity.go 2>&1 | tee evidence/go.log
+          cargo build --release --locked -p unimatrix 2>&1 | tee evidence/build.log
+          sha256sum target/release/unimatrix > evidence/binary.sha256
+      - name: Install pinned supply-chain tools
+        run: |
+          cargo install cargo-deny --version 0.18.3 --locked
+          cargo install cargo-audit --version 0.21.2 --locked
+      - name: Dependency licence and advisory policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo deny --locked check 2>&1 | tee evidence/deny.log
+          cargo audit --json > evidence/audit.json
+      - name: Record scoped result
+        env:
+          SOURCE: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          result = {"source":os.environ["SOURCE"], "integrity_implementation":"tests_passed", "mathematical_verification":"not_implemented", "formal_implementation_proof":"not_evaluated", "wasm":"compilation_only", "independent_operators":0}
+          text = json.dumps(result, sort_keys=True)
+          open("evidence/result.json", "w").write(text + "\n")
+          print("UNIMATRIX_IMPLEMENTATION " + text)
+          PY
+      - name: Retain diagnostics and candidate binary
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: integrity-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            evidence/
+            target/release/unimatrix

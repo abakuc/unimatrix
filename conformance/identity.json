@@ -1,0 +1,152 @@
+[
+  {
+    "kind": "configuration",
+    "payload": "",
+    "id": "umx:1:configuration:sha256:03ee535fe0370e9ca26aecd95a9e54e2a51b5f32cc80178686a4e8281563362c"
+  },
+  {
+    "kind": "configuration",
+    "payload": "hello",
+    "id": "umx:1:configuration:sha256:30f2c56f463fe23751f3a84fc31bfa97bd2034dc6aba16bed7f4e9d4c297474d"
+  },
+  {
+    "kind": "configuration",
+    "payload": "\"\\\n\u000fé😀 ",
+    "id": "umx:1:configuration:sha256:226f8f35a1c0233b9b1ef44ad97259e32929e55c5e6c559e0924fc6e779c9614"
+  },
+  {
+    "kind": "dependency",
+    "payload": "",
+    "id": "umx:1:dependency:sha256:9ff65d6793f45216f723351c5bf5bbb221a70b23d500d4714cb31145e7a1231e"
+  },
+  {
+    "kind": "dependency",
+    "payload": "hello",
+    "id": "umx:1:dependency:sha256:0802c8c5fb74a23ca1984fcedb281301a059f1b529d8fcc5869e509370461d06"
+  },
+  {
+    "kind": "dependency",
+    "payload": "\"\\\n\u000fé😀 ",
+    "id": "umx:1:dependency:sha256:f63e36434f7f7e1e18407183b33be7f5f27009f256358f3f035a28c868696798"
+  },
+  {
+    "kind": "evidence",
+    "payload": "",
+    "id": "umx:1:evidence:sha256:999d6ca5f9931f4ffaff2ac3949db615c09a150bb3ed362996913ce407daebd8"
+  },
+  {
+    "kind": "evidence",
+    "payload": "hello",
+    "id": "umx:1:evidence:sha256:5fc67f6d8025f67e7f240d2b2b5496f0b1b29151a3d77fb87d34831208481f59"
+  },
+  {
+    "kind": "evidence",
+    "payload": "\"\\\n\u000fé😀 ",
+    "id": "umx:1:evidence:sha256:494a2de64a4f2d8c0e859cf5ab2742d26f5a6b72ce6d13495b10fe61f9578562"
+  },
+  {
+    "kind": "package",
+    "payload": "",
+    "id": "umx:1:package:sha256:38b060257e4503c52a014e0ce5df42b877fac90d9d1b618eb9117745c5c35793"
+  },
+  {
+    "kind": "package",
+    "payload": "hello",
+    "id": "umx:1:package:sha256:d230cced3d5c642a22b5eeae900528db33cfd84f8467cce87a7b1e139f8ed9f0"
+  },
+  {
+    "kind": "package",
+    "payload": "\"\\\n\u000fé😀 ",
+    "id": "umx:1:package:sha256:208bf6809d6a84cc79c35154b404da0217a4380399dad5d7ffbffe7ef7a7d882"
+  },
+  {
+    "kind": "policy",
+    "payload": "",
+    "id": "umx:1:policy:sha256:eb2e66e93cdc126dd52820e041349aec41e8c736cff6625c5664ccfbe0082ac2"
+  },
+  {
+    "kind": "policy",
+    "payload": "hello",
+    "id": "umx:1:policy:sha256:03aa518ccfb873d117c7ff1353554a6c14c60caddfefdf199fcceb6cc04762e3"
+  },
+  {
+    "kind": "policy",
+    "payload": "\"\\\n\u000fé😀 ",
+    "id": "umx:1:policy:sha256:33f79f267922ac9a5e8296f8fdb9748279aa81a3324d9ace98835aa60901e0ec"
+  },
+  {
+    "kind": "proof",
+    "payload": "",
+    "id": "umx:1:proof:sha256:1ff796afdfbef84d14ac20955e0ec71b69961e8f2c916d2ca1ea5cb3bec52cb2"
+  },
+  {
+    "kind": "proof",
+    "payload": "hello",
+    "id": "umx:1:proof:sha256:c6cb1578d5d1808e2a91f9e1d9fb31cf7538a20ed61f28a022254cc83b42aaf8"
+  },
+  {
+    "kind": "proof",
+    "payload": "\"\\\n\u000fé😀 ",
+    "id": "umx:1:proof:sha256:11a9f0b55f652505d532e440feedff67051385544036f27b34ee2528ee4bb13a"
+  },
+  {
+    "kind": "specification",
+    "payload": "",
+    "id": "umx:1:specification:sha256:e0eaa18e3a48ced3da52359978da23076f245a13fcf9a46e6ec18446b030d685"
+  },
+  {
+    "kind": "specification",
+    "payload": "hello",
+    "id": "umx:1:specification:sha256:7828b4f5c49eafb72f069ccd0c0345ff07c6efad2c4ffc904facd45340fbcc88"
+  },
+  {
+    "kind": "specification",
+    "payload": "\"\\\n\u000fé😀 ",
+    "id": "umx:1:specification:sha256:7183f1a053b5de3609f73d82db6b1e66aa0b1b52f128b8466f21321da05e15c4"
+  },
+  {
+    "kind": "statement",
+    "payload": "",
+    "id": "umx:1:statement:sha256:ebeece0d9e5d7c9da8e009126f0799eab6d8b430acb9c5aeecfb6e23ff075b9c"
+  },
+  {
+    "kind": "statement",
+    "payload": "hello",
+    "id": "umx:1:statement:sha256:1ac2c80f5a93ac882d349aad96dbc26739bf6c0eca8f05e5cae4680b774cf8bb"
+  },
+  {
+    "kind": "statement",
+    "payload": "\"\\\n\u000fé😀 ",
+    "id": "umx:1:statement:sha256:2778adcd20de304b2f53ccc5fd295d98bf53766a1964f0b1db91d866375719f7"
+  },
+  {
+    "kind": "subject",
+    "payload": "",
+    "id": "umx:1:subject:sha256:b3c81e9e841e82766f4e40769aa237c80e0809d26ca575f87f6106d39fb391ea"
+  },
+  {
+    "kind": "subject",
+    "payload": "hello",
+    "id": "umx:1:subject:sha256:3fbe4b584b7dc0473b62f1007e0f06afeabcf08956080035de6a71fc2022fccc"
+  },
+  {
+    "kind": "subject",
+    "payload": "\"\\\n\u000fé😀 ",
+    "id": "umx:1:subject:sha256:63a6b39148e9442d9ea3ef8d7a997f08bca2fe42c50ad009a96ceef1650065f7"
+  },
+  {
+    "kind": "toolchain",
+    "payload": "",
+    "id": "umx:1:toolchain:sha256:d31bffe79fc2ef7aa800f766037bdbb1363949f72188c1fb8b35a02bdfcb3560"
+  },
+  {
+    "kind": "toolchain",
+    "payload": "hello",
+    "id": "umx:1:toolchain:sha256:ac9b773e43f30d50a0006b48132bb592f8e01452afe940cbd3cbc37a05d832e9"
+  },
+  {
+    "kind": "toolchain",
+    "payload": "\"\\\n\u000fé😀 ",
+    "id": "umx:1:toolchain:sha256:f6743ddd82a13ba9e2a89d15fdab9eefdd2335cc86ec1ed642ff33444b6f8a1a"
+  }
+]
