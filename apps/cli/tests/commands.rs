@@ -258,3 +258,125 @@ fn prepare_check_is_bound_and_never_reports_execution() {
     assert_eq!(run(&dir, &args).status.code(), Some(2));
     assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 2);
 }
+
+#[test]
+fn offline_contributions_preserve_history_and_do_not_qualify_evidence() {
+    let dir = Temp::new();
+    let (mut manifest, mut objects) = fixture::fixture();
+    let subject = SubjectId::of(b"exact implementation").unwrap();
+    manifest.subjects.push(subject);
+    objects.push(Object::new(Kind::Subject, b"exact implementation".to_vec()).unwrap());
+    let original = IntegrityChecked::from_objects(manifest, objects).unwrap();
+    let bytes = original.encode().unwrap();
+    fs::write(dir.0.join("parent.bundle"), &bytes).unwrap();
+    let expected = original.id().to_string();
+    let args = [
+        "fork",
+        "--offline",
+        "parent.bundle",
+        "--expect",
+        &expected,
+        "--name",
+        "community fork",
+        "--output",
+        "fork.bundle",
+    ];
+    let forked = run(&dir, &args);
+    assert!(forked.status.success(), "{forked:?}");
+    let report: serde_json::Value = serde_json::from_slice(&forked.stdout).unwrap();
+    assert_eq!(report["results"]["mathematical"], "not_evaluated");
+    let fork_id = report["package"].as_str().unwrap();
+    assert_ne!(fork_id, expected);
+    assert_eq!(run(&dir, &args).status.code(), Some(4));
+    let fork = IntegrityChecked::decode(
+        &fs::read(dir.0.join("fork.bundle")).unwrap(),
+        Some(fork_id.parse().unwrap()),
+    )
+    .unwrap();
+    assert_eq!(
+        fork.manifest().licence.attribution,
+        original.manifest().licence.attribution
+    );
+    fs::write(dir.0.join("evidence.json"), b"{\"passed\":true}").unwrap();
+    let subject_id = subject.to_string();
+    let attachment = run(
+        &dir,
+        &[
+            "evidence",
+            "add",
+            "--offline",
+            "fork.bundle",
+            "--expect",
+            fork_id,
+            "--subject",
+            &subject_id,
+            "--file",
+            "evidence.json",
+            "--output",
+            "child.bundle",
+        ],
+    );
+    assert!(attachment.status.success(), "{attachment:?}");
+    let report: serde_json::Value = serde_json::from_slice(&attachment.stdout).unwrap();
+    assert_eq!(report["new_evidence"], "submitted");
+    assert_eq!(report["results"]["empirical"], "not_evaluated");
+    let child_id = report["package"].as_str().unwrap();
+    let lineage = run(
+        &dir,
+        &["lineage", "--offline", "child.bundle", "--expect", child_id],
+    );
+    assert!(lineage.status.success());
+    let graph: serde_json::Value = serde_json::from_slice(&lineage.stdout).unwrap();
+    assert_eq!(graph["nodes"].as_array().unwrap().len(), 3);
+    assert_eq!(
+        run(
+            &dir,
+            &[
+                "lineage",
+                "--offline",
+                "child.bundle",
+                "--expect",
+                &expected
+            ]
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert_eq!(fs::read(dir.0.join("parent.bundle")).unwrap(), bytes);
+    assert_eq!(
+        run(
+            &dir,
+            &[
+                "evidence",
+                "add",
+                "--offline",
+                "child.bundle",
+                "--expect",
+                child_id,
+                "--subject",
+                &subject_id,
+                "--file",
+                "evidence.json",
+                "--output",
+                "duplicate.bundle"
+            ]
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert!(!dir.0.join("duplicate.bundle").exists());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(
+            fs::metadata(dir.0.join("child.bundle"))
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777,
+            0o600
+        );
+    }
+}

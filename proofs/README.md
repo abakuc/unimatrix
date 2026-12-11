@@ -36,3 +36,7 @@ The report-provenance projection adds three invariants and two guard-removal
 controls. Signature and exact binding are adapter assumptions. Provenance admission
 never admits mathematics. This model does not prove Ed25519 or the Rust parser.
 The original mandatory model and its five controls remain unchanged.
+
+The local-contribution projection adds four preservation/admission invariants
+and three guard-removal controls. They are conditional on adapter facts and
+do not establish Rust implementation refinement or cryptographic guarantees.
