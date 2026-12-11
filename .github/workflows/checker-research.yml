@@ -76,6 +76,8 @@ jobs:
           LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
           BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
         run: node verification/checker-probe/native.mjs
+      - name: Prepare pinned ledger test dependencies
+        run: cargo test --no-run --locked -p unimatrix-core --test ledger_pilot
       - name: Check generic ledger Allium contracts
         shell: bash
         run: |

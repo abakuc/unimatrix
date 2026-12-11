@@ -85,14 +85,13 @@ const preservation=offline('original-statement-preserved',lake,['comparator','--
 if(!preservation.includes('Your solution is okay!')||/Building |Exporting /.test(preservation))throw new Error('original registered statement changed');
 // Execute tests of the exact subject; attachment itself will still report submitted.
 const cargo=join(process.env.HOME,'.cargo/bin/cargo');
-const tests=spawnSync(cargo,['test','--locked','--offline','-p','unimatrix-core','--test','ledger_pilot'],
-  {cwd:repo,encoding:'utf8',maxBuffer:1024*1024,timeout:180000});
-const testLog=`${tests.stdout??''}\n${tests.stderr??''}`;writeFileSync(join(demo,'implementation-tests.log'),testLog);
-if(tests.status!==0||!source.equals(readFileSync('verification/aeneas/pilot/src/lib.rs')))throw new Error('exact implementation tests failed');
+offline('implementation-tests',cargo,['test','--locked','--offline','-p','unimatrix-core','--test','ledger_pilot'],{cwd:repo});
+const testLog=readFileSync(join(demo,'implementation-tests.log'));
+if(!source.equals(readFileSync('verification/aeneas/pilot/src/lib.rs')))throw new Error('implementation source changed');
 const evidenceFile=join(demo,'implementation-evidence.json');
 writeFileSync(evidenceFile,json({schema:'unimatrix.example-test-evidence.v1',subject,source_commit:process.env.GITHUB_SHA,
   method:'Rust property and boundary tests',command:['cargo','test','--locked','--offline','-p','unimatrix-core','--test','ledger_pilot'],
-  exit:0,log_sha256:sha(Buffer.from(testLog)),limitations:['same operator','not independently reproduced','not a production ledger']}));
+  exit:0,log_sha256:sha(testLog),limitations:['same operator','not independently reproduced','not a production ledger']}));
 const finalBundle=join(demo,'with-evidence.bundle');
 const attached=JSON.parse(cli('attach-evidence',['evidence','add','--offline',extended.bundle,'--expect',extended.id,'--subject',subject,'--file',evidenceFile,'--output',finalBundle]));
 if(attached.new_evidence!=='submitted'||attached.results.empirical!=='not_evaluated')throw new Error('attachment overstated assurance');
