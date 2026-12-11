@@ -9,6 +9,13 @@ performs no I/O. A successfully returned IntegrityChecked bundle owns immutable
 validated objects behind private fields. It has no Deserialize implementation and
 no unchecked public constructor. Exposed manifests are immutable borrows.
 
+Transport profiles are explicit: profile 1 uses magic UMXB/NUL/01 and a 1 MiB
+object bound; profile 2 uses UMXB/NUL/02 and a 4 MiB object bound. All other
+limits and canonical identity rules are shared. Default constructors use profile 1;
+profile-aware constructors validate the requested profile's limits. A checked
+bundle retains its profile on encoding. Unknown profiles and oversized records
+for the declared profile fail. Transport profile is not part of package identity.
+
 Manifest schema `unimatrix.package.v1` has these required fields, in this order:
 dependencies, environment, evidence, licence, name, parents, policy, proofs, schema,
 specifications, statements, subjects. Environment has configuration, dependencies,
@@ -41,10 +48,13 @@ mutable alias, account, network request or ambient signing identity is involved.
 
 CLI commands:
 `unimatrix id KIND FILE` prints the object ID after a bounded read.
+`unimatrix id --profile 2 KIND FILE` explicitly permits objects up to 4 MiB.
 `unimatrix pack MANIFEST OBJECT_DIRECTORY OUTPUT` creates a canonical bundle and
 prints its package ID. The operator supplies identity arrays in canonical order.
+`unimatrix pack --profile 2 MANIFEST OBJECT_DIRECTORY OUTPUT` selects profile 2.
 `unimatrix inspect BUNDLE` validates internal integrity and prints a JSON report
 without asserting an externally expected identity.
+Both inspect and verify include the decoded numeric bundle_profile in their report.
 `unimatrix verify --offline BUNDLE --expect PACKAGE_ID` validates integrity and the
 external identity and prints a multidimensional JSON report. Integrity is passed;
 mathematical, specification, implementation and empirical dimensions are
