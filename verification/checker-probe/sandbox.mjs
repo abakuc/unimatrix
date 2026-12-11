@@ -18,7 +18,8 @@ const profile = ['--unshare-all','--die-with-parent','--new-session','--clearenv
 for (const path of software) profile.push('--ro-bind',path,path);
 profile.push('--symlink','usr/bin','/bin','--proc','/proc','--dev','/dev',
   '--size','67108864','--tmpfs','/tmp','--ro-bind',toolchain,'/toolchain',
-  '--setenv','PATH','/toolchain/bin:/usr/bin:/bin','--setenv','HOME','/tmp','--setenv','LANG','C.UTF-8');
+  '--setenv','PATH','/toolchain/bin:/usr/bin:/bin','--setenv','HOME','/tmp','--setenv','LANG','C.UTF-8',
+  '--setenv','LEAN_NUM_THREADS','1','--setenv','LEAN_STACK_SIZE_KB','65536');
 const sentinel = randomBytes(32).toString('hex');
 const secretPath = join(root,'host-canary-secret');
 writeFileSync(secretPath,sentinel,{flag:'wx',mode:0o600});

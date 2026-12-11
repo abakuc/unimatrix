@@ -36,3 +36,12 @@ research tool prerequisite, not the required tmpfs bound or expected outcomes.
 The runner compiler and system libraries remain trusted; upstream build tests are
 not claimed as performed. The inner upstream comparator still uses its packaged
 Bubblewrap inside the outer boundary.
+
+Run 48796192247 passed all access canaries but the positive Lean fixture failed
+with thread creation unavailable under the explicit 4 GiB address-space bound.
+Pinned upstream src/runtime/thread.cpp defaults each 64-bit Lean thread stack to
+1 GiB; src/runtime/object.cpp selects hardware concurrency unless LEAN_NUM_THREADS
+is set. The replay profile now explicitly uses LEAN_NUM_THREADS=1 and
+LEAN_STACK_SIZE_KB=65536 (64 MiB), supported by those pinned runtime sources.
+The address-space, process and CPU limits are unchanged. This is a documented
+resource configuration adjustment, not a mathematical failure or removed check.
