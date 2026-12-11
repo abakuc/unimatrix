@@ -37,6 +37,10 @@ jobs:
           rustup toolchain install 1.85.1 --profile minimal
           cargo build --release --locked -p unimatrix
           node verification/checker-probe/package.mjs
+      - name: Qualify offline toolchain installation binding
+        env:
+          LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
+        run: node verification/checker-probe/toolchain.mjs
       - name: Build checksum-pinned replay sandbox tool
         shell: bash
         run: |

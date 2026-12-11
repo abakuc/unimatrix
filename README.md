@@ -61,3 +61,9 @@ it does not execute or approve a mathematical checker.
 explicit requirements and produces a restricted Lean comparator configuration.
 It executes no checker and reports mathematics as not evaluated. See the
 [preflight contract](specs/lean-export-preflight.md) for request and policy schemas.
+
+`unimatrix check-toolchain --offline proof.bundle --request request.json --installation DIRECTORY`
+checks a Linux x86-64 installation snapshot against an explicitly selected toolchain
+descriptor. It executes no tool and grants no mathematical verdict. See the
+[installation contract](specs/toolchain-installation.md), including its quiescent-tree
+assumption and the distinction between snapshot matching and execution isolation.

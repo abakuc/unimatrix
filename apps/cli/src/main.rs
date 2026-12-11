@@ -6,6 +6,7 @@ use std::{
     path::Path,
 };
 use unimatrix_core::*;
+mod toolchain;
 
 struct Failure {
     code: &'static str,
@@ -130,6 +131,23 @@ fn prepare_check(path: &str, request: &str) -> Result<String, Failure> {
         "results":{"integrity":"passed","mathematical":"not_evaluated", "specification":"not_evaluated",
         "implementation":"not_evaluated","empirical":"not_evaluated"}}).to_string())
 }
+fn check_toolchain(path: &str, request: &str, installation: &str) -> Result<String, Failure> {
+    let expected = ExpectedCheckInputs::from_json(&read(Path::new(request), MAX_CHECK_REQUEST)?)?;
+    let bundle =
+        IntegrityChecked::decode(&read(Path::new(path), MAX_BUNDLE)?, Some(expected.package))?;
+    let inputs = bundle.bind_check_inputs(expected)?;
+    let _plan = LeanExportPlan::prepare(&inputs)?;
+    let requirement = LeanToolchainRequirement::from_inputs(&inputs)?;
+    let actual = toolchain::digest(Path::new(installation))?;
+    if actual != requirement.tree_sha256() {
+        return Err(invalid("toolchain_tree_mismatch"));
+    }
+    Ok(serde_json::json!({"schema":"unimatrix.toolchain-installation.v1", "expected":expected,
+        "installation":"snapshot_matched", "tree_sha256":actual, "execution":"not_performed",
+        "results":{"integrity":"passed","mathematical":"not_evaluated","specification":"not_evaluated",
+        "implementation":"not_evaluated","empirical":"not_evaluated"},
+        "limitations":["operator-controlled quiescent installation required", "not an immutable execution handle", "archive extraction provenance not established by snapshot matching"]}).to_string())
+}
 fn run(args: &[String]) -> Result<String, Failure> {
     let a: Vec<&str> = args.iter().map(String::as_str).collect();
     match a.as_slice() {
@@ -138,10 +156,11 @@ fn run(args: &[String]) -> Result<String, Failure> {
         ["pack", manifest, directory, output] => pack(BundleProfile::Compact, manifest, directory, output),
         ["pack", "--profile", "2", manifest, directory, output] => pack(BundleProfile::ProofTerms, manifest, directory, output),
         ["prepare-check", "--offline", path, "--request", request] => prepare_check(path, request),
+        ["check-toolchain", "--offline", path, "--request", request, "--installation", installation] => check_toolchain(path, request, installation),
         ["inspect", path] => report(path, None, false),
         ["verify", "--offline", path, "--expect", id] => report(path, Some(id.parse()?), false),
         ["verify", "--offline", path, "--expect", id, "--require-mathematical"] => report(path, Some(id.parse()?), true),
-        ["--help"] => Ok("unimatrix id [--profile 2] KIND FILE\nunimatrix pack [--profile 2] MANIFEST OBJECT_DIRECTORY OUTPUT\nunimatrix inspect BUNDLE\nunimatrix verify --offline BUNDLE --expect PACKAGE_ID [--require-mathematical]\nunimatrix prepare-check --offline BUNDLE --request REQUEST_JSON\nThis build checks integrity and prepares inputs only.".into()),
+        ["--help"] => Ok("unimatrix id [--profile 2] KIND FILE\nunimatrix pack [--profile 2] MANIFEST OBJECT_DIRECTORY OUTPUT\nunimatrix inspect BUNDLE\nunimatrix verify --offline BUNDLE --expect PACKAGE_ID [--require-mathematical]\nunimatrix prepare-check --offline BUNDLE --request REQUEST_JSON\nunimatrix check-toolchain --offline BUNDLE --request REQUEST_JSON --installation DIRECTORY\nThis build checks integrity and prepares inputs only.".into()),
         _ => Err(invalid("invalid_arguments")),
     }
 }
