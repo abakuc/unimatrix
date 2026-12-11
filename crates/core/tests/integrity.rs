@@ -157,6 +157,14 @@ fn fork_preserves_parent_and_licence_and_bounds_ancestry() {
 
 #[test]
 fn independent_vectors() {
+    let canonical = include_bytes!("../../../conformance/manifest.json");
+    assert_eq!(
+        Manifest::from_canonical(canonical)
+            .unwrap()
+            .canonical_bytes()
+            .unwrap(),
+        canonical
+    );
     let vectors: serde_json::Value =
         serde_json::from_str(include_str!("../../../conformance/identity.json")).unwrap();
     for v in vectors.as_array().unwrap() {
