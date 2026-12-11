@@ -50,3 +50,17 @@ fixture. These are infrastructure failures, including the valid fixture; they ar
 not evidence that incomplete or weakened proofs were rejected mathematically.
 The next probe selects Ubuntu 22.04 while retaining comparator's sandbox. It must
 not use the no-sandbox flag or disable host security controls to turn green.
+
+Run [48782982580](https://github.com/abakuc/unimatrix/actions/runs/48782982580), at
+49d2d04ebe90dfc27b80ceac8588a3759ed45fa2, succeeded on Ubuntu 22.04 with default
+comparator isolation. The official kernel accepted the original integer arithmetic
+conservation theorem. Diagnostics explicitly rejected sorryAx, the substituted True
+statement and the invented axiom. Challenge sorry marks a registered proof hole;
+the matching solution must supply a proof with permitted axioms. This distinction
+is intentional and must not become a blanket permission for incomplete solutions.
+
+The follow-up harness requires those specific rejection reasons, rather than treating
+any nonzero process exit as a negative-control pass. This is an original generic
+arithmetic example, not a production ledger or Rust implementation proof. The probe
+uses the official kernel only; checker diversity, hostile exported terms, sandbox
+escape resistance, package binding and offline adapter execution remain unqualified.

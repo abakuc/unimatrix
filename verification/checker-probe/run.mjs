@@ -29,6 +29,11 @@ const fixtures = {
   unapproved_axiom: `import Std\naxiom invented (debit credit amount : Int) : (debit - amount) + (credit + amount) = debit + credit\n${statement} := by exact invented debit credit amount\n`,
 };
 const results = {};
+const expectedRejections = {
+  incomplete: "Illegal axiom detected: 'sorryAx'",
+  weakened: "Challenge and solution theorem statement do not match: 'transfer_preserves_balance'",
+  unapproved_axiom: "Illegal axiom detected: 'invented'",
+};
 for (const [name, solution] of Object.entries(fixtures)) {
   const dir = join(root, name); mkdirSync(dir);
   writeFileSync(join(dir,'lakefile.toml'), 'name = "unimatrix_checker_probe"\nversion = "0.1.0"\n[[lean_lib]]\nname = "Challenge"\n[[lean_lib]]\nname = "Solution"\n');
@@ -40,10 +45,12 @@ for (const [name, solution] of Object.entries(fixtures)) {
   const prepared = execute(`${name}-manifest`, ['update'], dir);
   if (prepared.exit !== 0) throw new Error('research dependency manifest preparation failed');
   const result = execute(name, ['comparator','--config','config.json'], dir);
-  results[name] = {exit:result.exit,signal:result.signal,error:result.error, accepted:result.exit === 0 && result.text.includes('Your solution is okay!')};
+  results[name] = {exit:result.exit,signal:result.signal,error:result.error,
+    accepted:result.exit === 0 && result.text.includes('Your solution is okay!'),
+    expected_rejection_observed:name === 'valid' ? null : result.exit === 1 && result.text.includes(expectedRejections[name])};
 }
 const report = {schema:1,source:process.env.GITHUB_SHA,toolchain:'Lean 4.36.0',scope:'capability research only; no production adapter or sandbox qualification',results};
 writeFileSync(join(root,'result.json'), JSON.stringify(report,null,2)+'\n');
 console.log('UNIMATRIX_CHECKER_RESEARCH '+JSON.stringify(report));
-// Negative exit codes alone never establish rejection: review their diagnostics.
-if (!results.valid.accepted || Object.entries(results).some(([n,r])=>n !== 'valid' && r.accepted)) process.exitCode=1;
+// Infrastructure failure must not satisfy a mathematical negative control.
+if (!results.valid.accepted || Object.entries(results).some(([n,r])=>n !== 'valid' && !r.expected_rejection_observed)) process.exitCode=1;
