@@ -6,6 +6,7 @@ use std::{
     path::Path,
 };
 use unimatrix_core::*;
+mod replay;
 mod toolchain;
 
 struct Failure {
@@ -148,7 +149,7 @@ fn check_toolchain(path: &str, request: &str, installation: &str) -> Result<Stri
         "implementation":"not_evaluated","empirical":"not_evaluated"},
         "limitations":["operator-controlled quiescent installation required", "not an immutable execution handle", "archive extraction provenance not established by snapshot matching"]}).to_string())
 }
-fn run(args: &[String]) -> Result<String, Failure> {
+fn run_simple(args: &[String]) -> Result<String, Failure> {
     let a: Vec<&str> = args.iter().map(String::as_str).collect();
     match a.as_slice() {
         ["id", kind, path] => Ok(ObjectId::of(kind.parse()?, &read(Path::new(path), MAX_OBJECT)?)?.to_string()),
@@ -160,9 +161,32 @@ fn run(args: &[String]) -> Result<String, Failure> {
         ["inspect", path] => report(path, None, false),
         ["verify", "--offline", path, "--expect", id] => report(path, Some(id.parse()?), false),
         ["verify", "--offline", path, "--expect", id, "--require-mathematical"] => report(path, Some(id.parse()?), true),
-        ["--help"] => Ok("unimatrix id [--profile 2] KIND FILE\nunimatrix pack [--profile 2] MANIFEST OBJECT_DIRECTORY OUTPUT\nunimatrix inspect BUNDLE\nunimatrix verify --offline BUNDLE --expect PACKAGE_ID [--require-mathematical]\nunimatrix prepare-check --offline BUNDLE --request REQUEST_JSON\nunimatrix check-toolchain --offline BUNDLE --request REQUEST_JSON --installation DIRECTORY\nThis build checks integrity and prepares inputs only.".into()),
+        ["--help"] => Ok("unimatrix id [--profile 2] KIND FILE\nunimatrix pack [--profile 2] MANIFEST OBJECT_DIRECTORY OUTPUT\nunimatrix inspect BUNDLE\nunimatrix verify --offline BUNDLE --expect PACKAGE_ID [--require-mathematical]\nunimatrix prepare-check --offline BUNDLE --request REQUEST_JSON\nunimatrix check-toolchain --offline BUNDLE --request REQUEST_JSON --installation DIRECTORY\nunimatrix verify-lean --offline BUNDLE --request REQUEST_JSON --installation DIRECTORY --sandbox BWRAP --sandbox-sha256 DIGEST --evidence-directory NEW_DIRECTORY\nNative replay requires an explicitly approved Linux supervisor and tools.".into()),
         _ => Err(invalid("invalid_arguments")),
     }
+}
+fn run(args: &[String]) -> Result<(String, u8), Failure> {
+    let a: Vec<&str> = args.iter().map(String::as_str).collect();
+    if let [
+        "verify-lean",
+        "--offline",
+        bundle,
+        "--request",
+        request,
+        "--installation",
+        installation,
+        "--sandbox",
+        sandbox,
+        "--sandbox-sha256",
+        digest,
+        "--evidence-directory",
+        evidence,
+    ] = a.as_slice()
+    {
+        return replay::verify(bundle, request, installation, sandbox, digest, evidence)
+            .map(|r| r.into_output());
+    }
+    run_simple(args).map(|s| (s, 0))
 }
 fn main() -> std::process::ExitCode {
     let args: Result<Vec<_>, _> = std::env::args_os()
@@ -173,8 +197,8 @@ fn main() -> std::process::ExitCode {
         .map_err(|_| invalid("invalid_arguments"))
         .and_then(|a| run(&a));
     match result {
-        Ok(output) => match writeln!(std::io::stdout().lock(), "{output}") {
-            Ok(()) => std::process::ExitCode::SUCCESS,
+        Ok((output, exit)) => match writeln!(std::io::stdout().lock(), "{output}") {
+            Ok(()) => std::process::ExitCode::from(exit),
             Err(_) => std::process::ExitCode::from(4),
         },
         Err(e) => {
