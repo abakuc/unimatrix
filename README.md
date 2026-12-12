@@ -10,6 +10,8 @@ will not require an Abakuc account or service to verify a retained package.
 Start with [the first contract](specs/local-verification.md),
 [proof scope](proofs/README.md), [threat model](docs/security/threat-model.md)
 and [remote qualification](docs/remote-qualification.md).
+See [architecture and assurance boundaries](docs/architecture.md) for the implemented
+components and proposed runtime services.
 The [release readiness inventory](docs/release-readiness.md) maps adversarial
 requirements to existing controls and remaining gaps; it is not passing evidence.
 Internal repository discovery and local exploratory evidence are not part of this

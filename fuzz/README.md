@@ -1,6 +1,7 @@
 # Bounded parser fuzz qualification
 
-Proposed campaign, not passing evidence until its exact-source run succeeds.
+The initial candidate campaign passed in [PR 26](https://github.com/abakuc/unimatrix/pull/26).
+Each new candidate needs its own exact-source receipt; this document is not evidence.
 Use cargo-fuzz 0.13.2, libfuzzer-sys 0.4.13 and nightly-2026-11-25 on a remote
 Linux runner. Production toolchain remains unchanged. The isolated fuzz workspace
 does not add a runtime dependency to the CLI or portable verifier.
