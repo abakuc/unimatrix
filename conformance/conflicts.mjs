@@ -31,7 +31,7 @@ function call(name,reports,exit,error=null,request=expected) {
  const out=JSON.parse(r.stdout),inspection=out.inspection;
  if(out.execution!=='not_performed'||Object.values(out.results).some(v=>v!=='not_evaluated')||out.operator_independence!=='not_established'||out.environment_equivalence!=='not_established')throw new Error('overstated assurance');
  if(inspection.observations.length!==reports.length)throw new Error('discarded observations');
- reports.forEach((r,i)=>{const o=inspection.observations[i];if(o.key!==r.transport.key||o.report_sha256!==hash(r.payload)||JSON.stringify(o.claims)!==JSON.stringify(Object.fromEntries(dimensions.map(d=>[d,r.results[d]]))))throw new Error('wrong observation binding');});
+ reports.forEach((r,i)=>{const o=inspection.observations[i];if(o.key!==r.transport.key||o.report_sha256!==hash(r.payload)||Object.keys(o.claims).length!==dimensions.length||dimensions.some(d=>o.claims[d]!==r.results[d]))throw new Error('wrong observation binding');});
  let differing=false;
  for(const d of dimensions){const claims=[...new Set(reports.map(r=>r.results[d]))].sort();const observed=inspection[d];if(JSON.stringify([...observed.claims].sort())!==JSON.stringify(claims)||observed.agreement!==(claims.length===0?'no_claims':claims.length===1?'one_claim':'differing_claims'))throw new Error('set oracle mismatch');differing ||= claims.length>1;}
  if(inspection.finding!==(reports.length===0?'no_reports':differing?'differing_claims':'no_differing_claims'))throw new Error('incorrect finding');
