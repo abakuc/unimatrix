@@ -241,6 +241,35 @@ impl ProvenancePolicy {
     }
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SuppliedReport {
+    key: String,
+    envelope_base64: String,
+}
+/// Validate exact DSSE transport bytes and bind every report before policy evaluation.
+pub fn check_report_transport(
+    bytes: &[u8],
+    expected: ExpectedCheckInputs,
+) -> Result<Vec<SignatureCheckedReport>, Error> {
+    if bytes.len() > 12 * 1024 * 1024 {
+        return Err(Error("report_transport_limit"));
+    }
+    let supplied: Vec<SuppliedReport> =
+        serde_json::from_slice(bytes).map_err(|_| Error("invalid_policy_reports"))?;
+    if supplied.len() > 64 {
+        return Err(Error("policy_report_limit"));
+    }
+    supplied
+        .into_iter()
+        .map(|report| {
+            let key = PublicKey::parse(&report.key)?;
+            let bytes = crate::decode_envelope_transport(&report.envelope_base64)?;
+            crate::verify_report(&bytes, expected, key.bytes())
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
