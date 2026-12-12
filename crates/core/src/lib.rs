@@ -7,6 +7,7 @@ mod contribution;
 mod id;
 mod lean_plan;
 mod manifest;
+pub mod merkle;
 mod toolchain;
 
 pub use bundle::{IntegrityChecked, Object};

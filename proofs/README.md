@@ -59,3 +59,7 @@ Operator provenance models two nodes mapped to A and one mapped to B. Both
 distinct operator observations are required for admission, with two removed-guard
 controls. This is a finite model, not arbitrary-set refinement or real-world
 operator identity verification. Reset is an evaluation projection, not history deletion.
+
+Merkle admission adds relationship and root-binding assumptions with two guard-
+removal controls. It establishes no cryptographic collision-resistance theorem,
+Rust refinement or checkpoint authenticity. Inclusion does not admit mathematics.

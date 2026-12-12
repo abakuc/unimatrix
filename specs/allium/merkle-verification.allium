@@ -1,0 +1,40 @@
+-- allium: 3
+-- Hash correctness and root selection are explicit adapter assumptions.
+enum Flag { no | yes }
+entity Verification {
+    relationship: Flag
+    binding: Flag
+    admitted: Flag
+    mathematics: Flag
+}
+given { item: Verification }
+rule Check {
+    when: Check(relationship, binding)
+    requires: relationship = yes
+    requires: binding = yes
+    ensures: item.relationship = relationship
+    ensures: item.binding = binding
+    ensures: item.admitted = yes
+    ensures: item.mathematics = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.relationship = no
+    ensures: item.binding = no
+    ensures: item.admitted = no
+    ensures: item.mathematics = no
+}
+invariant AdmissionNeedsRelationship { item.admitted = no or item.relationship = yes }
+invariant AdmissionNeedsBinding { item.admitted = no or item.binding = yes }
+invariant InclusionDoesNotProveMathematics { item.mathematics = no }
+surface MerkleVerification {
+    facing view: Verification
+    exposes:
+        view.relationship
+        view.binding
+        view.admitted
+        view.mathematics
+    provides:
+        Check(relationship: Flag, binding: Flag)
+        Reset()
+}
