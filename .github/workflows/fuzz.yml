@@ -86,7 +86,9 @@ jobs:
             cargo +1.99.0 install cargo-audit --version 0.23.0 --locked
           fi
           test "$(cargo +1.99.0 deny --version)" = 'cargo-deny 0.22.3'
-          test "$(cargo +1.99.0 audit --version)" = 'cargo-audit 0.23.0'
+          cargo +1.99.0 deny --version | tee fuzz-evidence/deny-version.txt
+          cargo +1.99.0 audit --version | tee fuzz-evidence/audit-version.txt
+          test "$(cat fuzz-evidence/audit-version.txt)" = 'cargo-audit-audit 0.23.0'
           sha256sum "$(command -v cargo-deny)" "$(command -v cargo-audit)" >> fuzz-evidence/tools.sha256
           cargo +1.99.0 deny --manifest-path fuzz/Cargo.toml --locked check --config fuzz/deny.toml 2>&1 | tee fuzz-evidence/deny.log
           cargo +1.99.0 audit --file fuzz/Cargo.lock --json > fuzz-evidence/audit.json
