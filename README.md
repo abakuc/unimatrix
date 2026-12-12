@@ -144,3 +144,8 @@ expected identities, keys, policies, times and Merkle roots. See the
 [portable contract](specs/portable-verification.md). The separate remote conformance
 workflow tests native, Node WASM and headless Chrome; its retained JS/WASM artifacts
 are candidate builds, not signed releases. Full Lean verification remains native.
+
+`checkpoint sign` and `checkpoint verify` authenticate canonical log-root claims
+using distinct DSSE payloads and typed checkpoint identities. Signature verification
+is also exposed by the portable adapter. A signature establishes neither consistency
+nor witnessing. See the [checkpoint contract](specs/signed-checkpoints.md).

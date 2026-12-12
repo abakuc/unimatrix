@@ -60,3 +60,8 @@ report-provenance, operator-provenance and merkle-verification. The portable adm
 projection additionally requires validated decoding and the applicable underlying
 check before exposing a checked result. Its guards are adapter facts, not a proof
 of wasm-bindgen, JavaScript, browsers, Rust or cryptographic primitives.
+
+The additive `checkpoint` operation takes envelope_base64, log and key. It validates
+the checkpoint signature, canonical payload and explicit log binding, returning size
+as a decimal string and consistency as not evaluated. See signed-checkpoints.md.
+Older adapters reject the unknown operation rather than interpreting it as a report.

@@ -1,0 +1,45 @@
+-- allium: 3
+enum Flag { no | yes }
+entity CheckpointVerification {
+    signature: Flag
+    canonical: Flag
+    binding: Flag
+    admitted: Flag
+    mathematics: Flag
+}
+given { item: CheckpointVerification }
+rule Record {
+    when: Record(signature, canonical, binding)
+    requires: signature = yes
+    requires: canonical = yes
+    requires: binding = yes
+    ensures: item.signature = signature
+    ensures: item.canonical = canonical
+    ensures: item.binding = binding
+    ensures: item.admitted = yes
+    ensures: item.mathematics = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.signature = no
+    ensures: item.canonical = no
+    ensures: item.binding = no
+    ensures: item.admitted = no
+    ensures: item.mathematics = no
+}
+invariant AdmissionNeedsSignature { item.admitted = no or item.signature = yes }
+invariant AdmissionNeedsCanonical { item.admitted = no or item.canonical = yes }
+invariant AdmissionNeedsBinding { item.admitted = no or item.binding = yes }
+invariant CheckpointDoesNotProveMathematics { item.mathematics = no }
+surface CheckpointVerificationSurface {
+    facing view: CheckpointVerification
+    exposes:
+        view.signature
+        view.canonical
+        view.binding
+        view.admitted
+        view.mathematics
+    provides:
+        Record(signature: Flag, canonical: Flag, binding: Flag)
+        Reset()
+}

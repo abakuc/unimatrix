@@ -80,6 +80,23 @@ try {
   call('symlink-secret',['export-public-key',join(temp,'seed-link'),'--output',join(temp,'unused')],4,'local_io');
   linkSync(join(temp,'seed'),join(temp,'seed-hardlink'));
   call('hardlinked-secret',['export-public-key',join(temp,'seed'),'--output',join(temp,'unused')],2,'unsafe_signing_key_file');
+  const log='log:'+String(1).padStart(64,'0');
+  const checkpoint=Buffer.from(JSON.stringify({log,root:'sha256:'+createHash('sha256').update(Buffer.alloc(0)).digest('hex'),schema:'unimatrix.checkpoint.v1',size:0}));
+  writeFileSync(join(temp,'checkpoint'),checkpoint);
+  const checkpointEnvelope=join(temp,'checkpoint-envelope');
+  // The original seed now has a hard link; use a separate private public-fixture file.
+  writeFileSync(join(temp,'checkpoint-seed'),seed,{mode:0o600});
+  const ckSign=['checkpoint','sign',join(temp,'checkpoint'),'--key',join(temp,'checkpoint-seed'),'--output',checkpointEnvelope];
+  const signedCheckpoint=JSON.parse(call('checkpoint-sign',ckSign).stdout);
+  if(signedCheckpoint.checkpoint!==identity('checkpoint',checkpoint))throw new Error('checkpoint canonical identity mismatch');
+  call('checkpoint-no-clobber',ckSign,4,'local_io');
+  const ck=JSON.parse(readFileSync(checkpointEnvelope));const ckType='application/vnd.unimatrix.checkpoint.v1+json';
+  if(!verify(null,pae(ckType,Buffer.from(ck.payload,'base64')),publicKey,Buffer.from(ck.signatures[0].sig,'base64')))throw new Error('Node rejected Rust checkpoint signature');
+  const checked=JSON.parse(call('checkpoint-verify',['checkpoint','verify',checkpointEnvelope,'--log',log,'--public-key',join(temp,'public')]).stdout);
+  if(checked.consistency!=='not_evaluated'||checked.results.mathematical!=='not_evaluated'||checked.checkpoint!==signedCheckpoint.checkpoint)throw new Error('checkpoint overstates assurance');
+  call('checkpoint-wrong-log',['checkpoint','verify',checkpointEnvelope,'--log','log:'+String(2).padStart(64,'0'),'--public-key',join(temp,'public')],2,'checkpoint_log_mismatch');
+  call('report-not-checkpoint',['checkpoint','verify',join(temp,'envelope'),'--log',log,'--public-key',join(temp,'public')],2,'unsupported_payload_type');
+  verifyCase('checkpoint-not-report',ck,2,'unsupported_payload_type');
   const result={scope:'signature and binding conformance, not mathematical verification',source:process.env.GITHUB_SHA,cases};
   writeFileSync('evidence/signatures.json',JSON.stringify(result,null,2)+'\n');console.log('UNIMATRIX_SIGNATURES '+JSON.stringify(result));
 } finally {seed.fill(0);rmSync(temp,{recursive:true,force:true});}

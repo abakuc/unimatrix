@@ -6,6 +6,7 @@ use std::{fmt, str::FromStr};
 // Variant order equals ASCII name order, which is the wire record ordering.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub enum Kind {
+    Checkpoint,
     Configuration,
     Dependency,
     Evidence,
@@ -21,6 +22,7 @@ pub enum Kind {
 impl Kind {
     pub fn as_str(self) -> &'static str {
         match self {
+            Kind::Checkpoint => "checkpoint",
             Self::Configuration => "configuration",
             Self::Dependency => "dependency",
             Self::Evidence => "evidence",
@@ -38,6 +40,7 @@ impl FromStr for Kind {
     type Err = Error;
     fn from_str(s: &str) -> Result<Self, Error> {
         match s {
+            "checkpoint" => Ok(Self::Checkpoint),
             "configuration" => Ok(Self::Configuration),
             "dependency" => Ok(Self::Dependency),
             "evidence" => Ok(Self::Evidence),
@@ -199,6 +202,7 @@ macro_rules! typed_id {
         }
     };
 }
+typed_id!(CheckpointId, Checkpoint);
 typed_id!(ConfigurationId, Configuration);
 typed_id!(DependencyId, Dependency);
 typed_id!(EvidenceId, Evidence);

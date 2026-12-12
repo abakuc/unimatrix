@@ -58,3 +58,8 @@ RawValue or boolean-key maps. Regenerate and review Cargo.lock on the runner.
 
 Reference: https://www.rfc-editor.org/rfc/rfc8785.txt. This profile does not determine
 SPDX compatibility, publication rights, semantic theorem identity or axiom safety.
+
+The signed-checkpoint increment adds the `checkpoint` kind and `CheckpointId` using
+the same framing. This is an additive type; old implementations reject it explicitly.
+It changes no existing object identity or package manifest relationship. Checkpoint
+validation and DSSE framing are specified separately in specs/signed-checkpoints.md.
