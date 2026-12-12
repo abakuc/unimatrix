@@ -172,3 +172,8 @@ portable package and validates its identity and complete closure before saving i
 It follows no redirects and does not accept remote verification claims. See the
 [retrieval contract](specs/remote-retrieval.md) for transport restrictions and limits.
 This client does not implement a registry or publish any knowledge.
+
+`reports inspect --request REQUEST --reports REPORTS` authenticates exactly bound
+reports and preserves differing claims per verification dimension. It does not vote
+on truth, establish operator trust or reproduce execution. See the
+[claim inspection contract](specs/report-conflicts.md).

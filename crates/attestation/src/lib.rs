@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 use unimatrix_core::ExpectedCheckInputs;
 
 pub mod checkpoint;
+pub mod conflicts;
 pub mod policy;
 pub mod witness;
 

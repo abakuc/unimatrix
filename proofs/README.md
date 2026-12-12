@@ -82,3 +82,7 @@ conformance remain separate; local records do not establish publication or truth
 Remote retrieval adds explicit target, resource limit, expected identity and complete
 integrity assumptions with four guard-removal controls. This is not a proof of TLS,
 HTTP, DNS, filesystem semantics or Rust refinement. Downloading does not admit mathematics.
+
+Authenticated claim inspection requires signature, exact binding and parsed claims
+as adapter facts, with three negative guards. The finite model does not prove the
+Rust comparison or the truth of any signed outcome; no majority establishes mathematics.

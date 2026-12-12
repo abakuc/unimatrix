@@ -1,0 +1,45 @@
+-- allium: 3
+enum Flag { no | yes }
+entity Inspection {
+    authenticated: Flag
+    binding: Flag
+    parsed: Flag
+    admitted: Flag
+    mathematics: Flag
+}
+given { item: Inspection }
+rule Record {
+    when: Record(authenticated, binding, parsed)
+    requires: authenticated = yes
+    requires: binding = yes
+    requires: parsed = yes
+    ensures: item.authenticated = authenticated
+    ensures: item.binding = binding
+    ensures: item.parsed = parsed
+    ensures: item.admitted = yes
+    ensures: item.mathematics = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.authenticated = no
+    ensures: item.binding = no
+    ensures: item.parsed = no
+    ensures: item.admitted = no
+    ensures: item.mathematics = no
+}
+invariant AdmissionNeedsAuthenticated { item.admitted = no or item.authenticated = yes }
+invariant AdmissionNeedsBinding { item.admitted = no or item.binding = yes }
+invariant AdmissionNeedsParsed { item.admitted = no or item.parsed = yes }
+invariant ClaimsDoNotProveMathematics { item.mathematics = no }
+surface InspectionSurface {
+    facing view: Inspection
+    exposes:
+        view.authenticated
+        view.binding
+        view.parsed
+        view.admitted
+        view.mathematics
+    provides:
+        Record(authenticated: Flag, binding: Flag, parsed: Flag)
+        Reset()
+}

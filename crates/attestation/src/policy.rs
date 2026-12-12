@@ -42,7 +42,7 @@ fn identifier(value: &str, prefix: &str) -> Result<[u8; 32], Error> {
     }
     Ok(bytes)
 }
-fn key_text(bytes: &[u8; 32]) -> String {
+pub(crate) fn key_text(bytes: &[u8; 32]) -> String {
     let mut text = String::from("ed25519:");
     for b in bytes {
         use std::fmt::Write;
