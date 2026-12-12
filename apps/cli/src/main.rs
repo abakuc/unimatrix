@@ -7,6 +7,7 @@ use std::{
 };
 use unimatrix_core::*;
 mod contribution;
+mod identity;
 mod replay;
 mod signatures;
 mod store;
@@ -158,6 +159,7 @@ fn run_simple(args: &[String]) -> Result<String, Failure> {
         return store::run(&a);
     }
     match a.as_slice() {
+        ["node","init","--directory",directory] => identity::init(directory),
         ["fork","--offline",path,"--expect",expected,"--name",name,"--output",output] => contribution::fork(path,expected,name,output),
         ["evidence","add","--offline",path,"--expect",expected,"--subject",subject,"--file",source,"--output",output] => contribution::evidence(path,expected,subject,source,output),
         ["lineage","--offline",path,"--expect",expected] => contribution::lineage(path,expected),
@@ -173,7 +175,7 @@ fn run_simple(args: &[String]) -> Result<String, Failure> {
         ["inspect", path] => report(path, None, false),
         ["verify", "--offline", path, "--expect", id] => report(path, Some(id.parse()?), false),
         ["verify", "--offline", path, "--expect", id, "--require-mathematical"] => report(path, Some(id.parse()?), true),
-        ["--help"] => Ok("unimatrix id [--profile 2] KIND FILE\nunimatrix pack [--profile 2] MANIFEST OBJECT_DIRECTORY OUTPUT\nunimatrix inspect BUNDLE\nunimatrix verify --offline BUNDLE --expect PACKAGE_ID [--require-mathematical]\nunimatrix prepare-check --offline BUNDLE --request REQUEST_JSON\nunimatrix check-toolchain --offline BUNDLE --request REQUEST_JSON --installation DIRECTORY\nunimatrix verify-lean --offline BUNDLE --request REQUEST_JSON --installation DIRECTORY --sandbox BWRAP --sandbox-sha256 DIGEST --evidence-directory NEW_DIRECTORY\nunimatrix sign-report REPORT --request REQUEST_JSON --key SEED_FILE --output NEW_ENVELOPE\nunimatrix verify-report ENVELOPE --request REQUEST_JSON --public-key PUBLIC_KEY_FILE\nunimatrix export-public-key SEED_FILE --output NEW_PUBLIC_KEY_FILE\nunimatrix fork --offline BUNDLE --expect PACKAGE_ID --name NAME --output NEW_BUNDLE\nunimatrix evidence add --offline BUNDLE --expect PACKAGE_ID --subject SUBJECT_ID --file FILE --output NEW_BUNDLE\nunimatrix lineage --offline BUNDLE --expect PACKAGE_ID\nunimatrix store init DIRECTORY\nunimatrix pin --offline BUNDLE --expect PACKAGE_ID --store DIRECTORY\nunimatrix pull PACKAGE_ID --store DIRECTORY --output NEW_BUNDLE\nunimatrix export PACKAGE_ID --store DIRECTORY --output NEW_BUNDLE\nNative replay requires an explicitly approved Linux supervisor and tools. Signatures authenticate claims, not mathematical truth.".into()),
+        ["--help"] => Ok("unimatrix id [--profile 2] KIND FILE\nunimatrix pack [--profile 2] MANIFEST OBJECT_DIRECTORY OUTPUT\nunimatrix inspect BUNDLE\nunimatrix verify --offline BUNDLE --expect PACKAGE_ID [--require-mathematical]\nunimatrix prepare-check --offline BUNDLE --request REQUEST_JSON\nunimatrix check-toolchain --offline BUNDLE --request REQUEST_JSON --installation DIRECTORY\nunimatrix verify-lean --offline BUNDLE --request REQUEST_JSON --installation DIRECTORY --sandbox BWRAP --sandbox-sha256 DIGEST --evidence-directory NEW_DIRECTORY\nunimatrix sign-report REPORT --request REQUEST_JSON --key SEED_FILE --output NEW_ENVELOPE\nunimatrix verify-report ENVELOPE --request REQUEST_JSON --public-key PUBLIC_KEY_FILE\nunimatrix export-public-key SEED_FILE --output NEW_PUBLIC_KEY_FILE\nunimatrix fork --offline BUNDLE --expect PACKAGE_ID --name NAME --output NEW_BUNDLE\nunimatrix evidence add --offline BUNDLE --expect PACKAGE_ID --subject SUBJECT_ID --file FILE --output NEW_BUNDLE\nunimatrix lineage --offline BUNDLE --expect PACKAGE_ID\nunimatrix store init DIRECTORY\nunimatrix pin --offline BUNDLE --expect PACKAGE_ID --store DIRECTORY\nunimatrix pull PACKAGE_ID --store DIRECTORY --output NEW_BUNDLE\nunimatrix export PACKAGE_ID --store DIRECTORY --output NEW_BUNDLE\nunimatrix node init --directory NEW_DIRECTORY\nNative replay requires an explicitly approved Linux supervisor and tools. Signatures authenticate claims, not mathematical truth.".into()),
         _ => Err(invalid("invalid_arguments")),
     }
 }

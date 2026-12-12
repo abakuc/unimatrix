@@ -120,3 +120,8 @@ unimatrix export PACKAGE_ID --store ./private-store --output portable.bundle
 Persisted content is revalidated on every retrieval. Existing entries and outputs
 are never replaced. This is local retention, not guaranteed long-term availability
 or a public registry. See [preservation and recovery limits](specs/local-preservation.md).
+
+`unimatrix node init --directory ./new-identity` creates a private local Ed25519
+identity on Linux. Its `signing-seed` and `public-key` files work with the explicit
+report signing and verification commands. It starts no service and establishes no
+operator independence or acceptance authority. See the [identity contract](specs/local-node-identity.md).

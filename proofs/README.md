@@ -50,3 +50,7 @@ any claim about that pilot.
 Local preservation adds a finite admission projection and three guard-removal
 controls. Filesystem isolation and crash semantics are adapter assumptions,
 not established by that model. Reset does not authorize deleting stored history.
+
+The local-identity projection requires three adapter facts and has three guard-
+removal controls. It does not establish OS entropy or Ed25519 correctness, and
+key creation never establishes an independent operator in this model.
