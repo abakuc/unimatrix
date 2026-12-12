@@ -16,6 +16,8 @@ const server=createServer((req,res)=>{
   case '/declared-large':res.setHeader('Content-Length',16*1024*1024+1);res.end();break;
   case '/stream-large':res.write(Buffer.alloc(16*1024*1024));res.end(Buffer.from([0]));break;
   case '/media':res.setHeader('Content-Type','text/html');res.end(bytes);break;
+  case '/duplicate-media':res.setHeader('Content-Type',['application/octet-stream','application/octet-stream']);res.end(bytes);break;
+  case '/headers-large':res.setHeader('X-Large','x'.repeat(20*1024));res.end(bytes);break;
   case '/encoding':res.setHeader('Content-Encoding','gzip');res.end(bytes);break;
   case '/redirect':res.writeHead(302,{Location:'/redirect-target'});res.end();break;
   case '/redirect-target':redirectTargets++;res.end(bytes);break;
@@ -44,7 +46,7 @@ try {
   await cli('offline-revalidation',['verify','--offline',output,'--expect',expected]);
   await cli('no-clobber',fetchArgs('/valid',output),4,'local_io');
   if(!readFileSync(output).equals(bytes))throw new Error('existing output changed');
-  for(const [route,exit,error] of [['/tamper',2,'object_digest_mismatch'],['/truncated',2,'truncated_bundle'],['/declared-large',2,'bundle_limit'],['/stream-large',2,'bundle_limit'],['/media',2,'unsupported_bundle_media_type'],['/encoding',2,'unsupported_content_encoding'],['/redirect',4,'retrieval_http_failure'],['/missing',4,'remote_object_unavailable'],['/failed',4,'retrieval_http_failure'],['/stall',4,'retrieval_transport_failure']]){
+  for(const [route,exit,error] of [['/tamper',2,'object_digest_mismatch'],['/truncated',2,'truncated_bundle'],['/declared-large',2,'bundle_limit'],['/stream-large',2,'bundle_limit'],['/media',2,'unsupported_bundle_media_type'],['/encoding',2,'unsupported_content_encoding'],['/duplicate-media',2,'ambiguous_response_headers'],['/headers-large',4,'retrieval_transport_failure'],['/redirect',4,'retrieval_http_failure'],['/missing',4,'remote_object_unavailable'],['/failed',4,'retrieval_http_failure'],['/stall',4,'retrieval_transport_failure']]){
    const out=join(temp,route.slice(1));await cli(route.slice(1),fetchArgs(route,out),exit,error);if(existsSync(out))throw new Error('failed retrieval created output');
   }
   const wrong=expected.slice(0,-1)+(expected.endsWith('0')?'1':'0');await cli('wrong-identity',fetchArgs('/valid',join(temp,'wrong'),wrong),2,'package_mismatch');
