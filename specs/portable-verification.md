@@ -65,3 +65,8 @@ The additive `checkpoint` operation takes envelope_base64, log and key. It valid
 the checkpoint signature, canonical payload and explicit log binding, returning size
 as a decimal string and consistency as not evaluated. See signed-checkpoints.md.
 Older adapters reject the unknown operation rather than interpreting it as a report.
+
+The additive witness operation takes request (exact witness-request JSON text),
+envelope_base64 and key. It reproduces the anchored checkpoint relationship before
+validating the witness signature. No persistent observation or global consistency
+is inferred; see checkpoint-witness.md.

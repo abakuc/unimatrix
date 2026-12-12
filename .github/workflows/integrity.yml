@@ -48,6 +48,7 @@ jobs:
           node conformance/signatures.mjs 2>&1 | tee evidence/signatures.log
           node conformance/policy.mjs 2>&1 | tee evidence/policy.log
           node conformance/merkle.mjs 2>&1 | tee evidence/merkle.log
+          node conformance/witness.mjs 2>&1 | tee evidence/witness.log
           sha256sum target/release/unimatrix > evidence/binary.sha256
       - name: Install audit toolchain
         run: rustup toolchain install 1.99.0 --profile minimal

@@ -149,3 +149,9 @@ are candidate builds, not signed releases. Full Lean verification remains native
 using distinct DSSE payloads and typed checkpoint identities. Signature verification
 is also exposed by the portable adapter. A signature establishes neither consistency
 nor witnessing. See the [checkpoint contract](specs/signed-checkpoints.md).
+
+`witness checkpoint` signs only after locally reproducing an explicitly anchored
+checkpoint relationship. `witness verify` and the portable witness operation repeat
+that validation before accepting the witness signature. This is offline pair checking,
+not a persistent witness service or global split-view guarantee. See the
+[witness contract](specs/checkpoint-witness.md).
