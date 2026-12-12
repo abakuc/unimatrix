@@ -13,8 +13,8 @@ members = ["."]
 
 [dependencies]
 libfuzzer-sys = "=0.4.13"
-unimatrix-core = { path = "../crates/core" }
-unimatrix-wasm = { path = "../crates/wasm" }
+unimatrix-core = { path = "../crates/core", version = "=0.1.0" }
+unimatrix-wasm = { path = "../crates/wasm", version = "=0.1.0" }
 
 [[bin]]
 name = "parsers"
