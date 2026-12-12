@@ -35,3 +35,10 @@ immutable history snapshots, checks inclusion, authenticates checkpoints and rep
 a separately keyed witness statement. An authentic conflicting checkpoint must be
 rejected. Both keys remain controlled by the same operator. There is no public registry
 publication or browser result in this demonstration. Full artifacts stay with the GitHub run for 30 days.
+
+The recovery extension deliberately places a truncated bundle in a separate store.
+Retrieval and re-pinning must reject it without changing the fragment or creating
+an output. A valid export is restored into a new private store, revalidated and
+replayed in a third sandbox with a distinct execution identity. This is a controlled
+incomplete-write drill on one filesystem, not power-loss testing or independent
+storage reproduction. Qualification is scoped to the exact source/run.

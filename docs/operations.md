@@ -128,6 +128,10 @@ expiry. This guide does not provision one or claim an evidence archive was copie
 
 An operator should record restoration drills and any separately performed replay
 as new evidence, including the inputs, tools, results and limitations. The existing
-ledger qualification exercises store export and offline verification; these written
-procedures alone are not a completed disaster-recovery drill or independent
-operator reproduction.
+ledger qualification includes a controlled incomplete-write/restore drill: a
+truncated addressed entry must remain rejected and unchanged; an exported backup
+is restored into a new private store, retrieved and freshly replayed offline.
+Only a passing exact-source run establishes those observations. The drill uses one
+runner/filesystem and does not simulate power loss, kernel failure, independent
+storage or the native supervisor's crash/reboot reconciliation. Written procedures
+alone are not evidence of any drill or independent operator reproduction.
