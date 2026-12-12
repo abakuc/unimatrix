@@ -54,7 +54,12 @@ fn transport_error(_: impl std::fmt::Display) -> Failure {
     }
 }
 fn retrieve(target: Target, expected: PackageId) -> Result<(IntegrityChecked, Vec<u8>), Failure> {
+    let tls = ureq::tls::TlsConfig::builder()
+        .provider(ureq::tls::TlsProvider::NativeTls)
+        .root_certs(ureq::tls::RootCerts::PlatformVerifier)
+        .build();
     let config = ureq::Agent::config_builder()
+        .tls_config(tls)
         .proxy(None)
         .https_only(matches!(target.transport, Transport::Tls))
         .max_redirects(0)

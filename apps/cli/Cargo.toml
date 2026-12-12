@@ -12,7 +12,7 @@ serde_json.workspace = true
 sha2.workspace = true
 unimatrix-attestation = { path = "../../crates/attestation", version = "=0.1.0" }
 zeroize.workspace = true
-ureq = { version = "=3.6.0", default-features = false, features = ["rustls"] }
+ureq = { version = "=3.6.0", default-features = false, features = ["native-tls-no-default"] }
 
 [lints]
 workspace = true

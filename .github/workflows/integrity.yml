@@ -50,7 +50,7 @@ jobs:
           node conformance/merkle.mjs 2>&1 | tee evidence/merkle.log
           node conformance/witness.mjs 2>&1 | tee evidence/witness.log
           node conformance/log.mjs 2>&1 | tee evidence/local-log.log
-          sudo unshare --net -- bash -c 'ip link set lo up; runuser -u runner -- node conformance/retrieval.mjs loopback' 2>&1 | tee evidence/retrieval-loopback.log
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u runner -- env GITHUB_SHA="$1" node conformance/retrieval.mjs loopback' -- "$GITHUB_SHA" 2>&1 | tee evidence/retrieval-loopback.log
           sha256sum target/release/unimatrix > evidence/binary.sha256
       - name: Qualify explicit HTTPS retrieval against immutable public fixture
         env:

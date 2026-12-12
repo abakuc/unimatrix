@@ -3,6 +3,7 @@ import {spawn} from 'node:child_process';
 import {mkdtempSync,readFileSync,writeFileSync,existsSync,rmSync,statSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
+if(!/^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA??''))throw new Error('missing exact source revision');
 const binary=resolve('target/release/unimatrix'),temp=mkdtempSync(join(tmpdir(),'unimatrix-retrieval-'));
 const bytes=readFileSync('conformance/retrieval.umxb'),expected=readFileSync('conformance/retrieval.expected','utf8').trim(),cases=[];
 const mode=process.argv[2],sockets=new Set();let requests=0,redirectTargets=0;
