@@ -1,0 +1,81 @@
+name: Bounded parser fuzz qualification
+on:
+  push:
+    paths: ['crates/**', 'fuzz/**', 'Cargo.lock', '.github/workflows/fuzz.yml', 'conformance/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install pinned qualification tools
+        run: |
+          rustup toolchain install nightly-2026-11-25 --profile minimal
+          cargo +nightly-2026-11-25 install cargo-fuzz --version 0.13.2 --locked
+      - name: Require committed fuzz dependency lock
+        run: |
+          if ! test -f fuzz/Cargo.lock; then
+            cargo +nightly-2026-11-25 generate-lockfile --manifest-path fuzz/Cargo.toml
+            printf 'FUZZ_LOCK_BASE64 '
+            base64 -w0 fuzz/Cargo.lock
+            printf '\n'
+            exit 1
+          fi
+          cargo +nightly-2026-11-25 fetch --manifest-path fuzz/Cargo.toml --locked
+      - name: Build instrumented target and seed public corpus
+        run: |
+          mkdir -p fuzz-evidence fuzz/corpus/parsers fuzz/artifacts/parsers
+          cargo +nightly-2026-11-25 fuzz build parsers
+          git diff --exit-code -- fuzz/Cargo.lock
+          node --input-type=module - <<'JS'
+          import {vectors} from './conformance/portable-vectors.mjs';
+          import {writeFileSync,copyFileSync} from 'node:fs';
+          for(const [i,v] of vectors().entries()){
+            if(Buffer.byteLength(v.input)<=65536)writeFileSync(`fuzz/corpus/parsers/vector-${i}`,v.input);
+            if(v.name==='bundle-valid')writeFileSync('fuzz/corpus/parsers/bundle',Buffer.from(JSON.parse(v.input).bundle_base64,'base64'));
+          }
+          writeFileSync('fuzz/corpus/parsers/empty-log',Buffer.concat([Buffer.from([85,77,76,71,0,1]),Buffer.from('log:'+'17'.repeat(32)),Buffer.from([0,0])]));
+          copyFileSync('conformance/manifest.json','fuzz/corpus/parsers/manifest');
+          JS
+          rustc +nightly-2026-11-25 -Vv > fuzz-evidence/rustc.txt
+          cargo fuzz --version > fuzz-evidence/cargo-fuzz.txt
+          sha256sum fuzz/Cargo.lock fuzz/fuzz_targets/parsers.rs fuzz/target/x86_64-unknown-linux-gnu/release/parsers > fuzz-evidence/inputs.sha256
+      - name: Evaluate fuzz dependency policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.99.0 --profile minimal
+          cargo +1.99.0 install cargo-deny --version 0.22.3 --locked
+          cargo +1.99.0 install cargo-audit --version 0.23.0 --locked
+          cargo +1.99.0 deny --manifest-path fuzz/Cargo.toml --locked check --config fuzz/deny.toml 2>&1 | tee fuzz-evidence/deny.log
+          cargo +1.99.0 audit --file fuzz/Cargo.lock --json > fuzz-evidence/audit.json
+      - name: Run bounded network-disabled campaign
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- runuser -u runner -- timeout 90 fuzz/target/x86_64-unknown-linux-gnu/release/parsers fuzz/corpus/parsers -artifact_prefix=fuzz/artifacts/parsers/ -seed=17 -max_total_time=60 -max_len=65536 -timeout=2 -rss_limit_mb=2048 -print_final_stats=1 2>&1 | tee fuzz-evidence/campaign.log
+          python3 - <<'PY'
+          import json, os, re
+          text=open('fuzz-evidence/campaign.log').read()
+          matches=re.findall(r'stat::number_of_executed_units:\s*(\d+)',text)
+          assert matches and int(matches[-1])>0, 'no executed-input evidence'
+          result={'source':os.environ['GITHUB_SHA'],'executed_inputs':int(matches[-1]),'network':'none','seed':17,'max_input':65536,'duration_budget_seconds':60,'scope':'bounded parser campaign; not exhaustive safety or formal proof'}
+          open('fuzz-evidence/result.json','w').write(json.dumps(result)+'\n')
+          print('UNIMATRIX_FUZZ '+json.dumps(result))
+          PY
+      - name: Retain corpus and failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fuzz-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            fuzz-evidence/
+            fuzz/corpus/
+            fuzz/artifacts/
