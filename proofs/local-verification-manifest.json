@@ -349,5 +349,44 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-remote-retrieval",
+    "repo": "unimatrix",
+    "source": "specs/allium/remote-retrieval.allium",
+    "initial": "specs/allium/remote-retrieval.initial.json",
+    "source_sha256": "sha256:f6d6346a52b8a3c763b1350a0998215765e7405ffdbeda50734eb08c605a6615",
+    "initial_sha256": "sha256:2212fa7f8a6efca1b34924ba30aea9e1926a1e36fa976d031ec2b8edb2a4489b",
+    "required_yes": {
+      "Record": [
+        "target",
+        "limits",
+        "binding",
+        "integrity"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Record",
+        "remove": "    requires: target = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: limits = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: integrity = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

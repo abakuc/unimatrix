@@ -164,3 +164,9 @@ The offline `log` commands create bounded immutable history snapshots, append to
 new file using an expected parent root/size, and generate checkpoints and Merkle
 paths. Prior files are preserved; no public publication or persistent witness service
 is implied. See the [local log contract](specs/local-log.md).
+
+`fetch PACKAGE_ID --url HTTPS_URL --output NEW_BUNDLE` explicitly retrieves a bounded
+portable package and validates its identity and complete closure before saving it.
+It follows no redirects and does not accept remote verification claims. See the
+[retrieval contract](specs/remote-retrieval.md) for transport restrictions and limits.
+This client does not implement a registry or publish any knowledge.

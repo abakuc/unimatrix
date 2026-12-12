@@ -50,7 +50,15 @@ jobs:
           node conformance/merkle.mjs 2>&1 | tee evidence/merkle.log
           node conformance/witness.mjs 2>&1 | tee evidence/witness.log
           node conformance/log.mjs 2>&1 | tee evidence/local-log.log
+          sudo unshare --net -- bash -c 'ip link set lo up; runuser -u runner -- node conformance/retrieval.mjs loopback' 2>&1 | tee evidence/retrieval-loopback.log
           sha256sum target/release/unimatrix > evidence/binary.sha256
+      - name: Qualify explicit HTTPS retrieval against immutable public fixture
+        env:
+          RETRIEVAL_FIXTURE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node conformance/retrieval.mjs https 2>&1 | tee evidence/retrieval-https.log
       - name: Install audit toolchain
         run: rustup toolchain install 1.99.0 --profile minimal
       - name: Restore pinned audit binaries
