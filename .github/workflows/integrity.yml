@@ -42,6 +42,7 @@ jobs:
           sudo unshare --net -- su -s /bin/bash runner -c "cd '$PWD' && '$HOME/.cargo/bin/cargo' test --offline --locked -p unimatrix --test commands" 2>&1 | tee evidence/offline-network-disabled.log
           cargo check -p unimatrix-core --locked --target wasm32-unknown-unknown 2>&1 | tee evidence/wasm.log
           cargo check -p unimatrix-attestation --locked --target wasm32-unknown-unknown 2>&1 | tee evidence/wasm-attestation.log
+          cargo check -p unimatrix-wasm --locked --target wasm32-unknown-unknown 2>&1 | tee evidence/wasm-adapter.log
           go run conformance/identity.go 2>&1 | tee evidence/go.log
           cargo build --release --locked -p unimatrix 2>&1 | tee evidence/build.log
           node conformance/signatures.mjs 2>&1 | tee evidence/signatures.log
