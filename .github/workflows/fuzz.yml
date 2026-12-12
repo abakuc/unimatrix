@@ -31,6 +31,7 @@ jobs:
         run: |
           mkdir -p fuzz-evidence fuzz/corpus/parsers fuzz/artifacts/parsers
           cargo +nightly-2026-11-25 fuzz build parsers
+          cargo +nightly-2026-11-25 fuzz build harness_control
           git diff --exit-code -- fuzz/Cargo.lock
           node --input-type=module - <<'JS'
           import {vectors} from './conformance/portable-vectors.mjs';
@@ -41,10 +42,21 @@ jobs:
           }
           writeFileSync('fuzz/corpus/parsers/empty-log',Buffer.concat([Buffer.from([85,77,76,71,0,1]),Buffer.from('log:'+'17'.repeat(32)),Buffer.from([0,0])]));
           copyFileSync('conformance/manifest.json','fuzz/corpus/parsers/manifest');
+          writeFileSync('fuzz-evidence/control-input','unimatrix-fuzz-control');
           JS
           rustc +nightly-2026-11-25 -Vv > fuzz-evidence/rustc.txt
           cargo fuzz --version > fuzz-evidence/cargo-fuzz.txt
-          sha256sum fuzz/Cargo.lock fuzz/fuzz_targets/parsers.rs fuzz/target/x86_64-unknown-linux-gnu/release/parsers > fuzz-evidence/inputs.sha256
+          sha256sum fuzz/Cargo.lock fuzz/fuzz_targets/*.rs fuzz/target/x86_64-unknown-linux-gnu/release/parsers fuzz/target/x86_64-unknown-linux-gnu/release/harness_control > fuzz-evidence/inputs.sha256
+      - name: Require intentional panic detection
+        shell: bash
+        run: |
+          set +e
+          sudo unshare --net -- runuser -u runner -- timeout 10 fuzz/target/x86_64-unknown-linux-gnu/release/harness_control fuzz-evidence/control-input > fuzz-evidence/control.log 2>&1
+          code=$?
+          set -e
+          test "$code" = 77
+          grep -q 'expected harness control panic' fuzz-evidence/control.log
+          grep -q 'libFuzzer: deadly signal' fuzz-evidence/control.log
       - name: Evaluate fuzz dependency policy
         shell: bash
         run: |
@@ -64,7 +76,7 @@ jobs:
           text=open('fuzz-evidence/campaign.log').read()
           matches=re.findall(r'stat::number_of_executed_units:\s*(\d+)',text)
           assert matches and int(matches[-1])>0, 'no executed-input evidence'
-          result={'source':os.environ['GITHUB_SHA'],'executed_inputs':int(matches[-1]),'network':'none','seed':17,'max_input':65536,'duration_budget_seconds':60,'scope':'bounded parser campaign; not exhaustive safety or formal proof'}
+          result={'source':os.environ['GITHUB_SHA'],'executed_inputs':int(matches[-1]),'negative_control':'intentional panic detected, exit 77','network':'none','seed':17,'max_input':65536,'duration_budget_seconds':60,'scope':'bounded parser campaign; not exhaustive safety or formal proof'}
           open('fuzz-evidence/result.json','w').write(json.dumps(result)+'\n')
           print('UNIMATRIX_FUZZ '+json.dumps(result))
           PY

@@ -22,3 +22,10 @@ path = "fuzz_targets/parsers.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "harness_control"
+path = "fuzz_targets/harness_control.rs"
+test = false
+doc = false
+bench = false

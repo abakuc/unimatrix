@@ -17,6 +17,9 @@ large-input/resource tests remain required: this campaign cannot reach every max
 protocol size or prove exhaustive memory safety, correctness or absence of flaws.
 The wrapper requires a successful fuzzer exit and nonzero executed inputs, retaining
 logs, final corpus, crash artifacts and input/tool/binary hashes for 30 days.
+A separate fixed-input canary must report the intentional panic and libFuzzer crash
+diagnostic with exit 77 before the real campaign can count as passing. This qualifies
+panic detection in the rig; it is not a deliberately weakened production parser.
 
 The libFuzzer C++ runtime and sanitizer are qualification-only trusted dependencies;
 their unsafe internals do not relax the first-party protocol crates' unsafe ban.
