@@ -4,6 +4,10 @@ Proposed campaign, not passing evidence until its exact-source run succeeds.
 Use cargo-fuzz 0.13.2, libfuzzer-sys 0.4.13 and nightly-2026-11-25 on a remote
 Linux runner. Production toolchain remains unchanged. The isolated fuzz workspace
 does not add a runtime dependency to the CLI or portable verifier.
+Shared dependency versions and checksums must match the application lock. The
+workflow rejects drift so this campaign cannot silently test newer crypto/parser
+dependencies than the application. Extraction/fuzz compiler differences remain
+explicit; this does not establish equivalence between Rust compiler versions.
 
 The target feeds arbitrary bytes to the bundle, manifest, checkpoint, history and
 portable operation parsers. Successful parses must preserve their identity/root

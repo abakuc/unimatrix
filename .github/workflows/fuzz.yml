@@ -36,6 +36,15 @@ jobs:
             exit 1
           fi
           cargo +nightly-2026-11-25 fetch --manifest-path fuzz/Cargo.toml --locked
+          python3 - <<'PY'
+          import tomllib
+          application=tomllib.load(open('Cargo.lock','rb'))['package']
+          fuzz=tomllib.load(open('fuzz/Cargo.lock','rb'))['package']
+          names={p['name'] for p in application}
+          selected={(p['name'],p['version'],p.get('checksum')) for p in application}
+          drift=[p['name'] for p in fuzz if p['name'] in names and (p['name'],p['version'],p.get('checksum')) not in selected]
+          assert not drift, f'fuzz/application dependency drift: {drift}'
+          PY
       - name: Build instrumented target and seed public corpus
         run: |
           mkdir -p fuzz-evidence fuzz/corpus/parsers fuzz/artifacts/parsers
