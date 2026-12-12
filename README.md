@@ -132,3 +132,8 @@ checks explicit operator-aware signature provenance with key windows and revocat
 Multiple nodes assigned to one operator count once. A satisfied provenance threshold
 never establishes mathematical truth or real-world independence. See the
 [policy contract](specs/provenance-policy.md).
+
+`transparency inclusion` and `transparency consistency` check bounded SHA-256
+history-tree relationships against explicit roots. These commands do not authenticate
+checkpoints or establish mathematical truth. See the
+[Merkle verification contract](specs/merkle-verification.md).

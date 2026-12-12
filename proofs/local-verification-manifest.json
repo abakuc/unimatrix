@@ -196,5 +196,32 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-merkle-verification",
+    "repo": "unimatrix",
+    "source": "specs/allium/merkle-verification.allium",
+    "initial": "specs/allium/merkle-verification.initial.json",
+    "source_sha256": "sha256:e542116ac5b6b8ace8361fdf0d9014252fed2dc16a13610e339e2f7a02405a64",
+    "initial_sha256": "sha256:d8b17bc530cdc0b9e6cc4cecf6652bce314e9348e6b95d8f964d9a4553197a9e",
+    "required_yes": {
+      "Check": [
+        "relationship",
+        "binding"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Check",
+        "remove": "    requires: relationship = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Check",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]
