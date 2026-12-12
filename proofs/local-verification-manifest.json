@@ -169,5 +169,32 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-operator-provenance",
+    "repo": "unimatrix",
+    "source": "specs/allium/operator-provenance.allium",
+    "initial": "specs/allium/operator-provenance.initial.json",
+    "source_sha256": "sha256:1cf989c3ffb11fe0c8ae0ae706634f0ab7d2e69846ffd21f347a9794e74f1b54",
+    "initial_sha256": "sha256:75ab243da4fbf6c2ec9b2801abd578990594940d19b86a97d7f9a46650b811be",
+    "required_yes": {
+      "Admit": [
+        "first",
+        "second"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Admit",
+        "remove": "    requires: first = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Admit",
+        "remove": "    requires: second = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

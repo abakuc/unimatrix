@@ -54,3 +54,8 @@ not established by that model. Reset does not authorize deleting stored history.
 The local-identity projection requires three adapter facts and has three guard-
 removal controls. It does not establish OS entropy or Ed25519 correctness, and
 key creation never establishes an independent operator in this model.
+
+Operator provenance models two nodes mapped to A and one mapped to B. Both
+distinct operator observations are required for admission, with two removed-guard
+controls. This is a finite model, not arbitrary-set refinement or real-world
+operator identity verification. Reset is an evaluation projection, not history deletion.

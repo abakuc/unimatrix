@@ -94,7 +94,8 @@ report provenance. Signing is a separate key-holder endorsement; it executes no
 proof. Verification checks an independently selected public key and all seven
 expected input identifiers, leaving mathematics not evaluated. See the
 [signature contract](specs/report-signatures.md) for raw key formats, file protection,
-commands and the explicit absence of freshness, revocation and operator-policy checks.
+commands and their limits. `verify-report` alone does not evaluate freshness,
+revocation or operator policies; the explicit policy command below is separate.
 
 Local contributions preserve immutable history:
 
@@ -125,3 +126,9 @@ or a public registry. See [preservation and recovery limits](specs/local-preserv
 identity on Linux. Its `signing-seed` and `public-key` files work with the explicit
 report signing and verification commands. It starts no service and establishes no
 operator independence or acceptance authority. See the [identity contract](specs/local-node-identity.md).
+
+`policy evaluate --request REQUEST --policy POLICY --reports REPORTS --at UNIX_SECONDS`
+checks explicit operator-aware signature provenance with key windows and revocations.
+Multiple nodes assigned to one operator count once. A satisfied provenance threshold
+never establishes mathematical truth or real-world independence. See the
+[policy contract](specs/provenance-policy.md).

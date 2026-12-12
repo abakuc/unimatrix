@@ -9,6 +9,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use unimatrix_core::ExpectedCheckInputs;
 
+pub mod policy;
+
 pub const PAYLOAD_TYPE: &str = "application/vnd.unimatrix.native-lean-replay.v1+json";
 pub const MAX_ENVELOPE: usize = 128 * 1024;
 pub const MAX_REPORT: usize = 64 * 1024;
@@ -57,6 +59,7 @@ struct ReportBinding {
 pub struct SignatureCheckedReport {
     payload: Vec<u8>,
     key: [u8; 32],
+    expected: ExpectedCheckInputs,
 }
 impl SignatureCheckedReport {
     pub fn payload(&self) -> &[u8] {
@@ -101,6 +104,17 @@ fn decode(value: &str) -> Result<Vec<u8>, Error> {
         }
     }
     Err(Error("invalid_base64"))
+}
+/// Decode a bounded base64 transport without changing the signed envelope bytes.
+pub fn decode_envelope_transport(text: &str) -> Result<Vec<u8>, Error> {
+    if text.len() > MAX_ENVELOPE * 4 / 3 + 4 {
+        return Err(Error("envelope_limit"));
+    }
+    let bytes = decode(text)?;
+    if bytes.len() > MAX_ENVELOPE {
+        return Err(Error("envelope_limit"));
+    }
+    Ok(bytes)
 }
 pub fn public_key(seed: &[u8; 32]) -> [u8; 32] {
     SigningKey::from_bytes(seed).verifying_key().to_bytes()
@@ -168,14 +182,18 @@ pub fn verify_report(
         return Err(Error("invalid_signature"));
     }
     binding(&payload, expected)?;
-    Ok(SignatureCheckedReport { payload, key: *key })
+    Ok(SignatureCheckedReport {
+        payload,
+        key: *key,
+        expected,
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use unimatrix_core::*;
-    fn expected() -> ExpectedCheckInputs {
+    pub(super) fn expected() -> ExpectedCheckInputs {
         ExpectedCheckInputs {
             package: PackageId::of(b"package").unwrap(),
             proof: ProofId::of(b"proof").unwrap(),
@@ -186,7 +204,7 @@ mod tests {
             toolchain: ToolchainId::of(b"toolchain").unwrap(),
         }
     }
-    fn report() -> Vec<u8> {
+    pub(super) fn report() -> Vec<u8> {
         serde_json::json!({"schema":"unimatrix.native-lean-replay.v1","expected":expected(),
         "results":{"mathematical":"asserted claim, not evaluated here"}})
         .to_string()

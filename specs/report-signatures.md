@@ -43,8 +43,9 @@ key control does not establish a person's identity or operator independence.
 Success reports provenance_signature=passed and all mathematical/specification/
 implementation/empirical dimensions as not evaluated, with execution not performed.
 The returned report digest binds the authenticated bytes. No claim of freshness,
-revocation checking or organisational trust is made; these are future explicit
-policy inputs. Expired/revoked keys cannot be accepted by a later acceptance layer
+revocation checking or organisational trust is made by `verify-report`. The separate
+[provenance policy evaluator](provenance-policy.md) accepts explicit operator mappings,
+revocations and evaluation time. Expired/revoked keys cannot be accepted by a later acceptance layer
 merely because this primitive still verifies their historical signatures.
 
 Use ed25519-dalek 3.0.0 (MSRV 1.85), strict verification, default zeroization, and a
