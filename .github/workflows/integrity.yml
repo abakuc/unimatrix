@@ -47,6 +47,7 @@ jobs:
           cargo build --release --locked -p unimatrix 2>&1 | tee evidence/build.log
           node conformance/signatures.mjs 2>&1 | tee evidence/signatures.log
           node conformance/policy.mjs 2>&1 | tee evidence/policy.log
+          node conformance/conflicts.mjs 2>&1 | tee evidence/conflicts.log
           node conformance/merkle.mjs 2>&1 | tee evidence/merkle.log
           node conformance/witness.mjs 2>&1 | tee evidence/witness.log
           node conformance/log.mjs 2>&1 | tee evidence/local-log.log
