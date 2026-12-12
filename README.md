@@ -94,7 +94,8 @@ report provenance. Signing is a separate key-holder endorsement; it executes no
 proof. Verification checks an independently selected public key and all seven
 expected input identifiers, leaving mathematics not evaluated. See the
 [signature contract](specs/report-signatures.md) for raw key formats, file protection,
-commands and the explicit absence of freshness, revocation and operator-policy checks.
+commands and their limits. `verify-report` alone does not evaluate freshness,
+revocation or operator policies; the explicit policy command below is separate.
 
 Local contributions preserve immutable history:
 
