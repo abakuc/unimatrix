@@ -55,8 +55,10 @@ has controls but the broader scenario still needs implementation or qualificatio
 
 ## Release blockers and subsequent increments
 
-1. Complete a retained, bounded parser fuzz campaign beyond the present property
-   tests and finite malformed corpus, and document its coverage and limits.
+1. Extend structured/deep parser coverage beyond the initial bounded fuzz campaign.
+   [PR 26](https://github.com/abakuc/unimatrix/pull/26) records the campaign, intentional
+   panic control, shared-dependency alignment and exact-source receipts. It exercises
+   inputs up to 64 KiB, not every protocol maximum or semantic path.
 2. Finish independent reproduction instructions and toolchain preservation. GitHub
    artifacts expire after 30 days; run URLs and hashes do not preserve the bytes.
 3. Define release signing, provenance, SBOM, third-party notices and independent
