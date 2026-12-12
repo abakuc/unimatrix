@@ -5,6 +5,7 @@ import {resolve,join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
 import {ledgerHistory} from './ledger-history.mjs';
+import {ledgerRecovery} from './ledger-recovery.mjs';
 import {foundationalRoots} from './export-roots.mjs';
 if(process.env.GITHUB_ACTIONS!=='true')throw new Error('remote qualification only');
 const repo=resolve('.'),root=resolve('research-evidence'),demo=join(root,'ledger-workflow');mkdirSync(demo,{mode:0o700});
@@ -112,6 +113,7 @@ for(const [name,status] of [['pin','stored'],['repin','existing_valid']]) {
 cli('export-bundle',['export',final.id,'--store',store,'--output',exported]);
 const verified=JSON.parse(cli('verify-export',['verify','--offline',exported,'--expect',final.id]));
 if(verified.results.mathematical!=='not_evaluated')throw new Error('integrity inherited mathematics');
+const recovery=ledgerRecovery({cli,replay,demo,final,exported,finalReport});
 let history;
 const keyDir=mkdtempSync(join(tmpdir(),'unimatrix-ledger-key-'));
 try {
@@ -128,8 +130,8 @@ try {
   if(inspection.inspection.finding!=='no_differing_claims'||inspection.inspection.mathematical.claims.join()!=='passed'||inspection.results.mathematical!=='not_evaluated'||inspection.execution!=='not_performed')throw new Error('inspection inherited native mathematics');
   history=ledgerHistory({cli,demo,keyDir,seed,publicKey,original,final,envelope});
 } finally {rmSync(keyDir,{recursive:true,force:true});}
-const result={history,source:process.env.GITHUB_SHA,original:original.id,fork:fork.package,extended:extended.id,final:final.id,
+const result={history,recovery,source:process.env.GITHUB_SHA,original:original.id,fork:fork.package,extended:extended.id,final:final.id,
   subject,original_bundle_sha256:originalHash,portable_bundle_sha256:sha(readFileSync(exported)),lineage_nodes:4,
   mathematical:'fresh native checks accepted original and extended statements',implementation:'test evidence submitted',
-  specification_mapping:'not formally refined',separate_sandbox_executions:2,infrastructure_diversity:'not established',independent_operators:0,cases};
+  specification_mapping:'not formally refined',separate_sandbox_executions:3,infrastructure_diversity:'not established',independent_operators:0,cases};
 writeFileSync(join(demo,'result.json'),JSON.stringify(result,null,2)+'\n');console.log('UNIMATRIX_LEDGER_WORKFLOW '+JSON.stringify(result));
