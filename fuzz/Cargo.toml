@@ -1,0 +1,31 @@
+[package]
+name = "unimatrix-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "MIT"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+members = ["."]
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+unimatrix-core = { path = "../crates/core", version = "=0.1.0" }
+unimatrix-wasm = { path = "../crates/wasm", version = "=0.1.0" }
+
+[[bin]]
+name = "parsers"
+path = "fuzz_targets/parsers.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "harness_control"
+path = "fuzz_targets/harness_control.rs"
+test = false
+doc = false
+bench = false

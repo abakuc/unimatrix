@@ -5,3 +5,7 @@
 /research-evidence/
 *.bundle
 **/*.proptest-regressions
+/fuzz/target/
+/fuzz/corpus/
+/fuzz/artifacts/
+/fuzz-evidence/
