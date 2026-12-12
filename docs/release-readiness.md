@@ -36,7 +36,7 @@ has controls but the broader scenario still needs implementation or qualificatio
 | 14 | Changed implementation cannot inherit evidence | Exact subject and report binding; automatic requalification scheduling absent |
 | 15 | Compromised key loses policy eligibility | Explicit key revocation/window controls; compromise detection and recovery procedures incomplete |
 | 16 | Revocation changes acceptance without rewriting history | Provenance policy effective-time controls; signed network revocation publication absent |
-| 17 | Missing dependency fails distinctly | Exact bundle closure and local store tests; remote retrieval absent |
+| 17 | Missing dependency fails distinctly | Exact bundle closure, local store and bounded explicit HTTPS retrieval controls; no automatic resolver |
 | 18 | Verification works without Abakuc | Network-disabled local CLI and native ledger replay with retained tools; no availability guarantee |
 | 19 | Conflicting independent results preserved and surfaced | General conflict reporting and independently operated nodes unimplemented |
 | 20 | Prohibited cyclic dependencies rejected | Bounded ancestry/closure validation; broader secondary relationship indexes absent |
@@ -59,7 +59,8 @@ has controls but the broader scenario still needs implementation or qualificatio
    [PR 26](https://github.com/abakuc/unimatrix/pull/26) records the campaign, intentional
    panic control, shared-dependency alignment and exact-source receipts. It exercises
    inputs up to 64 KiB, not every protocol maximum or semantic path.
-2. Finish independent reproduction instructions and toolchain preservation. GitHub
+2. Qualify complete recovery drills and toolchain preservation beyond the
+   [independent operation guide](operations.md). GitHub
    artifacts expire after 30 days; run URLs and hashes do not preserve the bytes.
 3. Define release signing, provenance, SBOM, third-party notices and independent
    download verification. Candidate CI binaries are not signed release artifacts.
