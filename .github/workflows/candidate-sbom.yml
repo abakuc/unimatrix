@@ -41,7 +41,7 @@ jobs:
           for target in x86_64-unknown-linux-gnu wasm32-unknown-unknown; do
             mkdir "sbom-evidence/$target"
             cargo +1.85.1 metadata --locked --format-version 1 --filter-platform "$target" > "sbom-evidence/$target/metadata.json"
-            cargo +1.85.1 cyclonedx --format json --all --spec-version 1.5 --target "$target" 2>&1 | tee "sbom-evidence/$target/generation.log"
+            cargo +1.85.1 cyclonedx --format json --all --spec-version 1.5 --override-filename bom --target "$target" 2>&1 | tee "sbom-evidence/$target/generation.log"
             sha256sum -c sbom-evidence/lock-before.sha256
             python3 verification/candidate-inventory.py "$target"
           done
