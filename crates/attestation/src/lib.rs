@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use unimatrix_core::ExpectedCheckInputs;
 
+pub mod checkpoint;
 pub mod policy;
 
 pub const PAYLOAD_TYPE: &str = "application/vnd.unimatrix.native-lean-replay.v1+json";
@@ -127,11 +128,14 @@ pub fn sign_report(
     seed: &[u8; 32],
 ) -> Result<Vec<u8>, Error> {
     binding(payload, expected)?;
+    sign_payload(payload, PAYLOAD_TYPE, seed)
+}
+fn sign_payload(payload: &[u8], payload_type: &str, seed: &[u8; 32]) -> Result<Vec<u8>, Error> {
     let key = SigningKey::from_bytes(seed);
-    let signature = key.sign(&pae(PAYLOAD_TYPE, payload));
+    let signature = key.sign(&pae(payload_type, payload));
     let envelope = Envelope {
         payload: STANDARD.encode(payload),
-        payload_type: PAYLOAD_TYPE.into(),
+        payload_type: payload_type.into(),
         signatures: vec![EnvelopeSignature {
             keyid: format!(
                 "ed25519:sha256:{:x}",
@@ -149,12 +153,21 @@ pub fn verify_report(
     expected: ExpectedCheckInputs,
     key: &[u8; 32],
 ) -> Result<SignatureCheckedReport, Error> {
+    let payload = verify_payload(bytes, PAYLOAD_TYPE, key)?;
+    binding(&payload, expected)?;
+    Ok(SignatureCheckedReport {
+        payload,
+        key: *key,
+        expected,
+    })
+}
+fn verify_payload(bytes: &[u8], payload_type: &str, key: &[u8; 32]) -> Result<Vec<u8>, Error> {
     if bytes.len() > MAX_ENVELOPE {
         return Err(Error("envelope_limit"));
     }
     let envelope: Envelope =
         serde_json::from_slice(bytes).map_err(|_| Error("invalid_envelope"))?;
-    if envelope.payload_type != PAYLOAD_TYPE {
+    if envelope.payload_type != payload_type {
         return Err(Error("unsupported_payload_type"));
     }
     if envelope.signatures.is_empty() || envelope.signatures.len() > 16 {
@@ -181,12 +194,7 @@ pub fn verify_report(
     if !matched {
         return Err(Error("invalid_signature"));
     }
-    binding(&payload, expected)?;
-    Ok(SignatureCheckedReport {
-        payload,
-        key: *key,
-        expected,
-    })
+    Ok(payload)
 }
 
 #[cfg(test)]

@@ -67,3 +67,6 @@ Rust refinement or checkpoint authenticity. Inclusion does not admit mathematics
 Portable verification adds a decoding/check admission projection and two guard-
 removal controls. Browser, bindings and native/WASM conformance evidence remain
 separate from that finite model; portable checks never admit mathematics.
+
+Signed checkpoints add signature/canonicality/log-binding assumptions with three
+negative guards. Authentication never admits mathematics or append-only consistency.

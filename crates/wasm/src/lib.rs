@@ -16,6 +16,11 @@ pub const MAX_INPUT: usize = 24 * 1024 * 1024;
 #[derive(Deserialize)]
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
 enum Request {
+    Checkpoint {
+        envelope_base64: String,
+        log: String,
+        key: String,
+    },
     Identity {
         kind: String,
         bytes_base64: String,
@@ -84,6 +89,24 @@ fn evaluate(input: &[u8]) -> Result<Value, &'static str> {
     }
     let request: Request = serde_json::from_slice(input).map_err(|_| "invalid_portable_request")?;
     match request {
+        Request::Checkpoint {
+            envelope_base64,
+            log,
+            key,
+        } => {
+            let log = log
+                .parse::<unimatrix_core::checkpoint::LogId>()
+                .map_err(|e| e.code())?;
+            let key = PublicKey::parse(&key).map_err(|e| e.code())?;
+            let envelope = unimatrix_attestation::decode_envelope_transport(&envelope_base64)
+                .map_err(|e| e.code())?;
+            let checked = unimatrix_attestation::checkpoint::verify(&envelope, &log, key.bytes())
+                .map_err(|e| e.code())?;
+            let c = checked.checkpoint();
+            Ok(
+                json!({"operation":"checkpoint","checkpoint":c.id().to_string(),"log":c.log().to_string(),"root":c.root().to_string(),"size":c.size().to_string(),"provenance_signature":"passed","consistency":"not_evaluated"}),
+            )
+        }
         Request::Identity {
             kind,
             bytes_base64,

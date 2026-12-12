@@ -250,5 +250,38 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-signed-checkpoints",
+    "repo": "unimatrix",
+    "source": "specs/allium/signed-checkpoints.allium",
+    "initial": "specs/allium/signed-checkpoints.initial.json",
+    "source_sha256": "sha256:9d02427cd5b965265d03d4845eb23bea362d58f04c73c0eed92fabfd9e606d58",
+    "initial_sha256": "sha256:6276eff90ce4252f163a9be3d3d56d3e2af37792c373c10384786d364bf2fe67",
+    "required_yes": {
+      "Record": [
+        "signature",
+        "canonical",
+        "binding"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Record",
+        "remove": "    requires: signature = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: canonical = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

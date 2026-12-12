@@ -9,7 +9,7 @@ export function vectors() {
  const kinds=['configuration','dependency','policy','proof','specification','statement','toolchain'];
  const ids=Object.fromEntries(kinds.map(k=>[k,id(k,Buffer.from(k))]));
  const expected={package:id('package',Buffer.from('package')),proof:ids.proof,statement:ids.statement,policy:ids.policy,configuration:ids.configuration,dependencies:ids.dependency,toolchain:ids.toolchain};
- for(const kind of [...kinds,'evidence','subject','package'])add(`identity-${kind}`,{operation:'identity',kind,bytes_base64:b64('é😀'),profile:1},{status:'checked',identity:id(kind,Buffer.from('é😀'))});
+ for(const kind of [...kinds,'evidence','subject','package','checkpoint'])add(`identity-${kind}`,{operation:'identity',kind,bytes_base64:b64('é😀'),profile:1},{status:'checked',identity:id(kind,Buffer.from('é😀'))});
  add('oversized-object',{operation:'identity',kind:'proof',bytes_base64:b64(Buffer.alloc(1024*1024+1)),profile:1},{status:'rejected',error:'portable_payload_limit'});
  add('invalid-operation',{operation:'unknown'},{status:'rejected',error:'invalid_portable_request'});
  add('duplicate-operation','{"operation":"identity","operation":"bundle"}',{status:'rejected',error:'invalid_portable_request'});
@@ -53,6 +53,20 @@ export function vectors() {
  add('consistency-wrong-root',{operation:'consistency',first_size:'2',second_size:'3',first_root:hex(a),second_root:hex(abc),path:[hex(c)]},{status:'rejected',error:'invalid_consistency'});
  add('consistency-u64-equal',{operation:'consistency',first_size:'18446744073709551615',second_size:'18446744073709551615',first_root:hex(a),second_root:hex(a),path:[]},{status:'checked',scope:'equal_tree',second_size:'18446744073709551615'});
  add('consistency-u64-overflow',{operation:'consistency',first_size:'1',second_size:'18446744073709551616',first_root:hex(a),second_root:hex(a),path:[]},{status:'rejected',error:'invalid_portable_integer'});
+ const ckType='application/vnd.unimatrix.checkpoint.v1+json',log='log:'+String(1).padStart(64,'0');
+ const ckKey=createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),Buffer.alloc(32,1)]),format:'der',type:'pkcs8'});
+ const checkpoint=JSON.stringify({log,root:hex(hash(Buffer.alloc(0))),schema:'unimatrix.checkpoint.v1',size:0});
+ function ckEnvelope(payload){const p=Buffer.from(payload);return b64(JSON.stringify({payload:b64(p),payloadType:ckType,signatures:[{sig:b64(sign(null,Buffer.concat([Buffer.from(`DSSEv1 ${ckType.length} ${ckType} ${p.length} `),p]),ckKey))}]}));}
+ const ckRequest={operation:'checkpoint',envelope_base64:ckEnvelope(checkpoint),log,key:reports[0].key};
+ add('checkpoint-valid',ckRequest,{status:'checked',checkpoint:id('checkpoint',Buffer.from(checkpoint)),provenance_signature:'passed',consistency:'not_evaluated'});
+ add('checkpoint-wrong-key',{...ckRequest,key:reports[1].key},{status:'rejected',error:'invalid_signature'});
+ add('checkpoint-wrong-log',{...ckRequest,log:'log:'+String(2).padStart(64,'0')},{status:'rejected',error:'checkpoint_log_mismatch'});
+ add('checkpoint-wrong-domain',{...ckRequest,envelope_base64:reports[0].envelope_base64},{status:'rejected',error:'unsupported_payload_type'});
+ add('checkpoint-noncanonical',{...ckRequest,envelope_base64:ckEnvelope(checkpoint+'\n')},{status:'rejected',error:'noncanonical_checkpoint'});
+ add('checkpoint-duplicate-field',{...ckRequest,envelope_base64:ckEnvelope('{"size":0,'+checkpoint.slice(1))},{status:'rejected',error:'invalid_checkpoint'});
+ add('checkpoint-invalid-empty-root',{...ckRequest,envelope_base64:ckEnvelope(JSON.stringify({log,root:hex(a),schema:'unimatrix.checkpoint.v1',size:0}))},{status:'rejected',error:'invalid_empty_root'});
+ const large=checkpoint.replace('"size":0','"size":18446744073709551615');
+ add('checkpoint-u64-size',{...ckRequest,envelope_base64:ckEnvelope(large)},{status:'checked',size:'18446744073709551615'});
  return cases;
 }
 export function assertExpected(out,expected) {

@@ -95,3 +95,27 @@ pub fn verify(envelope: &str, request_path: &str, public_key: &str) -> Result<St
         "results":{"mathematical":"not_evaluated","specification":"not_evaluated","implementation":"not_evaluated","empirical":"not_evaluated"},
         "limitations":["signature and binding only","no freshness or revocation evaluation","no organisational acceptance or operator independence"]}).to_string())
 }
+
+pub fn sign_checkpoint(payload: &str, key_path: &str, output: &str) -> Result<String, Failure> {
+    let checkpoint = unimatrix_core::checkpoint::Checkpoint::from_json(&read(
+        Path::new(payload),
+        unimatrix_core::checkpoint::MAX_CHECKPOINT,
+    )?)?;
+    let seed = secret(key_path)?;
+    let envelope = attestation::checkpoint::sign(&checkpoint, &seed)?;
+    create(output, &envelope)?;
+    Ok(serde_json::json!({"operation":"signed_checkpoint_claim","checkpoint":checkpoint.id().to_string(),"execution":"not_performed","mathematical":"not_evaluated","consistency":"not_evaluated"}).to_string())
+}
+pub fn verify_checkpoint(envelope: &str, log: &str, key_path: &str) -> Result<String, Failure> {
+    let log = log.parse()?;
+    let key: [u8; 32] = read(Path::new(key_path), 32)?
+        .try_into()
+        .map_err(|_| invalid("invalid_public_key"))?;
+    let checked = attestation::checkpoint::verify(
+        &read(Path::new(envelope), attestation::MAX_ENVELOPE)?,
+        &log,
+        &key,
+    )?;
+    let checkpoint = checked.checkpoint();
+    Ok(serde_json::json!({"schema":"unimatrix.checkpoint-signature-check.v1","checkpoint":checkpoint.id().to_string(),"log":checkpoint.log().to_string(),"root":checkpoint.root().to_string(),"size":checkpoint.size().to_string(),"provenance_signature":"passed","consistency":"not_evaluated","execution":"not_performed","results":{"mathematical":"not_evaluated","specification":"not_evaluated","implementation":"not_evaluated","empirical":"not_evaluated"}}).to_string())
+}

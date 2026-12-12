@@ -3,6 +3,7 @@
 
 mod bundle;
 mod check_inputs;
+pub mod checkpoint;
 mod contribution;
 mod id;
 mod lean_plan;
