@@ -125,3 +125,9 @@ or a public registry. See [preservation and recovery limits](specs/local-preserv
 identity on Linux. Its `signing-seed` and `public-key` files work with the explicit
 report signing and verification commands. It starts no service and establishes no
 operator independence or acceptance authority. See the [identity contract](specs/local-node-identity.md).
+
+`policy evaluate --request REQUEST --policy POLICY --reports REPORTS --at UNIX_SECONDS`
+checks explicit operator-aware signature provenance with key windows and revocations.
+Multiple nodes assigned to one operator count once. A satisfied provenance threshold
+never establishes mathematical truth or real-world independence. See the
+[policy contract](specs/provenance-policy.md).

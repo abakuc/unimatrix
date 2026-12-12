@@ -1,0 +1,58 @@
+-- allium: 3
+-- Two independently selected policy operator identities; signatures are adapter facts.
+enum Flag { no | yes }
+entity Provenance {
+    first: Flag
+    second: Flag
+    admitted: Flag
+}
+given { item: Provenance }
+rule NodeA1 {
+    when: NodeA1()
+    ensures: item.first = yes
+    ensures: item.second = item.second
+    ensures: item.admitted = item.admitted
+}
+rule NodeA2 {
+    when: NodeA2()
+    ensures: item.first = yes
+    ensures: item.second = item.second
+    ensures: item.admitted = item.admitted
+}
+rule NodeB {
+    when: NodeB()
+    ensures: item.first = item.first
+    ensures: item.second = yes
+    ensures: item.admitted = item.admitted
+}
+rule Admit {
+    when: Admit(first, second)
+    requires: first = item.first
+    requires: second = item.second
+    requires: first = yes
+    requires: second = yes
+    ensures: item.first = item.first
+    ensures: item.second = item.second
+    ensures: item.admitted = yes
+}
+rule Reset {
+    when: Reset()
+    ensures: item.first = no
+    ensures: item.second = no
+    ensures: item.admitted = no
+}
+invariant AdmissionNeedsFirstOperator { item.admitted = no or item.first = yes }
+invariant AdmissionNeedsSecondOperator { item.admitted = no or item.second = yes }
+surface OperatorProvenance {
+    facing view: Provenance
+    exposes:
+        view.first
+        view.second
+        view.admitted
+    provides:
+        NodeA1()
+        NodeA2()
+        NodeB()
+        Admit(first: Flag, second: Flag)
+        Reset()
+}
