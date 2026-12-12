@@ -155,3 +155,8 @@ checkpoint relationship. `witness verify` and the portable witness operation rep
 that validation before accepting the witness signature. This is offline pair checking,
 not a persistent witness service or global split-view guarantee. See the
 [witness contract](specs/checkpoint-witness.md).
+
+The offline `log` commands create bounded immutable history snapshots, append to a
+new file using an expected parent root/size, and generate checkpoints and Merkle
+paths. Prior files are preserved; no public publication or persistent witness service
+is implied. See the [local log contract](specs/local-log.md).

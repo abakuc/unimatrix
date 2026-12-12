@@ -74,3 +74,7 @@ negative guards. Authentication never admits mathematics or append-only consiste
 Offline witnessing adds authenticated-input, previous/log binding and consistency
 adapter assumptions with three negative controls. It proves no global absence of
 split views, persisted witness history, operator independence or Rust refinement.
+
+Local log snapshots add prefix-preservation, explicit parent binding and resource-
+limit adapter assumptions with three negative guards. Filesystem and implementation
+conformance remain separate; local records do not establish publication or truth.

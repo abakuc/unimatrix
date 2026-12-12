@@ -1,0 +1,45 @@
+-- allium: 3
+enum Flag { no | yes }
+entity LocalLog {
+    prefix: Flag
+    limits: Flag
+    binding: Flag
+    admitted: Flag
+    mathematics: Flag
+}
+given { item: LocalLog }
+rule Record {
+    when: Record(prefix, limits, binding)
+    requires: prefix = yes
+    requires: limits = yes
+    requires: binding = yes
+    ensures: item.prefix = prefix
+    ensures: item.limits = limits
+    ensures: item.binding = binding
+    ensures: item.admitted = yes
+    ensures: item.mathematics = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.prefix = no
+    ensures: item.limits = no
+    ensures: item.binding = no
+    ensures: item.admitted = no
+    ensures: item.mathematics = no
+}
+invariant AdmissionNeedsPrefix { item.admitted = no or item.prefix = yes }
+invariant AdmissionNeedsLimits { item.admitted = no or item.limits = yes }
+invariant AdmissionNeedsBinding { item.admitted = no or item.binding = yes }
+invariant LogDoesNotProveMathematics { item.mathematics = no }
+surface LocalLogSurface {
+    facing view: LocalLog
+    exposes:
+        view.prefix
+        view.limits
+        view.binding
+        view.admitted
+        view.mathematics
+    provides:
+        Record(prefix: Flag, limits: Flag, binding: Flag)
+        Reset()
+}

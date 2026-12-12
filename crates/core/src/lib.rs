@@ -7,9 +7,11 @@ pub mod checkpoint;
 mod contribution;
 mod id;
 mod lean_plan;
+pub mod log;
 mod manifest;
 pub mod merkle;
 mod toolchain;
+mod wire;
 
 pub use bundle::{IntegrityChecked, Object};
 pub use check_inputs::{BoundCheckInputs, ExpectedCheckInputs, MAX_CHECK_REQUEST};
