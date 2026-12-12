@@ -1,0 +1,77 @@
+# Release readiness and adversarial coverage
+
+Status: no initial release. This inventory describes implemented boundaries and
+remaining qualification work. It is not an acceptance policy or a passing receipt.
+Exact source, tool digests, outcomes and retained artifact references belong to each
+PR and its linked runs. Later source changes require applicable requalification.
+An existing test below is evidence only when its exact-source run passes.
+
+The local foundation includes immutable packages, local retrieval/export, native
+Lean replay, statement and axiom checks, evidence attachment, forks and lineage,
+signed reports, operator-aware provenance, Merkle checks, signed checkpoints and
+offline witnessing. Browser verification covers deterministic cryptographic checks,
+not mathematics. The Aeneas pilot proves two properties of a translated ledger
+function; it does not refine the production protocol implementation.
+
+## Mandatory adversarial scenarios
+
+Numbers correspond to the implementation mandate. Partial means the named boundary
+has controls but the broader scenario still needs implementation or qualification.
+
+| # | Scenario and required outcome | Existing controls / remaining gap |
+|---|---|---|
+| 1 | Incomplete proof cannot pass approved axiom policy | Checker probe incomplete/sorryAx export replay |
+| 2 | Unapproved axiom rejected | Checker probe invented-axiom replay |
+| 3 | Weakened registered theorem rejected | Comparator statement mismatch; native replay |
+| 4 | Substituted dependency rejected | Package exact closure, check-input and installation tests; no arbitrary source build service |
+| 5 | Modified published artifact rejected | Bundle tampering and store retrieval revalidation; public publication unimplemented |
+| 6 | Fabricated tests cannot become reproduced evidence | Contribution tests retain submitted classification; general evidence reproduction unimplemented |
+| 7 | Host credentials inaccessible | Sandbox reviewed canary controls; arbitrary hostile source execution is not enabled |
+| 8 | Unrestricted network inaccessible | Sandbox namespace controls and network-disabled replay; no public workers |
+| 9 | Memory exhaustion classified as resource failure | Aggregate OOM event and cleanup controls; not mathematical failure |
+| 10 | Attestation for another subject rejected | Report binding, signature and portable vectors |
+| 11 | One operator cannot satisfy multiple operator slots | Provenance-policy duplicate nodes/keys/operators controls; real-world identity remains external |
+| 12 | Incompatible authenticated checkpoints rejected | Witness CLI and native/WASM vectors; persistent gossip absent |
+| 13 | Public package cannot disclose private closure | Public publication disabled; disclosure-closure authorisation unimplemented |
+| 14 | Changed implementation cannot inherit evidence | Exact subject and report binding; automatic requalification scheduling absent |
+| 15 | Compromised key loses policy eligibility | Explicit key revocation/window controls; compromise detection and recovery procedures incomplete |
+| 16 | Revocation changes acceptance without rewriting history | Provenance policy effective-time controls; signed network revocation publication absent |
+| 17 | Missing dependency fails distinctly | Exact bundle closure and local store tests; remote retrieval absent |
+| 18 | Verification works without Abakuc | Network-disabled local CLI and native ledger replay with retained tools; no availability guarantee |
+| 19 | Conflicting independent results preserved and surfaced | General conflict reporting and independently operated nodes unimplemented |
+| 20 | Prohibited cyclic dependencies rejected | Bounded ancestry/closure validation; broader secondary relationship indexes absent |
+| 21 | Duplicate publication does not conflict | Local pin idempotency and no-clobber controls; public publication absent |
+| 22 | Interrupted verification retries safely | Supervisor deadline/quiescence controls; durable queue retry orchestration absent |
+| 23 | Malicious dependency build config cannot execute | Source/build execution excluded from native export replay; arbitrary source qualification absent |
+| 24 | AI summary cannot confer proof authority | No AI summary/discovery surface; future UI and agent integration require controls |
+| 25 | Malformed canonical forms rejected | Package, signature, checkpoint and portable parser vectors |
+| 26 | Invalid/oversized bundles rejected | Profile limits, framing, truncation, extra-byte and CLI tests |
+| 27 | Unsupported algorithms rejected | Typed identifiers and portable negative vectors |
+| 28 | Manipulated browser verifier cannot silently establish trust | Artifact hashes recorded; signed release distribution, independent trust-root delivery and tampered-release test incomplete |
+| 29 | Fork preserves licence metadata | Contribution and complete ledger lineage checks; legal compatibility is not established |
+| 30 | Cached report cannot claim fresh execution | Native receipts require cached=false and distinct execution IDs; general distributed cache absent |
+| 31 | Unsupported translation cannot claim a proof | Aeneas generated-module theorem/axiom checks and fresh-source negative mutation; general evidence admission absent |
+| 32 | Deserialization cannot construct qualified state | Private constructors and validation-only transitions; bundle/signature/WASM malformed-input controls; whole-program formal proof absent |
+
+## Release blockers and subsequent increments
+
+1. Complete a retained, bounded parser fuzz campaign beyond the present property
+   tests and finite malformed corpus, and document its coverage and limits.
+2. Finish independent reproduction instructions and toolchain preservation. GitHub
+   artifacts expire after 30 days; run URLs and hashes do not preserve the bytes.
+3. Define release signing, provenance, SBOM, third-party notices and independent
+   download verification. Candidate CI binaries are not signed release artifacts.
+4. Qualify disclosure boundaries before any public registry, replication or external
+   publication. Local private file protections do not implement tenant authorisation.
+5. Implement request orchestration and conflict reports before enabling a node
+   service; qualify its isolation and retries separately from the local adapter.
+6. Implement registry interoperability, selective dependency preservation and recovery
+   before claiming federation. Local snapshots are not a multiwriter transparency
+   service; offline pair witnessing is not gossip or durable witness observation.
+7. Resolve integration ownership through the shared contracts before changing existing
+   ecosystem components. Standalone verification must remain independent of them.
+
+Independent operator reproduction cannot be inferred from multiple keys, sandboxes,
+runners or browser engines controlled by one operator. Current demonstrations have
+zero independently established operators. No deployment or public hostile-code
+execution authority follows from a passing model, test, signature or this inventory.
