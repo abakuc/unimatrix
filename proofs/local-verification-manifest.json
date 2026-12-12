@@ -316,5 +316,38 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-local-log",
+    "repo": "unimatrix",
+    "source": "specs/allium/local-log.allium",
+    "initial": "specs/allium/local-log.initial.json",
+    "source_sha256": "sha256:949093dc87927a626fe686459d2cf9bc95294c19e68e195b97aa552c1a5e2113",
+    "initial_sha256": "sha256:bebca977c4636200c31b9caeb8fecf12389a0bcfc1eea9c569e15d3ff082ce98",
+    "required_yes": {
+      "Record": [
+        "prefix",
+        "limits",
+        "binding"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Record",
+        "remove": "    requires: prefix = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: limits = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

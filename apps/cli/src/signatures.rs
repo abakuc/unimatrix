@@ -14,7 +14,7 @@ fn request(path: &str) -> Result<ExpectedCheckInputs, Failure> {
         MAX_CHECK_REQUEST,
     )?)?)
 }
-fn create(path: &str, bytes: &[u8]) -> Result<(), Failure> {
+pub(super) fn create(path: &str, bytes: &[u8]) -> Result<(), Failure> {
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]

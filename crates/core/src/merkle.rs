@@ -22,7 +22,7 @@ impl MerkleHash {
         hash.update(bytes);
         Ok(Self(hash.finalize().into()))
     }
-    fn parent(left: Self, right: Self) -> Self {
+    pub(crate) fn parent(left: Self, right: Self) -> Self {
         let mut hash = Sha256::new();
         hash.update([1]);
         hash.update(left.0);
