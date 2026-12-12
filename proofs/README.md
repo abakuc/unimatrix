@@ -63,3 +63,7 @@ operator identity verification. Reset is an evaluation projection, not history d
 Merkle admission adds relationship and root-binding assumptions with two guard-
 removal controls. It establishes no cryptographic collision-resistance theorem,
 Rust refinement or checkpoint authenticity. Inclusion does not admit mathematics.
+
+Portable verification adds a decoding/check admission projection and two guard-
+removal controls. Browser, bindings and native/WASM conformance evidence remain
+separate from that finite model; portable checks never admit mathematics.

@@ -1,0 +1,202 @@
+//! Bounded portable verification interface, shared by native and WebAssembly rigs.
+#![forbid(unsafe_code)]
+use base64::{Engine, engine::general_purpose::STANDARD};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use unimatrix_attestation::{
+    policy::{ProvenancePolicy, PublicKey, check_report_transport},
+    verify_report,
+};
+use unimatrix_core::{
+    merkle::{ConsistencyScope, MerkleHash, verify_consistency, verify_inclusion},
+    *,
+};
+
+pub const MAX_INPUT: usize = 24 * 1024 * 1024;
+#[derive(Deserialize)]
+#[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
+enum Request {
+    Identity {
+        kind: String,
+        bytes_base64: String,
+        profile: u8,
+    },
+    Bundle {
+        bundle_base64: String,
+        expected: PackageId,
+    },
+    Signature {
+        envelope_base64: String,
+        expected: ExpectedCheckInputs,
+        key: String,
+    },
+    Provenance {
+        policy: String,
+        reports: String,
+        expected: ExpectedCheckInputs,
+        at: String,
+    },
+    Inclusion {
+        leaf_base64: String,
+        index: String,
+        size: String,
+        root: String,
+        path: Vec<String>,
+    },
+    Consistency {
+        first_size: String,
+        second_size: String,
+        first_root: String,
+        second_root: String,
+        path: Vec<String>,
+    },
+}
+fn bytes(text: &str, limit: usize) -> Result<Vec<u8>, &'static str> {
+    if text.len() > limit.div_ceil(3) * 4 {
+        return Err("portable_payload_limit");
+    }
+    let decoded = STANDARD.decode(text).map_err(|_| "invalid_base64")?;
+    if decoded.len() > limit {
+        return Err("portable_payload_limit");
+    }
+    Ok(decoded)
+}
+fn number(text: &str) -> Result<u64, &'static str> {
+    if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit()) {
+        return Err("invalid_portable_integer");
+    }
+    text.parse().map_err(|_| "invalid_portable_integer")
+}
+fn hashes(path: Vec<String>) -> Result<Vec<MerkleHash>, &'static str> {
+    if path.len() > 65 {
+        return Err("merkle_path_limit");
+    }
+    path.iter()
+        .map(|s| s.parse::<MerkleHash>().map_err(|e| e.code()))
+        .collect()
+}
+fn hash(text: &str) -> Result<MerkleHash, &'static str> {
+    text.parse::<MerkleHash>().map_err(|e| e.code())
+}
+fn evaluate(input: &[u8]) -> Result<Value, &'static str> {
+    if input.len() > MAX_INPUT {
+        return Err("portable_input_limit");
+    }
+    let request: Request = serde_json::from_slice(input).map_err(|_| "invalid_portable_request")?;
+    match request {
+        Request::Identity {
+            kind,
+            bytes_base64,
+            profile,
+        } => {
+            let profile = match profile {
+                1 => BundleProfile::Compact,
+                2 => BundleProfile::ProofTerms,
+                _ => return Err("unsupported_bundle_profile"),
+            };
+            let id = ObjectId::of_with_profile(
+                profile,
+                kind.parse::<Kind>().map_err(|e| e.code())?,
+                &bytes(&bytes_base64, profile.object_limit())?,
+            )
+            .map_err(|e| e.code())?;
+            Ok(json!({"operation":"identity","identity":id.to_string()}))
+        }
+        Request::Bundle {
+            bundle_base64,
+            expected,
+        } => {
+            let package =
+                IntegrityChecked::decode(&bytes(&bundle_base64, MAX_BUNDLE)?, Some(expected))
+                    .map_err(|e| e.code())?;
+            Ok(
+                json!({"operation":"bundle","package":package.id().to_string(),"integrity":"passed","bundle_profile":package.profile().number()}),
+            )
+        }
+        Request::Signature {
+            envelope_base64,
+            expected,
+            key,
+        } => {
+            let key = PublicKey::parse(&key).map_err(|e| e.code())?;
+            let envelope = unimatrix_attestation::decode_envelope_transport(&envelope_base64)
+                .map_err(|e| e.code())?;
+            let report = verify_report(&envelope, expected, key.bytes()).map_err(|e| e.code())?;
+            Ok(
+                json!({"operation":"signature","expected":expected,"provenance_signature":"passed","report_sha256":report.report_sha256()}),
+            )
+        }
+        Request::Provenance {
+            policy,
+            reports,
+            expected,
+            at,
+        } => {
+            let policy = ProvenancePolicy::from_json(policy.as_bytes()).map_err(|e| e.code())?;
+            let reports =
+                check_report_transport(reports.as_bytes(), expected).map_err(|e| e.code())?;
+            let evaluation = policy
+                .evaluate(expected, &reports, number(&at)?)
+                .map_err(|e| e.code())?;
+            let mut evaluation =
+                serde_json::to_value(evaluation).map_err(|_| "invalid_portable_result")?;
+            evaluation["evaluated_at"] = json!(number(&at)?.to_string());
+            Ok(
+                json!({"operation":"provenance","expected":expected,"evaluation":evaluation,"operator_independence":"policy_assumption","signature_time":"not_established"}),
+            )
+        }
+        Request::Inclusion {
+            leaf_base64,
+            index,
+            size,
+            root,
+            path,
+        } => {
+            let leaf = MerkleHash::leaf(&bytes(&leaf_base64, MAX_OBJECT)?).map_err(|e| e.code())?;
+            let result = verify_inclusion(
+                leaf,
+                number(&index)?,
+                number(&size)?,
+                hash(&root)?,
+                &hashes(path)?,
+            )
+            .map_err(|e| e.code())?;
+            Ok(
+                json!({"operation":"inclusion","merkle":"passed","root":result.root().to_string(),"size":result.size().to_string(),"index":result.index().to_string(),"checkpoint_authenticity":"not_evaluated"}),
+            )
+        }
+        Request::Consistency {
+            first_size,
+            second_size,
+            first_root,
+            second_root,
+            path,
+        } => {
+            let result = verify_consistency(
+                number(&first_size)?,
+                number(&second_size)?,
+                hash(&first_root)?,
+                hash(&second_root)?,
+                &hashes(path)?,
+            )
+            .map_err(|e| e.code())?;
+            let scope = match result.scope() {
+                ConsistencyScope::EmptyPrefix => "empty_prefix_only",
+                ConsistencyScope::EqualTree => "equal_tree",
+                ConsistencyScope::Extension => "append_only_relationship",
+            };
+            Ok(
+                json!({"operation":"consistency","merkle":"passed","scope":scope,"first_size":result.sizes().0.to_string(),"second_size":result.sizes().1.to_string(),"first_root":result.roots().0.to_string(),"second_root":result.roots().1.to_string(),"checkpoint_authenticity":"not_evaluated"}),
+            )
+        }
+    }
+}
+/// Exact JSON bytes in; stable JSON result out. No ambient roots, clock, network or signing.
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
+pub fn verify(input: &[u8]) -> String {
+    let outcome = match evaluate(input) {
+        Ok(value) => json!({"status":"checked","result":value}),
+        Err(code) => json!({"status":"rejected","error":code}),
+    };
+    json!({"schema":"unimatrix.portable-verification.v1","verifier_version":env!("CARGO_PKG_VERSION"),"outcome":outcome,"execution":"not_performed","results":{"mathematical":"not_evaluated","specification":"not_evaluated","implementation":"not_evaluated","empirical":"not_evaluated"}}).to_string()
+}

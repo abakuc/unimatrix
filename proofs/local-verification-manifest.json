@@ -223,5 +223,32 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-portable-verification",
+    "repo": "unimatrix",
+    "source": "specs/allium/portable-verification.allium",
+    "initial": "specs/allium/portable-verification.initial.json",
+    "source_sha256": "sha256:42cbf7718e183aa2f10e0189846fa0ae473db0f2bc5398f18e265c9210741b73",
+    "initial_sha256": "sha256:0cc6ab664bc8fea761fecc77ad40e57584efafc42e90e79d2b811e1906a84312",
+    "required_yes": {
+      "Record": [
+        "decoded",
+        "checked"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Record",
+        "remove": "    requires: decoded = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: checked = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

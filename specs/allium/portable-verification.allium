@@ -1,0 +1,39 @@
+-- allium: 3
+enum Flag { no | yes }
+entity PortableResult {
+    decoded: Flag
+    checked: Flag
+    admitted: Flag
+    mathematics: Flag
+}
+given { item: PortableResult }
+rule Record {
+    when: Record(decoded, checked)
+    requires: decoded = yes
+    requires: checked = yes
+    ensures: item.decoded = decoded
+    ensures: item.checked = checked
+    ensures: item.admitted = yes
+    ensures: item.mathematics = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.decoded = no
+    ensures: item.checked = no
+    ensures: item.admitted = no
+    ensures: item.mathematics = no
+}
+invariant AdmissionNeedsDecoded { item.admitted = no or item.decoded = yes }
+invariant AdmissionNeedsChecked { item.admitted = no or item.checked = yes }
+invariant PortableDoesNotCheckMathematics { item.mathematics = no }
+surface PortableVerification {
+    facing view: PortableResult
+    exposes:
+        view.decoded
+        view.checked
+        view.admitted
+        view.mathematics
+    provides:
+        Record(decoded: Flag, checked: Flag)
+        Reset()
+}
