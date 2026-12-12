@@ -388,5 +388,38 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-report-conflicts",
+    "repo": "unimatrix",
+    "source": "specs/allium/report-conflicts.allium",
+    "initial": "specs/allium/report-conflicts.initial.json",
+    "source_sha256": "sha256:9f87f3c7d351ed6881d0669337dc641358abc6654d26a6f1c60db28f0d25abd4",
+    "initial_sha256": "sha256:fb236392ecf37b1e28473a45b46bd99aac66edd63a826f33a0bdb29dffa2da3d",
+    "required_yes": {
+      "Record": [
+        "authenticated",
+        "binding",
+        "parsed"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Record",
+        "remove": "    requires: authenticated = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: parsed = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]
