@@ -4,6 +4,7 @@ import {mkdirSync,readFileSync,writeFileSync,openSync,closeSync,mkdtempSync,rmSy
 import {resolve,join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
+import {ledgerHistory} from './ledger-history.mjs';
 import {foundationalRoots} from './export-roots.mjs';
 if(process.env.GITHUB_ACTIONS!=='true')throw new Error('remote qualification only');
 const repo=resolve('.'),root=resolve('research-evidence'),demo=join(root,'ledger-workflow');mkdirSync(demo,{mode:0o700});
@@ -111,6 +112,7 @@ for(const [name,status] of [['pin','stored'],['repin','existing_valid']]) {
 cli('export-bundle',['export',final.id,'--store',store,'--output',exported]);
 const verified=JSON.parse(cli('verify-export',['verify','--offline',exported,'--expect',final.id]));
 if(verified.results.mathematical!=='not_evaluated')throw new Error('integrity inherited mathematics');
+let history;
 const keyDir=mkdtempSync(join(tmpdir(),'unimatrix-ledger-key-'));
 try {
   const seed=join(keyDir,'seed'),publicKey=join(demo,'public-key'),envelope=join(demo,'attestation.dsse.json');
@@ -120,8 +122,9 @@ try {
   const signature=JSON.parse(cli('verify-report',['verify-report',envelope,'--request',finalRequestFile,'--public-key',publicKey]));
   if(signature.provenance_signature!=='passed'||signature.results.mathematical!=='not_evaluated')throw new Error('signature conflated with mathematics');
   cli('wrong-report-subject',['verify-report',envelope,'--request',original.requestFile,'--public-key',publicKey],{exit:2,error:'report_binding_mismatch'});
+  history=ledgerHistory({cli,demo,keyDir,seed,publicKey,original,final,envelope});
 } finally {rmSync(keyDir,{recursive:true,force:true});}
-const result={source:process.env.GITHUB_SHA,original:original.id,fork:fork.package,extended:extended.id,final:final.id,
+const result={history,source:process.env.GITHUB_SHA,original:original.id,fork:fork.package,extended:extended.id,final:final.id,
   subject,original_bundle_sha256:originalHash,portable_bundle_sha256:sha(readFileSync(exported)),lineage_nodes:4,
   mathematical:'fresh native checks accepted original and extended statements',implementation:'test evidence submitted',
   specification_mapping:'not formally refined',separate_sandbox_executions:2,infrastructure_diversity:'not established',independent_operators:0,cases};
