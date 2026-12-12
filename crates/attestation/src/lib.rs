@@ -11,6 +11,7 @@ use unimatrix_core::ExpectedCheckInputs;
 
 pub mod checkpoint;
 pub mod policy;
+pub mod witness;
 
 pub const PAYLOAD_TYPE: &str = "application/vnd.unimatrix.native-lean-replay.v1+json";
 pub const MAX_ENVELOPE: usize = 128 * 1024;

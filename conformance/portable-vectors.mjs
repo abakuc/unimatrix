@@ -9,7 +9,7 @@ export function vectors() {
  const kinds=['configuration','dependency','policy','proof','specification','statement','toolchain'];
  const ids=Object.fromEntries(kinds.map(k=>[k,id(k,Buffer.from(k))]));
  const expected={package:id('package',Buffer.from('package')),proof:ids.proof,statement:ids.statement,policy:ids.policy,configuration:ids.configuration,dependencies:ids.dependency,toolchain:ids.toolchain};
- for(const kind of [...kinds,'evidence','subject','package','checkpoint'])add(`identity-${kind}`,{operation:'identity',kind,bytes_base64:b64('é😀'),profile:1},{status:'checked',identity:id(kind,Buffer.from('é😀'))});
+ for(const kind of [...kinds,'evidence','subject','package','checkpoint','attestation'])add(`identity-${kind}`,{operation:'identity',kind,bytes_base64:b64('é😀'),profile:1},{status:'checked',identity:id(kind,Buffer.from('é😀'))});
  add('oversized-object',{operation:'identity',kind:'proof',bytes_base64:b64(Buffer.alloc(1024*1024+1)),profile:1},{status:'rejected',error:'portable_payload_limit'});
  add('invalid-operation',{operation:'unknown'},{status:'rejected',error:'invalid_portable_request'});
  add('duplicate-operation','{"operation":"identity","operation":"bundle"}',{status:'rejected',error:'invalid_portable_request'});
@@ -67,6 +67,23 @@ export function vectors() {
  add('checkpoint-invalid-empty-root',{...ckRequest,envelope_base64:ckEnvelope(JSON.stringify({log,root:hex(a),schema:'unimatrix.checkpoint.v1',size:0}))},{status:'rejected',error:'invalid_empty_root'});
  const large=checkpoint.replace('"size":0','"size":18446744073709551615');
  add('checkpoint-u64-size',{...ckRequest,envelope_base64:ckEnvelope(large)},{status:'checked',size:'18446744073709551615'});
+ const previous=JSON.stringify({log,root:hex(a),schema:'unimatrix.checkpoint.v1',size:1});
+ const next=JSON.stringify({log,root:hex(ab),schema:'unimatrix.checkpoint.v1',size:2});
+ const previousId=id('checkpoint',Buffer.from(previous)),nextId=id('checkpoint',Buffer.from(next));
+ const witnessRequest={previous_envelope_base64:ckEnvelope(previous),next_envelope_base64:ckEnvelope(next),expected_previous:previousId,log,key:reports[0].key,path:[hex(b)]};
+ const evidence=JSON.stringify({first:previousId,path:[hex(b)],schema:'unimatrix.consistency-evidence.v1',second:nextId});
+ const witnessPayload=Buffer.from(JSON.stringify({checkpoint:nextId,consistency:id('evidence',Buffer.from(evidence)),log,previous:previousId,schema:'unimatrix.witness.v1'}));
+ const witnessKey=createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),Buffer.alloc(32,2)]),format:'der',type:'pkcs8'});
+ const witnessType='application/vnd.unimatrix.witness.v1+json';
+ const witnessEnvelope=b64(JSON.stringify({payload:b64(witnessPayload),payloadType:witnessType,signatures:[{sig:b64(sign(null,Buffer.concat([Buffer.from(`DSSEv1 ${witnessType.length} ${witnessType} ${witnessPayload.length} `),witnessPayload]),witnessKey))}]}));
+ const witnessCase={operation:'witness',request:JSON.stringify(witnessRequest),envelope_base64:witnessEnvelope,key:reports[1].key};
+ add('witness-valid',witnessCase,{status:'checked',attestation:id('attestation',witnessPayload),scope:'append_only_relationship',consistency:'reproduced_locally',witness_signature:'passed'});
+ add('witness-wrong-key',{...witnessCase,key:reports[2].key},{status:'rejected',error:'invalid_signature'});
+ add('witness-wrong-anchor',{...witnessCase,request:JSON.stringify({...witnessRequest,expected_previous:nextId})},{status:'rejected',error:'witness_previous_mismatch'});
+ add('witness-missing-proof',{...witnessCase,request:JSON.stringify({...witnessRequest,path:[]})},{status:'rejected',error:'invalid_consistency'});
+ add('witness-incompatible-checkpoints',{...witnessCase,request:JSON.stringify({...witnessRequest,next_envelope_base64:ckEnvelope(JSON.stringify({log,root:hex(b),schema:'unimatrix.checkpoint.v1',size:1})),path:[]})},{status:'rejected',error:'incompatible_authenticated_checkpoints'});
+ add('witness-wrong-relationship',{...witnessCase,request:JSON.stringify({...witnessRequest,next_envelope_base64:witnessRequest.previous_envelope_base64,path:[]})},{status:'rejected',error:'witness_binding_mismatch'});
+ add('witness-domain-confusion',{...witnessCase,envelope_base64:ckRequest.envelope_base64},{status:'rejected',error:'unsupported_payload_type'});
  return cases;
 }
 export function assertExpected(out,expected) {

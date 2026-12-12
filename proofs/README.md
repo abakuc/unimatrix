@@ -70,3 +70,7 @@ separate from that finite model; portable checks never admit mathematics.
 
 Signed checkpoints add signature/canonicality/log-binding assumptions with three
 negative guards. Authentication never admits mathematics or append-only consistency.
+
+Offline witnessing adds authenticated-input, previous/log binding and consistency
+adapter assumptions with three negative controls. It proves no global absence of
+split views, persisted witness history, operator independence or Rust refinement.

@@ -1,0 +1,45 @@
+-- allium: 3
+enum Flag { no | yes }
+entity WitnessVerification {
+    authenticated: Flag
+    consistent: Flag
+    binding: Flag
+    admitted: Flag
+    mathematics: Flag
+}
+given { item: WitnessVerification }
+rule Record {
+    when: Record(authenticated, consistent, binding)
+    requires: authenticated = yes
+    requires: consistent = yes
+    requires: binding = yes
+    ensures: item.authenticated = authenticated
+    ensures: item.consistent = consistent
+    ensures: item.binding = binding
+    ensures: item.admitted = yes
+    ensures: item.mathematics = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.authenticated = no
+    ensures: item.consistent = no
+    ensures: item.binding = no
+    ensures: item.admitted = no
+    ensures: item.mathematics = no
+}
+invariant AdmissionNeedsAuthentication { item.admitted = no or item.authenticated = yes }
+invariant AdmissionNeedsConsistency { item.admitted = no or item.consistent = yes }
+invariant AdmissionNeedsBinding { item.admitted = no or item.binding = yes }
+invariant WitnessDoesNotProveMathematics { item.mathematics = no }
+surface WitnessVerificationSurface {
+    facing view: WitnessVerification
+    exposes:
+        view.authenticated
+        view.consistent
+        view.binding
+        view.admitted
+        view.mathematics
+    provides:
+        Record(authenticated: Flag, consistent: Flag, binding: Flag)
+        Reset()
+}

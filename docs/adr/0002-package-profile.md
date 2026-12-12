@@ -63,3 +63,6 @@ The signed-checkpoint increment adds the `checkpoint` kind and `CheckpointId` us
 the same framing. This is an additive type; old implementations reject it explicitly.
 It changes no existing object identity or package manifest relationship. Checkpoint
 validation and DSSE framing are specified separately in specs/signed-checkpoints.md.
+
+Offline witness statements use the additive `attestation` kind and AttestationId.
+The canonical statement payload, not its external DSSE signatures, determines identity.

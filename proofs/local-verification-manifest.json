@@ -283,5 +283,38 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-checkpoint-witness",
+    "repo": "unimatrix",
+    "source": "specs/allium/checkpoint-witness.allium",
+    "initial": "specs/allium/checkpoint-witness.initial.json",
+    "source_sha256": "sha256:ea011f69296e9a2ed55af35b73787de88eac7b9f1ee7bc1ec0dc8d4462daf035",
+    "initial_sha256": "sha256:8c0b9780612857884644fe24e38dde4b0aed848e50c225bd05e2d966ba1472e9",
+    "required_yes": {
+      "Record": [
+        "authenticated",
+        "consistent",
+        "binding"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Record",
+        "remove": "    requires: authenticated = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: consistent = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]
