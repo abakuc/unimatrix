@@ -122,6 +122,10 @@ try {
   const signature=JSON.parse(cli('verify-report',['verify-report',envelope,'--request',finalRequestFile,'--public-key',publicKey]));
   if(signature.provenance_signature!=='passed'||signature.results.mathematical!=='not_evaluated')throw new Error('signature conflated with mathematics');
   cli('wrong-report-subject',['verify-report',envelope,'--request',original.requestFile,'--public-key',publicKey],{exit:2,error:'report_binding_mismatch'});
+  const reports=join(demo,'reports.json');
+  writeFileSync(reports,JSON.stringify([{key:'ed25519:'+readFileSync(publicKey).toString('hex'),envelope_base64:readFileSync(envelope).toString('base64')}]));
+  const inspection=JSON.parse(cli('inspect-authenticated-report',['reports','inspect','--request',finalRequestFile,'--reports',reports]));
+  if(inspection.inspection.finding!=='no_differing_claims'||inspection.inspection.mathematical.claims.join()!=='passed'||inspection.results.mathematical!=='not_evaluated'||inspection.execution!=='not_performed')throw new Error('inspection inherited native mathematics');
   history=ledgerHistory({cli,demo,keyDir,seed,publicKey,original,final,envelope});
 } finally {rmSync(keyDir,{recursive:true,force:true});}
 const result={history,source:process.env.GITHUB_SHA,original:original.id,fork:fork.package,extended:extended.id,final:final.id,
