@@ -5,10 +5,12 @@ const b64=b=>Buffer.from(b).toString('base64');
 export function vectors() {
  const cases=[];
  const add=(name,request,expect)=>cases.push({name,input:typeof request==='string'?request:JSON.stringify(request),expect});
+ cases.push({name:'invalid-utf8',input:Buffer.from([255]),expect:{status:'rejected',error:'invalid_portable_request'}});
  const kinds=['configuration','dependency','policy','proof','specification','statement','toolchain'];
  const ids=Object.fromEntries(kinds.map(k=>[k,id(k,Buffer.from(k))]));
  const expected={package:id('package',Buffer.from('package')),proof:ids.proof,statement:ids.statement,policy:ids.policy,configuration:ids.configuration,dependencies:ids.dependency,toolchain:ids.toolchain};
  for(const kind of [...kinds,'evidence','subject','package'])add(`identity-${kind}`,{operation:'identity',kind,bytes_base64:b64('é😀'),profile:1},{status:'checked',identity:id(kind,Buffer.from('é😀'))});
+ add('oversized-object',{operation:'identity',kind:'proof',bytes_base64:b64(Buffer.alloc(1024*1024+1)),profile:1},{status:'rejected',error:'portable_payload_limit'});
  add('invalid-operation',{operation:'unknown'},{status:'rejected',error:'invalid_portable_request'});
  add('duplicate-operation','{"operation":"identity","operation":"bundle"}',{status:'rejected',error:'invalid_portable_request'});
  add('unsupported-profile',{operation:'identity',kind:'proof',bytes_base64:'',profile:3},{status:'rejected',error:'unsupported_bundle_profile'});

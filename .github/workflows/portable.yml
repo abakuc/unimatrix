@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo unshare --net -- bash -c 'ip link set lo up; runuser -u runner -- node conformance/portable.mjs' 2>&1 | tee evidence/portable.log
+          sudo unshare --net -- bash -c 'ip link set lo up; runuser -u runner -- env GITHUB_SHA="$1" node conformance/portable.mjs' bash "$GITHUB_SHA" 2>&1 | tee evidence/portable.log
       - name: Retain portable verifier and conformance evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

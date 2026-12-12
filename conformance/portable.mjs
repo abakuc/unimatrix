@@ -6,6 +6,7 @@ import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {vectors,assertExpected} from './portable-vectors.mjs';
 import init,{verify} from '../portable/pkg/unimatrix_wasm.js';
+if(!/^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA??''))throw new Error('exact source revision missing');
 const wasm=readFileSync('portable/pkg/unimatrix_wasm_bg.wasm');
 await init({module_or_path:wasm});
 const cases=[];
@@ -50,6 +51,6 @@ try {
  if(!match)throw new Error('browser result absent');
  const observed=JSON.parse(match[1].replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'));
  if(observed.status!=='passed'||observed.cases.length!==cases.length)throw new Error(`browser did not pass: ${JSON.stringify(observed)}`);
- const summary={source:process.env.GITHUB_SHA??'see run checkout',schema:1,scope:'native Node-WASM Chrome deterministic conformance; no browser mathematics or independent operator',network:'loopback-only namespace',wasm_sha256:createHash('sha256').update(wasm).digest('hex'),cases:observed.cases};
+ const summary={source:process.env.GITHUB_SHA,schema:1,scope:'native Node-WASM Chrome deterministic conformance; no browser mathematics or independent operator',network:'loopback-only namespace',wasm_sha256:createHash('sha256').update(wasm).digest('hex'),cases:observed.cases};
  writeFileSync('evidence/portable.json',JSON.stringify(summary,null,2)+'\n');console.log('UNIMATRIX_PORTABLE '+JSON.stringify(summary));
 } finally {await new Promise(resolve=>server.close(resolve));rmSync(profile,{recursive:true,force:true});}

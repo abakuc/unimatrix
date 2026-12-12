@@ -137,3 +137,10 @@ never establishes mathematical truth or real-world independence. See the
 history-tree relationships against explicit roots. These commands do not authenticate
 checkpoints or establish mathematical truth. See the
 [Merkle verification contract](specs/merkle-verification.md).
+
+The `unimatrix-wasm` crate exposes a bounded JSON verification adapter for native
+and browser runtimes. It reuses the same deterministic modules and accepts explicit
+expected identities, keys, policies, times and Merkle roots. See the
+[portable contract](specs/portable-verification.md). The separate remote conformance
+workflow tests native, Node WASM and headless Chrome; its retained JS/WASM artifacts
+are candidate builds, not signed releases. Full Lean verification remains native.
