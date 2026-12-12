@@ -38,7 +38,7 @@ has controls but the broader scenario still needs implementation or qualificatio
 | 16 | Revocation changes acceptance without rewriting history | Provenance policy effective-time controls; signed network revocation publication absent |
 | 17 | Missing dependency fails distinctly | Exact bundle closure, local store and bounded explicit HTTPS retrieval controls; no automatic resolver |
 | 18 | Verification works without Abakuc | Network-disabled local CLI and native ledger replay with retained tools; no availability guarantee |
-| 19 | Conflicting independent results preserved and surfaced | General conflict reporting and independently operated nodes unimplemented |
+| 19 | Conflicting independent results preserved and surfaced | Authenticated exact-input claim inspection preserves differing outcomes; environment equivalence, network resolution and independently operated nodes unimplemented |
 | 20 | Prohibited cyclic dependencies rejected | Bounded ancestry/closure validation; broader secondary relationship indexes absent |
 | 21 | Duplicate publication does not conflict | Local pin idempotency and no-clobber controls; public publication absent |
 | 22 | Interrupted verification retries safely | Supervisor deadline/quiescence controls; durable queue retry orchestration absent |

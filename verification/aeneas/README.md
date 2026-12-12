@@ -1,6 +1,8 @@
 # Aeneas feasibility pilot
 
-Status: proposed experiment, not a release gate or implementation proof.
+Status: scoped generated-function proof pilot qualified in PR 14; not a release
+gate or proof of the production implementation. See the exact evidence and limits
+in [qualification scope](QUALIFICATION.md).
 
 Investigate an independently authored bounded ledger transfer with Rust 2024,
 checked u64 arithmetic and explicit errors. This is a research example, not a
@@ -42,3 +44,7 @@ its axiom inventory, and requires rejection of a newly translated incorrect Rust
 implementation. The same source participates in stable-toolchain property tests.
 See [qualification scope](QUALIFICATION.md) for the exact distinctions and linked
 candidate results; the experiment remains separate from release acceptance.
+
+The [supplementary tool evaluation](../../docs/research/supplementary-verification.md)
+reviews potential Verus, Kani and Creusot roles. It is documentation research, not
+an executed tool qualification or adoption decision.
