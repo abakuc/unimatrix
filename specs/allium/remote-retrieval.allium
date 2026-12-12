@@ -1,0 +1,51 @@
+-- allium: 3
+enum Flag { no | yes }
+entity Retrieval {
+    target: Flag
+    limits: Flag
+    binding: Flag
+    integrity: Flag
+    admitted: Flag
+    mathematics: Flag
+}
+given { item: Retrieval }
+rule Record {
+    when: Record(target, limits, binding, integrity)
+    requires: target = yes
+    requires: limits = yes
+    requires: binding = yes
+    requires: integrity = yes
+    ensures: item.target = target
+    ensures: item.limits = limits
+    ensures: item.binding = binding
+    ensures: item.integrity = integrity
+    ensures: item.admitted = yes
+    ensures: item.mathematics = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.target = no
+    ensures: item.limits = no
+    ensures: item.binding = no
+    ensures: item.integrity = no
+    ensures: item.admitted = no
+    ensures: item.mathematics = no
+}
+invariant AdmissionNeedsTarget { item.admitted = no or item.target = yes }
+invariant AdmissionNeedsLimits { item.admitted = no or item.limits = yes }
+invariant AdmissionNeedsBinding { item.admitted = no or item.binding = yes }
+invariant AdmissionNeedsIntegrity { item.admitted = no or item.integrity = yes }
+invariant RetrievalDoesNotProveMathematics { item.mathematics = no }
+surface RetrievalSurface {
+    facing view: Retrieval
+    exposes:
+        view.target
+        view.limits
+        view.binding
+        view.integrity
+        view.admitted
+        view.mathematics
+    provides:
+        Record(target: Flag, limits: Flag, binding: Flag, integrity: Flag)
+        Reset()
+}

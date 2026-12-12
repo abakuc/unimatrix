@@ -78,3 +78,7 @@ split views, persisted witness history, operator independence or Rust refinement
 Local log snapshots add prefix-preservation, explicit parent binding and resource-
 limit adapter assumptions with three negative guards. Filesystem and implementation
 conformance remain separate; local records do not establish publication or truth.
+
+Remote retrieval adds explicit target, resource limit, expected identity and complete
+integrity assumptions with four guard-removal controls. This is not a proof of TLS,
+HTTP, DNS, filesystem semantics or Rust refinement. Downloading does not admit mathematics.
