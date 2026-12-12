@@ -30,5 +30,8 @@ are public fixtures created outside retained artifacts and removed after use.
 The native proof executions use separately started sandboxes on the same runner
 and under the same operator. Infrastructure diversity is not established. There are zero independently established operators. Attached test evidence
 is submitted and signed claims remain claims; neither is automatically independently
-reproduced. There is no public registry publication, witness or browser result in
-this demonstration. Full artifacts stay with the GitHub run for 30 days.
+reproduced. The demonstration also records the package identities and signed report in local
+immutable history snapshots, checks inclusion, authenticates checkpoints and reproduces
+a separately keyed witness statement. An authentic conflicting checkpoint must be
+rejected. Both keys remain controlled by the same operator. There is no public registry
+publication or browser result in this demonstration. Full artifacts stay with the GitHub run for 30 days.
