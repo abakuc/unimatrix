@@ -1,0 +1,41 @@
+-- allium: 3
+-- Finite assumption-admission projection, not the unbounded snapshot algorithm.
+enum Flag { no | yes }
+entity ConvergenceClaim {
+    delivered: Flag
+    bounded: Flag
+    consistent: Flag
+    accepted: Flag
+}
+given { item: ConvergenceClaim }
+rule Accept {
+    when: Accept(delivered, bounded, consistent)
+    requires: delivered = yes
+    requires: bounded = yes
+    requires: consistent = yes
+    ensures: item.delivered = delivered
+    ensures: item.bounded = bounded
+    ensures: item.consistent = consistent
+    ensures: item.accepted = yes
+}
+rule Reset {
+    when: Reset()
+    ensures: item.delivered = no
+    ensures: item.bounded = no
+    ensures: item.consistent = no
+    ensures: item.accepted = no
+}
+invariant NeedsDelivery { item.accepted = no or item.delivered = yes }
+invariant NeedsBound { item.accepted = no or item.bounded = yes }
+invariant NeedsConsistency { item.accepted = no or item.consistent = yes }
+surface ConvergenceAssumptions {
+    facing view: ConvergenceClaim
+    exposes:
+        view.delivered
+        view.bounded
+        view.consistent
+        view.accepted
+    provides:
+        Accept(delivered: Flag, bounded: Flag, consistent: Flag)
+        Reset()
+}

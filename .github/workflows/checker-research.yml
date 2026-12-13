@@ -13,6 +13,7 @@ on:
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
       - 'examples/ledger/**'
+      - 'examples/convergence/**'
       - '.github/workflows/checker-research.yml'
       - 'verification/checker-probe/**'
       - '.github/workflows/release-candidate.yml'
@@ -100,6 +101,20 @@ jobs:
           LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
           BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
         run: node verification/checker-probe/ledger-workflow.mjs
+      - name: Check snapshot specification and reproduce generic convergence proof
+        env:
+          LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
+          BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
+        run: |
+          "$RUNNER_TEMP/allium/allium" check examples/convergence/snapshot.allium
+          node verification/checker-probe/convergence.mjs
+      - name: Retain allowlisted public convergence knowledge
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: portable-convergence-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          path: convergence-release/
+          if-no-files-found: error
       - name: Retrieve immutable alpha.4 compatibility baseline
         env:
           RELEASE_SOURCE: e207fd30a055c9387427ff73bda59025f8456e9e

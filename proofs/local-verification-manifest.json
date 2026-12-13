@@ -826,5 +826,38 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-convergence-assumptions",
+    "repo": "unimatrix",
+    "source": "specs/allium/convergence-assumptions.allium",
+    "initial": "specs/allium/convergence-assumptions.initial.json",
+    "source_sha256": "sha256:535d697722aab5e8341107bf6cb18af78136f7ca2e1c96e839bae9f16471ba7f",
+    "initial_sha256": "sha256:7967aebdbb19c5f87e67cb1ad864cfe0ec594895faa81070835518f13b12999b",
+    "required_yes": {
+      "Accept": [
+        "delivered",
+        "bounded",
+        "consistent"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Accept",
+        "remove": "    requires: delivered = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Accept",
+        "remove": "    requires: bounded = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Accept",
+        "remove": "    requires: consistent = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]
