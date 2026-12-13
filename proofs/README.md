@@ -165,3 +165,7 @@ and all three negative guards. Capturing terminal formatting in ordinary diagnos
 is an adapter correction, not a weaker receipt or authority requirement. A formatted-
 log fixture and removed transport-option control provide implementation evidence;
 actual GitHub RC/final runs remain required separately.
+
+The post-merge controller pin review does not change Allium models, initial values,
+required guards or the selected evaluator. Controller identity remains an adapter
+assumption qualified by original receipts and superseded-controller conformance.

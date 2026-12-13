@@ -203,3 +203,9 @@ allow-escape-sequences option; do not render them, strip or rewrite receipt cont
 The single exact receipt marker and every source/result binding remain mandatory.
 A transport failure remains a failed admission. Conformance includes formatted logs
 and removal of the required transport option; it does not establish GitHub availability.
+
+Controller revisions remain exact pins: shared-repository changes require an explicit
+review of the immutable difference, recorded under docs/security/controller-pin.md,
+a superseded-controller negative control and fresh source-bound qualification.
+An unchanged workflow digest supports that review; it does not silently admit a new
+controller or substitute for its original protected receipt.
