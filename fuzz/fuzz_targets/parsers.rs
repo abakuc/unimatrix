@@ -34,6 +34,14 @@ fuzz_target!(|data: &[u8]| {
         assert_eq!(log.root(), parsed.root());
         assert_eq!(log.size(), parsed.size());
     }
+    if let Ok(release) = unimatrix_attestation::release::Manifest::from_json(data) {
+        let parsed = unimatrix_attestation::release::Manifest::from_json(release.canonical())
+            .expect("release round-trip");
+        assert_eq!(
+            release.id().expect("release identity"),
+            parsed.id().expect("release identity")
+        );
+    }
     // Includes strict envelope, policy, Merkle and witness dispatch parsers.
     let _ = unimatrix_wasm::verify(data);
     let _ = unimatrix_core::disclosure::assess(&REVIEW_BUNDLE, data);

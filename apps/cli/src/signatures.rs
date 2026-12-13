@@ -27,7 +27,7 @@ pub(super) fn create(path: &str, bytes: &[u8]) -> Result<(), Failure> {
     file.sync_all().map_err(io_error)
 }
 #[cfg(target_os = "linux")]
-fn secret(path: &str) -> Result<zeroize::Zeroizing<[u8; 32]>, Failure> {
+pub(super) fn secret(path: &str) -> Result<zeroize::Zeroizing<[u8; 32]>, Failure> {
     use std::{
         fs,
         io::Read,
@@ -59,7 +59,7 @@ fn secret(path: &str) -> Result<zeroize::Zeroizing<[u8; 32]>, Failure> {
     Ok(key)
 }
 #[cfg(not(target_os = "linux"))]
-fn secret(_path: &str) -> Result<zeroize::Zeroizing<[u8; 32]>, Failure> {
+pub(super) fn secret(_path: &str) -> Result<zeroize::Zeroizing<[u8; 32]>, Failure> {
     Err(Failure {
         code: "unsupported_signing_platform",
         exit: 3,

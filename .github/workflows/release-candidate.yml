@@ -1,0 +1,55 @@
+name: Standalone release candidate
+on:
+  push:
+    paths: ['crates/**', 'apps/**', 'Cargo.*', 'verification/release/**', 'specs/release-delivery.md', '.github/workflows/release-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prepare pinned compilers
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal --target wasm32-unknown-unknown
+          rustup toolchain install 1.99.0 --profile minimal
+          cargo fetch --locked
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          key: wasm-bindgen-linux-x64-0.2.130-rust1.99.0
+          path: ~/.cargo/bin/wasm-bindgen
+      - name: Build native and browser assets
+        run: |
+          if ! test -x "$HOME/.cargo/bin/wasm-bindgen"; then
+            cargo +1.99.0 install wasm-bindgen-cli --version 0.2.130 --locked
+          fi
+          test "$(wasm-bindgen --version)" = 'wasm-bindgen 0.2.130'
+          cargo build --release --locked -p unimatrix
+          cargo build --release --locked -p unimatrix-wasm --target wasm32-unknown-unknown
+          wasm-bindgen --target web --out-dir release-bindings target/wasm32-unknown-unknown/release/unimatrix_wasm.wasm
+      - name: Compare a fresh native build
+        run: |
+          CARGO_TARGET_DIR="$RUNNER_TEMP/release-rebuild" cargo build --release --locked --offline -p unimatrix
+          cmp target/release/unimatrix "$RUNNER_TEMP/release-rebuild/release/unimatrix"
+      - name: Package tracked source and dependency notices
+        run: python3 verification/release/package.py
+      - name: Rehearse offline signing and independent verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-evidence
+          sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" node verification/release/rehearse.mjs
+      - name: Retain candidate and original evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-candidate-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            release-candidate/
+            release-evidence/

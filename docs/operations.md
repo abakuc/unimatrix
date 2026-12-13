@@ -135,3 +135,30 @@ Only a passing exact-source run establishes those observations. The drill uses o
 runner/filesystem and does not simulate power loss, kernel failure, independent
 storage or the native supervisor's crash/reboot reconciliation. Written procedures
 alone are not evidence of any drill or independent operator reproduction.
+
+## Release inventory verification
+
+Obtain a trusted verifier and selected public key independently of the candidate
+being checked. Supply the exact expected source revision and version:
+
+```sh
+unimatrix release verify release-envelope.json --source COMMIT --version VERSION --public-key trusted-key --directory assets
+node verification/release/verify.mjs release-envelope.json trusted-key COMMIT VERSION assets
+```
+
+Both commands verify signatures and every listed asset before reporting success;
+neither executes or installs the files. Use a quiescent Linux directory with exactly
+the listed regular files. The Node bootstrap accepts only compact canonical JSON
+envelope transport, a stricter profile than the general DSSE parser. Acquire its
+source independently; downloading both a verifier and trust key from a compromised
+server cannot authenticate that server's release.
+
+The candidate workflow compares two native builds in separate target directories
+on one runner. This tests that configuration, not independent build reproducibility.
+Collected Cargo notices and dpkg/ldd records are inputs to release review; they do
+not establish complete external-tool notices, legal compatibility, every runtime
+component or long-term retention. The package intentionally excludes multi-gigabyte
+Lean installations. TEST-ONLY envelopes and keys are public fixtures with no release
+authority. Production publication must use the exact qualified release packet and
+its authorised signing identity; deployment authorisation does not turn a test key
+into that identity.
