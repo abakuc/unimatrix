@@ -85,3 +85,9 @@ Private Vinculum consumer evidence remains private and cannot be copied into thi
 public bundle by a successful verification result. Publication requires separate
 authority; a proof is not disclosure approval. Same-operator reproductions do not
 establish independent operators.
+
+The separately qualified publication adapter may preserve this allowlist under
+`knowledge-snapshot-convergence-v0.1.0`. Publication status and original run
+receipts, not this proposed tag name, determine availability. This knowledge tag
+does not replace the latest software release. Its inventory describes transport
+bytes and is not a signed mathematical attestation.

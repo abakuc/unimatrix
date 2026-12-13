@@ -209,3 +209,26 @@ review of the immutable difference, recorded under docs/security/controller-pin.
 a superseded-controller negative control and fresh source-bound qualification.
 An unchanged workflow digest supports that review; it does not silently admit a new
 controller or substitute for its original protected receipt.
+
+## Generic knowledge publication
+
+The separate conditional-snapshot knowledge release is an explicit publication
+adapter, not a software release or commercial consumer pipeline. The existing
+release-publication Allium projection applies: authority, qualified exact packet
+and checked assets are required facts. Its Bend model does not prove the adapter,
+GitHub provenance or disclosure review.
+
+Only owner 85080 on main may explicitly dispatch publication. Require the original
+protected receipt for that exact source, the exact controller/evaluator digests,
+all component/security gates, and fresh same-run convergence reproduction. The
+owner's inspection of the original receipt remains an explicit trust assumption.
+The publisher is a separate job; it executes no downloaded proof or asset.
+
+Require the exact nine-file public allowlist, source/license byte comparisons,
+bounded regular files, matching per-asset hashes and request/package identity.
+Reject extra files, absent attribution, changed inputs and existing immutable tags.
+Verify uploaded draft bytes through server-reported digests before public release.
+Never mark this knowledge tag as the latest software version. No private consumer
+source, evidence, identifiers or logs may be added. The transport inventory is not
+a signed verifier attestation. Publication controls in conformance/convergence-
+publication.mjs exercise input failures; they do not establish GitHub authenticity.

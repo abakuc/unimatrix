@@ -44,12 +44,12 @@ theorem replay_current {α : Type} (current : Snapshot α) (events : List (Snaps
   | nil => intro _; rfl
   | cons incoming rest ih =>
     intro compatible
-    have facts := compatible incoming (by simp)
+    have facts := compatible incoming (List.Mem.head rest)
     change replaySnapshots (applySnapshot current incoming) rest = current
     rw [current_stable current incoming facts.1 facts.2]
     apply ih
     intro event member
-    exact compatible event (by simp [member])
+    exact compatible event (List.Mem.tail incoming member)
 
 -- Concrete counterexamples make the omitted assumptions observable.
 theorem dropped_final_counterexample :
@@ -57,21 +57,21 @@ theorem dropped_final_counterexample :
       ({version := 1, payload := 1} : Snapshot Nat) := by
   intro equal
   have impossible := congrArg Snapshot.version equal
-  simp [replaySnapshots] at impossible
+  exact Nat.noConfusion impossible
 
 theorem equal_version_conflict_counterexample :
     applySnapshot ({version := 1, payload := 0} : Snapshot Nat)
       {version := 1, payload := 1} ≠ {version := 1, payload := 0} := by
   intro equal
   have impossible := congrArg Snapshot.payload equal
-  simp [applySnapshot] at impossible
+  exact Nat.noConfusion impossible
 
 theorem future_version_counterexample :
     applySnapshot ({version := 1, payload := 1} : Snapshot Nat)
       {version := 2, payload := 2} ≠ {version := 1, payload := 1} := by
   intro equal
   have impossible := congrArg Snapshot.version equal
-  simp [applySnapshot] at impossible
+  exact Nat.noConfusion impossible
 
 -- A final snapshot is actually delivered; all following messages are compatible.
 -- This finite-trace result assumes delivery, it does not prove network fairness.
@@ -81,6 +81,6 @@ theorem rehydration_converges {α : Type} (view current : Snapshot α)
       (incoming.version = current.version → incoming = current)) :
     replaySnapshots (applySnapshot view current) events = current := by
   have hydrated : applySnapshot view current = current := by
-    simp [applySnapshot, not_ahead]
+    exact if_pos not_ahead
   rw [hydrated]
   exact replay_current current events compatible
