@@ -28,7 +28,8 @@ The SDK has no external Go dependencies and uses the repository MIT licence.
 Qualification covers identifier errors, target rejection before network access,
 ambient proxy exclusion, missing/failed/redirected responses, wrong/duplicate media
 headers, compression, declared and streamed byte limits, interrupted/truncated bodies,
-cancellation and preservation of untrusted classification. Loopback tests do not
+cancellation and preservation of untrusted classification. A separate explicit test retrieves the pinned public fixture
+over platform-root HTTPS and compares its bytes; loopback controls alone do not
 qualify public TLS operation. The core's existing independent Go framing vectors
 remain conformance evidence; this SDK adds no alternative canonical encoder.
 The finite projection covers target/bounds before retrieval and retention of untrusted
