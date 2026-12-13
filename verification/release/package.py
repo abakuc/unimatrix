@@ -18,6 +18,9 @@ for p in sorted(metadata['packages'],key=lambda p:(p['name'],p['version'])):
     if not p.get('source'): continue
     base=pathlib.Path(p['manifest_path']).parent; candidates=[]
     if p.get('license_file'): candidates.append(base/p['license_file'])
+    # Upstream v7.2.0 AUTHORS contains the licence grant and copyright notices:
+    # https://github.com/r-efi/r-efi/blob/v7.2.0/AUTHORS
+    if (p['name'],p['version']) == ('r-efi','7.2.0'): candidates.append(base/'AUTHORS')
     candidates += [q for q in base.iterdir() if q.name.upper().startswith(('LICENSE','LICENCE','COPYING','NOTICE','COPYRIGHT'))]
     texts=[]
     for q in sorted(set(candidates)):

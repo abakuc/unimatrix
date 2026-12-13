@@ -1,10 +1,10 @@
 // Independently obtained Node/OpenSSL verifier; no downloads or asset execution.
-import {readFileSync,lstatSync,readdirSync,openSync,fstatSync,readSync,closeSync,constants} from 'node:fs';
+import {lstatSync,readdirSync,openSync,fstatSync,readSync,closeSync,constants} from 'node:fs';
 import {createPublicKey,verify,createHash} from 'node:crypto';
 import {join} from 'node:path';
 const [envelopePath,keyPath,source,version,directory]=process.argv.slice(2);
 if(!directory)throw new Error('usage: verify.mjs ENVELOPE RAW_PUBLIC_KEY EXPECTED_SOURCE EXPECTED_VERSION ASSETS');
-const bounded=(path,limit)=>{if(lstatSync(path).size>limit)throw new Error('input limit');const b=readFileSync(path);if(b.length>limit)throw new Error('input limit');return b;};
+const bounded=(path,limit)=>{const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);try{const st=fstatSync(fd);if(!st.isFile()||st.size>limit)throw new Error('input limit or type');const b=Buffer.alloc(limit+1);let count=0;while(count<b.length){const n=readSync(fd,b,count,b.length-count,null);if(!n)break;count+=n;}if(count>limit)throw new Error('input limit');return b.subarray(0,count);}finally{closeSync(fd);}};
 const envelopeBytes=bounded(envelopePath,131072),envelope=JSON.parse(envelopeBytes);
 if(!envelopeBytes.equals(Buffer.from(JSON.stringify(envelope))))throw new Error('noncanonical envelope transport');
 const type='application/vnd.unimatrix.release.v1+json';
