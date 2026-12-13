@@ -793,5 +793,38 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-final-release",
+    "repo": "unimatrix",
+    "source": "specs/allium/final-release.allium",
+    "initial": "specs/allium/final-release.initial.json",
+    "source_sha256": "sha256:3676d50eb3440795cd966cd9a36a502db349e1d688d1110026e9f36f712c6e88",
+    "initial_sha256": "sha256:0b383ca8711f79cc40036aaf2a509b68ee64e49b99d6e1f351a3178b25f6d37b",
+    "required_yes": {
+      "Release": [
+        "qualified",
+        "consumer",
+        "preserved"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Release",
+        "remove": "    requires: qualified = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Release",
+        "remove": "    requires: consumer = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Release",
+        "remove": "    requires: preserved = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

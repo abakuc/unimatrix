@@ -1,0 +1,40 @@
+-- allium: 3
+enum Flag { no | yes }
+entity FinalRelease {
+    qualified: Flag
+    consumer: Flag
+    preserved: Flag
+    released: Flag
+}
+given { item: FinalRelease }
+rule Release {
+    when: Release(qualified, consumer, preserved)
+    requires: qualified = yes
+    requires: consumer = yes
+    requires: preserved = yes
+    ensures: item.qualified = qualified
+    ensures: item.consumer = consumer
+    ensures: item.preserved = preserved
+    ensures: item.released = yes
+}
+rule Reset {
+    when: Reset()
+    ensures: item.qualified = no
+    ensures: item.consumer = no
+    ensures: item.preserved = no
+    ensures: item.released = no
+}
+invariant FinalNeedsQualification { item.released = no or item.qualified = yes }
+invariant FinalNeedsConsumer { item.released = no or item.consumer = yes }
+invariant FinalPreservesCandidate { item.released = no or item.preserved = yes }
+surface FinalReleaseSurface {
+    facing view: FinalRelease
+    exposes:
+        view.qualified
+        view.consumer
+        view.preserved
+        view.released
+    provides:
+        Release(qualified: Flag, consumer: Flag, preserved: Flag)
+        Reset()
+}

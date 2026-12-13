@@ -1,4 +1,4 @@
-name: Publish qualified standalone prerelease
+name: Publish qualified standalone release
 on:
   workflow_dispatch:
     inputs:
@@ -7,8 +7,12 @@ on:
         required: true
         type: string
       version:
-        description: Prerelease version (0.1.0-alpha.N)
+        description: Version (0.1.0-alpha.N, 0.1.0-rc.N or 0.1.0)
         required: true
+        type: string
+      rc_consumer_run:
+        description: Successful exact-source public RC consumer run (required for final 0.1.0)
+        required: false
         type: string
       protected_receipt:
         description: Original protected UNIMATRIX_RESULT inspected and approved by owner for this exact main source
@@ -33,6 +37,8 @@ jobs:
       - name: Admit exact owner-approved qualified packet
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          RC_CONSUMER_RUN: ${{ inputs.rc_consumer_run }}
           CANDIDATE_RUN: ${{ inputs.candidate_run }}
           PROTECTED_RECEIPT: ${{ inputs.protected_receipt }}
         run: node verification/release/promote.mjs admit

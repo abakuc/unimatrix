@@ -2,7 +2,10 @@
 
 A network for portable, independently verifiable engineering knowledge.
 
-Status: **Experimental standalone [prereleases are available](https://github.com/abakuc/unimatrix/releases).**
+Status: **Standalone [release line](https://github.com/abakuc/unimatrix/releases).**
+The [0.1 compatibility contract](docs/compatibility.md) defines the supported local
+verification scope and the surfaces that remain experimental. The release listing
+is authoritative for published versions. This is not a 1.0 API-stability claim.
 Includes the Linux CLI, standalone registry, browser cryptographic verifier and signed asset inventory.
 Full initial-release and distributed-service criteria remain incomplete.
 Rust and MIT are the implementation decisions. Allium owns behaviour; Bend owns

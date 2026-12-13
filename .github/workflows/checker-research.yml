@@ -100,6 +100,18 @@ jobs:
           LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
           BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
         run: node verification/checker-probe/ledger-workflow.mjs
+      - name: Retrieve immutable alpha.4 compatibility baseline
+        env:
+          RELEASE_SOURCE: e207fd30a055c9387427ff73bda59025f8456e9e
+          RELEASE_VERSION: 0.1.0-alpha.4
+        run: node verification/release/public-download.mjs
+      - name: Verify historical signatures and replay historical proofs with current CLI
+        env:
+          RELEASE_SOURCE: e207fd30a055c9387427ff73bda59025f8456e9e
+          RELEASE_VERSION: 0.1.0-alpha.4
+          LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
+          BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
+        run: node verification/release/public-replay.mjs historical
       - name: Curate portable public ledger examples
         run: node verification/release/ledger-assets.mjs
       - name: Retain portable public ledger examples
@@ -115,4 +127,6 @@ jobs:
         with:
           name: checker-research-${{ github.sha }}-${{ github.run_attempt }}
           retention-days: 30
-          path: research-evidence/
+          path: |
+            research-evidence/
+            consumer-evidence/

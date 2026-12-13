@@ -21,7 +21,7 @@ export async function bounded(url,limit,request=fetch){
  throw Error('release redirect limit');
 }
 export function inventory(bytes,source,version){
- if(!/^[a-f0-9]{40}$/.test(source)||!/^0\.1\.0-alpha\.[1-9][0-9]*$/.test(version))throw Error('expected release binding');
+ if(!/^[a-f0-9]{40}$/.test(source)||!/^0\.1\.0(?:-(?:alpha|rc)\.[1-9][0-9]*)?$/.test(version))throw Error('expected release binding');
  const envelope=JSON.parse(bytes),payload=Buffer.from(envelope.payload,'base64');if(payload.length>65536)throw Error('manifest size');
  const manifest=JSON.parse(payload);
  if(manifest.source!==source||manifest.version!==version||manifest.schema!=='unimatrix.release.v1'||!Array.isArray(manifest.assets)||!manifest.assets.length||manifest.assets.length>64)throw Error('release binding');
@@ -36,7 +36,7 @@ export function inventory(bytes,source,version){
 async function main(){
  if(process.env.GITHUB_ACTIONS!=='true')throw Error('remote qualification only');
  const source=process.env.RELEASE_SOURCE,version=process.env.RELEASE_VERSION;
- if(!/^[a-f0-9]{40}$/.test(source)||!/^0\.1\.0-alpha\.[1-9][0-9]*$/.test(version))throw Error('expected release binding');
+ if(!/^[a-f0-9]{40}$/.test(source)||!/^0\.1\.0(?:-(?:alpha|rc)\.[1-9][0-9]*)?$/.test(version))throw Error('expected release binding');
  const base=`https://github.com/abakuc/unimatrix/releases/download/v${version}/`;
  const bytes=await bounded(base+'release.dsse.json',131072),manifest=inventory(bytes,source,version);
  mkdirSync('public-release',{mode:0o700});mkdirSync('public-release/assets',{mode:0o700});

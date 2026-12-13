@@ -153,3 +153,9 @@ The release ABI baseline correction changes the build host and adds actual ELF
 inspection plus GLIBC_2.39 regression controls. Existing Allium/Bend model inputs
 remain unchanged. This is implementation/rig qualification, not a formal libc or
 operating-system proof; the failed alpha.3 consumer remains failed evidence.
+
+Final 0.1.0 promotion adds a finite projection requiring a qualified packet, a
+bound fresh RC consumer result and preservation of the RC payload assets. Three
+guard-removal controls accompany it. Authenticated GitHub observations, signatures,
+source binding and byte comparison are adapter assumptions, not properties proved
+about GitHub, Node or Rust. Existing publication authority obligations remain.
