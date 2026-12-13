@@ -28,6 +28,12 @@ review_incomplete; otherwise no_restrictions_reported. None of these is an
 authorisation verdict. The canonical review's EvidenceId binds the submitted
 decisions, not proof that a lawful owner made them. A changed fork or evidence
 attachment needs a new complete review; its parent's review cannot silently apply.
+Canonical review bytes are compact JSON with fields in order package, records,
+schema; each record uses object, decision in that order. All values are validated
+ASCII identifiers, schema/decision constants or arrays; there are no numbers or
+free-form strings. Input whitespace and field order normalize to this fixed profile,
+which is not a claim of general JSON canonicalization. Use the existing evidence
+object domain/framing to derive the review identity.
 
 Exit 0 means coverage matched with no supplied restrictions, 5 means coverage
 matched but restrictions or incomplete review were reported, 2 invalid/mismatched
