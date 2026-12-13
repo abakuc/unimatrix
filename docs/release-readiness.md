@@ -1,6 +1,6 @@
 # Release readiness and adversarial coverage
 
-Status: experimental standalone prereleases published; the full initial-release mandate is incomplete. This inventory describes implemented boundaries and
+Status: standalone 0.1 release line with [explicit scope and acceptance criteria](compatibility.md); the full initial-release mandate is incomplete. This inventory describes implemented boundaries and
 remaining qualification work. It is not an acceptance policy or a passing receipt.
 Exact source, tool digests, outcomes and retained artifact references belong to each
 PR and its linked runs. Later source changes require applicable requalification.
@@ -53,7 +53,7 @@ has controls but the broader scenario still needs implementation or qualificatio
 | 31 | Unsupported translation cannot claim a proof | Aeneas generated-module theorem/axiom checks and fresh-source negative mutation; general evidence admission absent |
 | 32 | Deserialization cannot construct qualified state | Private constructors and validation-only transitions; bundle/signature/WASM malformed-input controls; whole-program formal proof absent |
 
-## Release blockers and subsequent increments
+## Wider-mandate gaps and subsequent increments
 
 1. Extend structured/deep parser coverage beyond the initial bounded fuzz campaign.
    [PR 26](https://github.com/abakuc/unimatrix/pull/26) records the campaign, intentional
@@ -64,7 +64,7 @@ has controls but the broader scenario still needs implementation or qualificatio
    Power loss, host crashes, independent storage and long-term toolchain preservation
    remain unqualified. See the [operation guide](operations.md). GitHub
    artifacts expire after 30 days; run URLs and hashes do not preserve the bytes.
-3. Published alpha.2 includes signed release inventory, provenance, host/runtime
+3. Published alpha.4 includes signed release inventory, provenance, host/runtime
    inventories, third-party notices and independent download verification. Candidate
    binaries remain distinct from signed release artifacts. Continue qualification of
    reproducibility on independently operated build environments.
@@ -86,3 +86,13 @@ execution authority follows from a passing model, test, signature or this invent
 
 The [integration plan and sequenced backlog](integration-plan.md) describes proposed
 consumer and service increments. Planned controls are not passing evidence.
+
+## Scoped standalone release decision
+
+The wider gaps above are not silently marked complete by a 0.1 release. The compatibility
+contract explicitly limits supported local operations and records platform, fuzzing,
+recovery and trust assumptions. Experimental network/service surfaces retain their own
+qualification obligations and have no 0.1 patch stability promise. SECURITY.md now points
+to the confirmed-enabled private reporting channel. Historical regression, exact-source
+RC reproduction and unchanged RC payload checks are mandatory for the new final-release
+path. A passing receipt, rather than this checklist, establishes each execution result.

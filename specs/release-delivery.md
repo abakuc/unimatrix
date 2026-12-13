@@ -59,7 +59,7 @@ assets before admission, and never admits mathematical correctness. Its three
 removed guards must fail. It assumes parser, cryptography and filesystem facts;
 implementation conformance, host isolation and release authority are separate.
 
-## Owner-authorised prerelease publication
+## Owner-authorised standalone publication
 
 The main-branch-only publication workflow is an optional Abakuc release adapter,
 not a runtime dependency. The owner has authorised autonomous deployment. This
@@ -82,10 +82,10 @@ The remote artifact is digest checked, bounded and safely extracted without invo
 its contents. The trusted source verifier rechecks the test-signed inventory before
 production signing. The production key must match the separately recorded public
 key. The exact qualification packet is added as a signed metadata asset. Publication
-creates a new draft prerelease, verifies every uploaded asset's size and SHA-256,
+creates a new draft release with the selected prerelease flag, verifies every uploaded asset's size and SHA-256,
 then makes it public. Existing releases/tags are refused rather than overwritten;
 a failed partial upload leaves a draft for inspection. Releases are limited to the
-0.1.0-alpha.N series and explicitly describe the experimental supported scope.
+0.1.0-alpha.N, 0.1.0-rc.N and final 0.1.0, with the supported scope in docs/compatibility.md. No 1.0 release is admitted.
 
 This supplies a remote copy outside Actions' 30-day retention, not an independent
 mirror or a guarantee of indefinite GitHub availability. Offline consumers require
@@ -172,3 +172,27 @@ Ubuntu 22.04 consumer with a missing GLIBC_2.39 symbol version. Preserve that fa
 run and the immutable release; do not call it a failed theorem. Corrected binaries
 require a new qualified release, followed by a fresh public consumer execution.
 Bounded original launch diagnostics belong in run logs as well as retained evidence.
+
+## RC and final admission
+
+All previous source, authority, security and protected proof gates remain mandatory.
+Version is bound in admission and rechecked before signing/publication. Alpha and RC
+remain GitHub prereleases; final 0.1.0 is a normal release. No tag or asset is rewritten.
+Final admission additionally reads an authenticated GitHub RC consumer run and original
+job log: require exact main source, public-release workflow, successful reproduction
+step, matching run/attempt/source, RC version, anonymous download, two fresh offline
+mathematical passes and confirmed cleanup. Missing or ambiguous receipts fail.
+
+The original consumer result includes the authenticated asset inventory excluding only
+qualification.json. Before final signing, compare that inventory to the candidate's
+validated manifest exactly, including names, roles, sizes and SHA-256. A changed payload
+cannot use an older RC result. Release version/signature and qualification metadata may
+change. This is owner-authorised same-operator release qualification, not independent
+operator approval. The finite final-release projection assumes the adapter has derived
+these facts correctly and retains three required removed-guard controls.
+
+The checker workflow retrieves the pinned historical alpha.4 baseline without credentials,
+authenticates it with the source-pinned key, and uses the current CLI to validate the old
+signed inventory and both packages. It rejects a wrong source and modified artifact,
+then freshly replays both historical proof requests offline. Historical results use a
+distinct marker and cannot substitute for a public RC consumer result.

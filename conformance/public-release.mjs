@@ -4,6 +4,8 @@ const source='a'.repeat(40),version='0.1.0-alpha.3',cases=[];
 const base={schema:'unimatrix.release.v1',source,version,assets:[{name:'ledger.bundle',size:3}]};
 const envelope=d=>Buffer.from(JSON.stringify({payload:Buffer.from(JSON.stringify(d)).toString('base64')}));
 function check(name,fn,fail=false){let threw=false;try{fn();}catch{threw=true;}if(threw!==fail)throw Error(name);cases.push({name,matched:true});}
+for(const v of ['0.1.0-rc.1','0.1.0'])check('accept-channel-'+v,()=>inventory(envelope({...base,version:v}),source,v));
+for(const v of ['1.0.0','0.1.0-rc.0','0.1.0-rc.01','0.1.0-beta.1'])check('reject-channel-'+v,()=>inventory(envelope({...base,version:v}),source,v),true);
 check('bounded-untrusted-inventory',()=>inventory(envelope(base),source,version));
 for(const [name,edit] of [
  ['source',m=>m.source='b'.repeat(40)],['version',m=>m.version='0.1.0-alpha.4'],
