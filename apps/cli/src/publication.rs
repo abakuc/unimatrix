@@ -31,16 +31,12 @@ pub fn check(
     let bytes: [u8; 32] = read(Path::new(key), 32)?
         .try_into()
         .map_err(|_| invalid("invalid_public_key"))?;
-    let text = format!(
-        "ed25519:{}",
-        bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()
-    );
     let policy = PublicationPolicy::from_json(&read(Path::new(policy), MAX_POLICY)?)?;
     let checked = authorise(
         &bundle,
         &read(Path::new(review), MAX_REVIEW)?,
         &read(Path::new(envelope), MAX_ENVELOPE)?,
-        PublicKey::parse(&text)?,
+        PublicKey::from_bytes(bytes)?,
         &policy,
         at,
     )?;

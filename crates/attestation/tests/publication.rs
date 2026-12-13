@@ -6,12 +6,13 @@ use unimatrix_core::{IntegrityChecked, disclosure};
 
 const SEED: [u8; 32] = [53; 32];
 fn key_text() -> String {
-    format!(
-        "ed25519:{}",
-        unimatrix_attestation::public_key(&SEED)
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect::<String>()
+    use std::fmt::Write;
+    unimatrix_attestation::public_key(&SEED).iter().fold(
+        String::from("ed25519:"),
+        |mut text, byte| {
+            write!(text, "{byte:02x}").unwrap();
+            text
+        },
     )
 }
 fn policy_document() -> Value {
@@ -105,14 +106,7 @@ fn exact_intent_windows_and_every_binding_are_required() {
     assert_eq!(ready.bundle().id(), b.id());
     assert_eq!(ready.policy(), p.id());
     assert_eq!(ready.evaluated_at(), 30);
-    let wrong_key = PublicKey::parse(&format!(
-        "ed25519:{}",
-        unimatrix_attestation::public_key(&[54; 32])
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect::<String>()
-    ))
-    .unwrap();
+    let wrong_key = PublicKey::from_bytes(unimatrix_attestation::public_key(&[54; 32])).unwrap();
     assert!(authorise(&b, &r, &envelope(&v), wrong_key, &p, 30).is_err());
     let mut broken = envelope(&v);
     broken[0] = b'!';
