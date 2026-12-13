@@ -1,0 +1,44 @@
+-- allium: 3
+enum Flag { no | yes }
+entity GoRetrieval {
+    target: Flag
+    bounds: Flag
+    received: Flag
+    untrusted: Flag
+    mathematics: Flag
+}
+given { item: GoRetrieval }
+rule Receive {
+    when: Receive(target, bounds)
+    requires: target = yes
+    requires: bounds = yes
+    ensures: item.target = target
+    ensures: item.bounds = bounds
+    ensures: item.received = yes
+    ensures: item.untrusted = yes
+    ensures: item.mathematics = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.target = no
+    ensures: item.bounds = no
+    ensures: item.received = no
+    ensures: item.untrusted = no
+    ensures: item.mathematics = no
+}
+invariant ReceiveNeedsTarget { item.received = no or item.target = yes }
+invariant ReceiveNeedsBounds { item.received = no or item.bounds = yes }
+invariant ReceivedRemainsUntrusted { item.received = no or item.untrusted = yes }
+invariant RetrievalDoesNotProveMath { item.mathematics = no }
+surface GoRetrievalSurface {
+    facing view: GoRetrieval
+    exposes:
+        view.target
+        view.bounds
+        view.received
+        view.untrusted
+        view.mathematics
+    provides:
+        Receive(target: Flag, bounds: Flag)
+        Reset()
+}

@@ -6,6 +6,7 @@ on:
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
       - 'crates/**'
+      - 'clients/go/**'
       - 'examples/ledger/**'
       - 'apps/**'
       - '.github/workflows/checker-research.yml'
