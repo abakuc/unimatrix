@@ -5,6 +5,8 @@ source=os.environ['GITHUB_SHA']; version='0.1.0-candidate'
 def run(*args): return subprocess.check_output(args)
 def save(name,data): (assets/name).write_bytes(data)
 def copy(source,name): shutil.copyfile(source,assets/name)
+for name in ['ledger-original.bundle','ledger-original-request.json','ledger-fork.bundle','ledger-fork-request.json','ledger-demo.json','ledger-LICENSE','ledger-README.txt','ledger-provenance.json']:
+    copy('ledger-release/'+name,name)
 copy('target/release/unimatrix','unimatrix-linux-x86_64')
 copy('target/release/unimatrix-registry','unimatrix-registry-linux-x86_64')
 for name in ['unimatrix_wasm.js','unimatrix_wasm_bg.wasm']: copy('release-bindings/'+name,name)

@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   package:
     runs-on: ubuntu-24.04
@@ -36,6 +37,12 @@ jobs:
           CARGO_TARGET_DIR="$RUNNER_TEMP/release-rebuild" cargo build --release --locked --offline -p unimatrix -p unimatrix-registry
           cmp target/release/unimatrix "$RUNNER_TEMP/release-rebuild/release/unimatrix"
           cmp target/release/unimatrix-registry "$RUNNER_TEMP/release-rebuild/release/unimatrix-registry"
+      - name: Qualify curated example extraction
+        run: python3 verification/release/test-ledger-download.py
+      - name: Retrieve exact-source qualified portable ledger examples
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 verification/release/ledger-download.py
       - name: Package tracked source and dependency notices
         run: python3 verification/release/package.py
       - name: Rehearse offline signing and independent verification
