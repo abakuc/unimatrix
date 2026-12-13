@@ -1118,6 +1118,9 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 name = "unimatrix"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
+ "fs2",
+ "serde",
  "serde_json",
  "sha2 0.10.9",
  "unimatrix-attestation",

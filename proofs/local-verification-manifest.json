@@ -604,5 +604,44 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-persistent-witness",
+    "repo": "unimatrix",
+    "source": "specs/allium/persistent-witness.allium",
+    "initial": "specs/allium/persistent-witness.initial.json",
+    "source_sha256": "sha256:dc8f097d43adc5950802ee1f43948c94a4042042c8a5b609a431b26fb8583b87",
+    "initial_sha256": "sha256:641f25020b5fe6674be5f038a95fd05101b14bcddd61e7bf226eeb9036b62b2d",
+    "required_yes": {
+      "Advance": [
+        "anchor",
+        "consistent",
+        "signed",
+        "durable"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Advance",
+        "remove": "    requires: anchor = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Advance",
+        "remove": "    requires: consistent = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Advance",
+        "remove": "    requires: signed = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Advance",
+        "remove": "    requires: durable = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

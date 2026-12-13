@@ -1,0 +1,46 @@
+-- allium: 3
+enum Flag { no | yes }
+entity PersistentWitness {
+    anchor: Flag
+    consistent: Flag
+    signed: Flag
+    durable: Flag
+    advanced: Flag
+}
+given { item: PersistentWitness }
+rule Advance {
+    when: Advance(anchor, consistent, signed, durable)
+    requires: anchor = yes
+    requires: consistent = yes
+    requires: signed = yes
+    requires: durable = yes
+    ensures: item.anchor = anchor
+    ensures: item.consistent = consistent
+    ensures: item.signed = signed
+    ensures: item.durable = durable
+    ensures: item.advanced = yes
+}
+rule Reset {
+    when: Reset()
+    ensures: item.anchor = no
+    ensures: item.consistent = no
+    ensures: item.signed = no
+    ensures: item.durable = no
+    ensures: item.advanced = no
+}
+invariant AdvanceNeedsAnchor { item.advanced = no or item.anchor = yes }
+invariant AdvanceNeedsConsistent { item.advanced = no or item.consistent = yes }
+invariant AdvanceNeedsSigned { item.advanced = no or item.signed = yes }
+invariant AdvanceNeedsDurable { item.advanced = no or item.durable = yes }
+surface PersistentWitnessSurface {
+    facing view: PersistentWitness
+    exposes:
+        view.anchor
+        view.consistent
+        view.signed
+        view.durable
+        view.advanced
+    provides:
+        Advance(anchor: Flag, consistent: Flag, signed: Flag, durable: Flag)
+        Reset()
+}
