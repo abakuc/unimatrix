@@ -1,0 +1,33 @@
+-- allium: 3
+-- MIT, Abakuc. Nonnegative mathematical versions; payload is an opaque integer.
+entity SnapshotView {
+    previous_version: Integer
+    version: Integer
+    payload: Integer
+}
+given { item: SnapshotView }
+rule ReceiveSnapshot {
+    when: ReceiveSnapshot(version, payload)
+    requires: version >= 0
+    requires: version >= item.version
+    ensures: item.previous_version = item.version
+    ensures: item.version = version
+    ensures: item.payload = payload
+}
+rule IgnoreStale {
+    when: IgnoreStale(version)
+    requires: version < item.version
+    ensures: item.previous_version = item.version
+}
+invariant NonnegativeVersion { item.version >= 0 }
+invariant VersionNeverRegresses { item.version >= item.previous_version }
+surface SnapshotSurface {
+    facing view: SnapshotView
+    exposes:
+        view.previous_version
+        view.version
+        view.payload
+    provides:
+        ReceiveSnapshot(version: Integer, payload: Integer)
+        IgnoreStale(version: Integer)
+}

@@ -8,6 +8,7 @@ on:
       - 'Cargo.*'
       - 'verification/release/**'
       - 'specs/release-delivery.md'
+      - 'examples/convergence/**'
       - '.github/workflows/**'
       - 'conformance/portable*'
       - '.github/workflows/portable.yml'

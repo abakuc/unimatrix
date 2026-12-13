@@ -169,3 +169,12 @@ actual GitHub RC/final runs remain required separately.
 The post-merge controller pin review does not change Allium models, initial values,
 required guards or the selected evaluator. Controller identity remains an adapter
 assumption qualified by original receipts and superseded-controller conformance.
+
+Conditional snapshot convergence adds an unbounded Lean example and a separate
+finite assumption-admission projection with three removed guards. The finite proof
+requires delivery, version bounds and payload consistency facts; it is not temporal
+liveness, network fairness or refinement of the Allium integer contract or any Go
+implementation. The public source and exported proof contain no private subjects.
+Reviewed-source comparator negatives, fresh offline replay and separate private
+consumer tests remain distinct assurance layers. Public reference reproduction
+code is MIT; private commercial orchestration and raw consumer evidence are excluded.

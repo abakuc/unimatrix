@@ -49,6 +49,7 @@ jobs:
           python3 -c 'from pathlib import Path; p=Path("deployments/native/unimatrix-registry.service"); Path("evidence/unimatrix-registry.service").write_text(p.read_text().replace("/usr/local/lib/unimatrix/unimatrix-registry",str(Path("target/release/unimatrix-registry").resolve())))'
           systemd-analyze verify evidence/unimatrix-registry.service 2>&1 | tee evidence/registry-unit.log
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u runner -- env GITHUB_SHA="$1" node conformance/registry.mjs' -- "$GITHUB_SHA" 2>&1 | tee evidence/registry.log
+          node conformance/convergence-publication.mjs 2>&1 | tee evidence/convergence-publication.log
           node conformance/signatures.mjs 2>&1 | tee evidence/signatures.log
           node conformance/policy.mjs 2>&1 | tee evidence/policy.log
           node conformance/conflicts.mjs 2>&1 | tee evidence/conflicts.log
