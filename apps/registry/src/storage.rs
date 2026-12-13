@@ -306,6 +306,23 @@ impl Store {
         }
         Ok((total, committed.len()))
     }
+    fn current(
+        &self,
+        config: &Config,
+        record: &Record,
+        bundle: &IntegrityChecked,
+    ) -> Result<(), Error> {
+        let policy = self.policy(config, config.current)?;
+        authorise(
+            bundle,
+            &decode(&record.packet.review, MAX_REVIEW)?,
+            &decode(&record.packet.intent, MAX_ENVELOPE)?,
+            PublicKey::parse(&record.packet.publisher)?,
+            &policy,
+            now()?,
+        )?;
+        Ok(())
+    }
     pub fn publish(&self, packet: Packet) -> Result<serde_json::Value, Error> {
         let _lock = self.lock("data.lock")?;
         let c = self.config()?;
@@ -320,6 +337,7 @@ impl Store {
         let target = self.root.join("committed").join(id.object_id().filename());
         if fs::symlink_metadata(&target).is_ok() {
             self.checked(&c, &self.record(id)?)?;
+            self.current(&c, &r, &bundle)?;
             return Ok(
                 serde_json::json!({"package":id,"publication":"existing","mathematical":"not_evaluated"}),
             );
@@ -350,6 +368,7 @@ impl Store {
         fs::DirBuilder::new().mode(0o700).create(&staging)?;
         write_new(&staging.join("record.json"), &bytes)?;
         sync(&staging)?;
+        self.current(&c, &r, &bundle)?;
         fs::rename(&staging, target)?;
         sync(&self.root.join("committed"))?;
         sync(&self.root.join("staging"))?;
