@@ -6,11 +6,12 @@ def run(*args): return subprocess.check_output(args)
 def save(name,data): (assets/name).write_bytes(data)
 def copy(source,name): shutil.copyfile(source,assets/name)
 copy('target/release/unimatrix','unimatrix-linux-x86_64')
+copy('target/release/unimatrix-registry','unimatrix-registry-linux-x86_64')
 for name in ['unimatrix_wasm.js','unimatrix_wasm_bg.wasm']: copy('release-bindings/'+name,name)
 copy('verification/release/verify.mjs','verify-release.mjs');copy('LICENSE','LICENSE');copy('Cargo.lock','Cargo.lock')
 save('source.tar',run('git','archive','--format=tar',source))
 save('rustc.txt',run('rustc','-Vv'));save('host-packages.txt',run('dpkg-query','-W','-f=${Package}\t${Version}\t${Architecture}\n'))
-save('native-libraries.txt',run('ldd','target/release/unimatrix'))
+save('native-libraries.txt',b'unimatrix\n'+run('ldd','target/release/unimatrix')+b'\nunimatrix-registry\n'+run('ldd','target/release/unimatrix-registry'))
 metadata=json.loads(run('cargo','metadata','--locked','--offline','--format-version','1'))
 notices=[]; missing=[]; inventory=[]
 for p in sorted(metadata['packages'],key=lambda p:(p['name'],p['version'])):
@@ -35,6 +36,6 @@ save('notice-review.json',(json.dumps({'missing_notice_files':missing,'legal_com
 if missing: raise ValueError('missing third-party licence texts: '+', '.join(missing))
 rows=[]
 for p in sorted(assets.iterdir()):
-    role='native_linux_x86_64' if p.name=='unimatrix-linux-x86_64' else 'browser_wasm' if p.suffix in ['.js','.wasm'] else 'source_archive' if p.name=='source.tar' else 'metadata'
+    role='native_linux_x86_64' if p.name in ['unimatrix-linux-x86_64','unimatrix-registry-linux-x86_64'] else 'browser_wasm' if p.suffix in ['.js','.wasm'] else 'source_archive' if p.name=='source.tar' else 'metadata'
     data=p.read_bytes(); rows.append({'name':p.name,'role':role,'sha256':'sha256:'+hashlib.sha256(data).hexdigest(),'size':len(data)})
 (out/'manifest.json').write_text(json.dumps({'assets':rows,'schema':'unimatrix.release.v1','source':source,'version':version},separators=(',',':')))

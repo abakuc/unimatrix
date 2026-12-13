@@ -36,6 +36,7 @@ jobs:
           mkdir -p evidence
           rustc -Vv | tee evidence/rustc.txt
           sha256sum Cargo.lock rust-toolchain.toml specs/package-integrity.md > evidence/inputs.sha256
+          systemd-analyze verify deployments/native/unimatrix-registry.service 2>&1 | tee evidence/registry-unit.log
           cargo fmt --all -- --check 2>&1 | tee evidence/fmt.log
           cargo clippy --workspace --all-targets --locked -- -D warnings 2>&1 | tee evidence/clippy.log
           cargo test --workspace --locked 2>&1 | tee evidence/tests.log

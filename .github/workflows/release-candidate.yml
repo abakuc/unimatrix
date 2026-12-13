@@ -28,13 +28,14 @@ jobs:
             cargo +1.99.0 install wasm-bindgen-cli --version 0.2.130 --locked
           fi
           test "$(wasm-bindgen --version)" = 'wasm-bindgen 0.2.130'
-          cargo build --release --locked -p unimatrix
+          cargo build --release --locked -p unimatrix -p unimatrix-registry
           cargo build --release --locked -p unimatrix-wasm --target wasm32-unknown-unknown
           wasm-bindgen --target web --out-dir release-bindings target/wasm32-unknown-unknown/release/unimatrix_wasm.wasm
       - name: Compare a fresh native build
         run: |
-          CARGO_TARGET_DIR="$RUNNER_TEMP/release-rebuild" cargo build --release --locked --offline -p unimatrix
+          CARGO_TARGET_DIR="$RUNNER_TEMP/release-rebuild" cargo build --release --locked --offline -p unimatrix -p unimatrix-registry
           cmp target/release/unimatrix "$RUNNER_TEMP/release-rebuild/release/unimatrix"
+          cmp target/release/unimatrix-registry "$RUNNER_TEMP/release-rebuild/release/unimatrix-registry"
       - name: Package tracked source and dependency notices
         run: python3 verification/release/package.py
       - name: Rehearse offline signing and independent verification
