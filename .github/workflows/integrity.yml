@@ -61,6 +61,7 @@ jobs:
           sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" node conformance/durable-log.mjs 2>&1 | tee evidence/durable-log.log
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u runner -- env GITHUB_SHA="$1" node conformance/mirror.mjs' -- "$GITHUB_SHA" 2>&1 | tee evidence/mirror.log
           sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" node conformance/public-release.mjs 2>&1 | tee evidence/public-release.log
+          node conformance/native-platform.mjs 2>&1 | tee evidence/native-platform.log
           node conformance/log.mjs 2>&1 | tee evidence/local-log.log
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u runner -- env GITHUB_SHA="$1" node conformance/retrieval.mjs loopback' -- "$GITHUB_SHA" 2>&1 | tee evidence/retrieval-loopback.log
           sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" node conformance/release-triggers.mjs 2>&1 | tee evidence/release-triggers.log

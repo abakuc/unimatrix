@@ -16,7 +16,7 @@ permissions:
   actions: read
 jobs:
   package:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -29,7 +29,7 @@ jobs:
           cargo fetch --locked
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
-          key: wasm-bindgen-linux-x64-0.2.130-rust1.99.0
+          key: wasm-bindgen-ubuntu22-linux-x64-0.2.130-rust1.99.0
           path: ~/.cargo/bin/wasm-bindgen
       - name: Build native and browser assets
         run: |
@@ -40,6 +40,8 @@ jobs:
           cargo build --release --locked -p unimatrix -p unimatrix-registry
           cargo build --release --locked -p unimatrix-wasm --target wasm32-unknown-unknown
           wasm-bindgen --target web --out-dir release-bindings target/wasm32-unknown-unknown/release/unimatrix_wasm.wasm
+      - name: Enforce native glibc compatibility baseline
+        run: node verification/release/native-platform.mjs target/release/unimatrix target/release/unimatrix-registry
       - name: Compare a fresh native build
         run: |
           CARGO_TARGET_DIR="$RUNNER_TEMP/release-rebuild" cargo build --release --locked --offline -p unimatrix -p unimatrix-registry

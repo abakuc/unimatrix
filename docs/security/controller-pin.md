@@ -1,6 +1,6 @@
 # Reviewed release controller refresh
 
-Release publication now requires controller
+Historical initial refresh: release publication required controller
 5c5ffd1cf5bbf02978bd988872d3450ee4c03249, replacing
  e547f3628bf43893b7fde6fa23aa50ec70242f6a for new release admission.
 This is an explicit release policy pin change, not an independent review claim.
@@ -26,3 +26,25 @@ Historical published signatures remain verifiable under their original manifests
 this update does not rewrite previous receipts or turn old evidence into a new run.
 Future source changes require fresh exact-source qualification with the selected
 controller. A later canonical controller change requires another explicit review.
+
+## Native release correction controller review
+
+New release admission requires controller 114e14e190b6b3b0299cb6f07f59c841ce495d35.
+The canonical repository advanced while the ABI correction was qualifying. Its
+changes add proposed allowed-state acceptance criteria to the Go evaluator and
+related documentation/tests. Unimatrix's controller workflow still explicitly checks
+out f01cced84a206cb1085411bfb3b7c5b16690be53; the new evaluator implementation is
+not selected or adopted by this release.
+
+Immutable comparison against 5c5ffd1cf5bbf02978bd988872d3450ee4c03249 confirmed
+identical controller workflow SHA-256
+c66d53b38779b8449429ed05fd0999fc2a5af2bb3e9176e5e6e98be3bdb809b0
+and shared mandatory manifest SHA-256
+c45cf5644c9c81d3dc93d962c001887b03a7ccbd3b65bfea02c96ea63a6684f7.
+The selected evaluator digest, tool/kernel pins, approval policy, isolation and
+negative controls remain unchanged. This is another explicit owner-authorised
+bootstrap controller pin review, not approval of the proposed evaluator enhancement.
+
+New controls reject the superseded 5c controller as well as e547 and unknown values.
+Historical alpha.3 remains bound to its original 5c receipt; no history is rewritten.
+There is no automatic tracking of docs main or relaxation of release admission.

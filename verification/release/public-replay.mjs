@@ -22,6 +22,7 @@ for(const name of ['original','fork']){
  const directory=join(evidence,name);
  const r=spawnSync('sudo',['unshare','--net','--','runuser','-u','runner','--',binary,'verify-lean','--offline',join(assets,`ledger-${name}.bundle`),'--request',request,'--installation',installation,'--sandbox',sandbox,'--sandbox-sha256',sandboxDigest,'--evidence-directory',directory],{env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8'},encoding:'utf8',timeout:180000,maxBuffer:1048576});
  writeFileSync(join(evidence,name+'.log'),(r.stdout??'')+'\n'+(r.stderr??''));
+ console.log('UNIMATRIX_PUBLIC_REPLAY_DIAGNOSTIC '+JSON.stringify({name,exit:r.status,signal:r.signal,launch_error:r.error?.code,excerpt:((r.stdout??'')+'\n'+(r.stderr??'')).slice(-4000)}));
  if(r.status!==0)throw Error('released proof replay failed: '+name);
  const report=JSON.parse(r.stdout),retained=JSON.parse(readFileSync(join(directory,'result.json')));
  if(!isDeepStrictEqual(report,retained)||!isDeepStrictEqual(report.expected,expected)||report.outcome!=='accepted'||report.cached!==false||report.cleanup!=='confirmed'||report.quiescence_before_cleanup!==true||report.execution!=='performed'||report.results.mathematical!=='passed'||report.results.implementation!=='not_evaluated'||report.results.specification!=='not_evaluated')throw Error('consumer report scope');

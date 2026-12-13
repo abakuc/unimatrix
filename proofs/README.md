@@ -148,3 +148,8 @@ Public release consumer replay exercises the existing release authentication and
 mathematical-admission contracts. Their finite models and controls are unchanged.
 Transport negatives, original offline consumer reports and cleanup observations are
 separate implementation/rig evidence; one operator's rerun is not operator diversity.
+
+The release ABI baseline correction changes the build host and adds actual ELF
+inspection plus GLIBC_2.39 regression controls. Existing Allium/Bend model inputs
+remain unchanged. This is implementation/rig qualification, not a formal libc or
+operating-system proof; the failed alpha.3 consumer remains failed evidence.
