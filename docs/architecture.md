@@ -99,6 +99,9 @@ remains the engineering harness; Holodeck, Katagami and Quark retain their exist
 roles. Integration ownership changes must be explicit compatible proposals. Free
 verification software does not promise unlimited managed compute or change billing.
 
+See the [consumer integration plan](integration-plan.md) for explicit producer/UI
+interfaces, preserved authority boundaries and the sequenced service backlog.
+
 ## Research and unresolved assurance
 
 Independent mathematical checkers, production Rust refinement, general proof

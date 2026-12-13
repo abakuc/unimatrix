@@ -14,6 +14,8 @@ See [architecture and assurance boundaries](docs/architecture.md) for the implem
 components and proposed runtime services.
 See [independent operation and recovery](docs/operations.md) for installation,
 preservation, restoration and incident-handling boundaries.
+The [consumer integration plan](docs/integration-plan.md) defines proposed producer,
+UI and infrastructure boundaries and the pending service backlog.
 The [release readiness inventory](docs/release-readiness.md) maps adversarial
 requirements to existing controls and remaining gaps; it is not passing evidence.
 Internal repository discovery and local exploratory evidence are not part of this
