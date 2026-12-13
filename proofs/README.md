@@ -90,3 +90,8 @@ Rust comparison or the truth of any signed outcome; no majority establishes math
 Disclosure review coverage requires integrity, expected package binding and complete
 closure facts, with three removed-guard controls. Coverage never publishes; this
 model establishes no reviewer authority, legal rights or Rust refinement.
+
+Portable disclosure reuses both the portable-admission and disclosure-coverage
+projections without changing their assumptions or guard-removal controls. Browser
+conformance must separately exercise full closure and non-authority outcomes;
+finite proofs do not establish browser delivery or actual review permission.

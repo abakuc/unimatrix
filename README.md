@@ -182,3 +182,8 @@ The local `disclosure inventory` and `disclosure check` commands cover every obj
 in an exact package review, including ancestor dependencies. Supplied review labels
 are not authority or licensing permission. See the
 [disclosure coverage contract](specs/disclosure-coverage.md); publication remains disabled.
+
+The portable verifier's disclosure operation independently repeats that bounded
+coverage comparison in the browser; it does not authenticate reviewers or grant
+publication rights. A checked comparison can still report restrictions or an
+incomplete review.

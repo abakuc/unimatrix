@@ -70,3 +70,23 @@ The additive witness operation takes request (exact witness-request JSON text),
 envelope_base64 and key. It reproduces the anchored checkpoint relationship before
 validating the witness signature. No persistent observation or global consistency
 is inferred; see checkpoint-witness.md.
+
+The additive disclosure operation takes bundle_base64, expected (package ID) and
+review (exact supplied review JSON text). It revalidates the entire bundle against
+the selected ID, then applies disclosure-coverage.md to the full closure. Its
+checked result means comparison completed, including restrictions_reported or
+review_incomplete; it is never an approval. The evaluation contains the canonical
+review EvidenceId, package, object_count, restricted and unreviewed counts and
+finding. All counts are bounded by 257 and fit JavaScript integers exactly.
+Reviewer authentication, authorisation and licensing rights remain not_evaluated;
+publication remains not_performed. No sensitive review data is sent by the verifier,
+but its embedding page can access inputs and must be independently trusted. This
+operation creates no files and works without the Linux private-output adapter.
+
+The disclosure-coverage and portable-admission Allium projections both apply;
+the existing guards and negative controls remain unchanged. Shared vectors must
+include an independently constructed fork, parent coverage, canonical review hash,
+restricted/unreviewed outcomes, missing/duplicate/extra objects, stale binding,
+malformed fields, limit rejection and an invalid bundle despite a cleared review.
+Run these through native, Node WASM and actual browser implementations. Passing
+conformance is implementation evidence, not formal refinement of either model.

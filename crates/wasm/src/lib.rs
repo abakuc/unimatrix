@@ -16,6 +16,11 @@ pub const MAX_INPUT: usize = 24 * 1024 * 1024;
 #[derive(Deserialize)]
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
 enum Request {
+    Disclosure {
+        bundle_base64: String,
+        expected: PackageId,
+        review: String,
+    },
     Witness {
         request: String,
         envelope_base64: String,
@@ -94,6 +99,23 @@ fn evaluate(input: &[u8]) -> Result<Value, &'static str> {
     }
     let request: Request = serde_json::from_slice(input).map_err(|_| "invalid_portable_request")?;
     match request {
+        Request::Disclosure {
+            bundle_base64,
+            expected,
+            review,
+        } => {
+            let bundle =
+                IntegrityChecked::decode(&bytes(&bundle_base64, MAX_BUNDLE)?, Some(expected))
+                    .map_err(|e| e.code())?;
+            let evaluation =
+                disclosure::assess(&bundle, review.as_bytes()).map_err(|e| e.code())?;
+            Ok(
+                json!({"operation":"disclosure","scope":"supplied_review_coverage","evaluation":evaluation,
+                "reviewer_authentication":"not_evaluated","authorisation":"not_evaluated",
+                "licensing_rights":"not_evaluated","publication":"not_performed"}),
+            )
+        }
+
         Request::Witness {
             request,
             envelope_base64,
