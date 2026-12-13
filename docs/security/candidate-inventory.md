@@ -37,3 +37,8 @@ describes Cargo metadata, target/feature selection and dependency handling. Its
 Apache-2.0 licence applies to that external tool, not to Unimatrix's MIT software.
 Run it only on the reviewed repository source, never as an arbitrary uploaded
 Cargo-project inspection service.
+
+The registry runtime adds a fifth explicit workspace root to the inventory comparison.
+Native and WASM target inventories still describe dependency resolution, not a claim
+that every workspace application executes on both targets. The registry is Linux-only.
+Missing roots or dependencies continue to fail the negative controls.

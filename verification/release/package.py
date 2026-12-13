@@ -13,11 +13,22 @@ save('source.tar',run('git','archive','--format=tar',source))
 save('rustc.txt',run('rustc','-Vv'));save('host-packages.txt',run('dpkg-query','-W','-f=${Package}\t${Version}\t${Architecture}\n'))
 save('native-libraries.txt',b'unimatrix\n'+run('ldd','target/release/unimatrix')+b'\nunimatrix-registry\n'+run('ldd','target/release/unimatrix-registry'))
 metadata=json.loads(run('cargo','metadata','--locked','--offline','--format-version','1'))
-notices=[]; missing=[]; inventory=[]
+notices=[]; missing=[]; inventory=[]; notice_sources=[]
 for p in sorted(metadata['packages'],key=lambda p:(p['name'],p['version'])):
     inventory.append({k:p.get(k) for k in ['name','version','source','license','checksum']})
     if not p.get('source'): continue
     base=pathlib.Path(p['manifest_path']).parent; candidates=[]
+    # Exact upstream companion crates share the winapi-rs 0.3.9 root licences.
+    # Their 0.4.0 published archives omit the declared licence files:
+    # https://github.com/retep998/winapi-rs/tree/0.3.9/i686
+    # https://github.com/retep998/winapi-rs/tree/0.3.9/x86_64
+    if (p['name'],p['version']) in [('winapi-i686-pc-windows-gnu','0.4.0'),('winapi-x86_64-pc-windows-gnu','0.4.0')]:
+        roots=[q for q in metadata['packages'] if (q['name'],q['version'])==('winapi','0.3.9')]
+        if len(roots)!=1: raise ValueError('missing exact winapi companion licence source')
+        base=pathlib.Path(roots[0]['manifest_path']).parent
+        candidates=[base/'LICENSE-MIT',base/'LICENSE-APACHE']
+        if not all(q.is_file() for q in candidates): raise ValueError('missing companion licence texts')
+        notice_sources.append({'package':p['name']+'@'+p['version'],'licence_source':'winapi@0.3.9','basis':'same upstream repository root licence, explicit exact-package exception'})
     if p.get('license_file'): candidates.append(base/p['license_file'])
     # Upstream v7.2.0 AUTHORS contains the licence grant and copyright notices:
     # https://github.com/r-efi/r-efi/blob/v7.2.0/AUTHORS
@@ -32,7 +43,7 @@ for p in sorted(metadata['packages'],key=lambda p:(p['name'],p['version'])):
     notices.append(p['name']+' '+p['version']+' ['+str(p.get('license'))+']\n'+'\n'.join(texts))
 save('cargo-dependencies.json',(json.dumps(inventory,indent=2)+'\n').encode())
 save('THIRD-PARTY-NOTICES.txt',('\n\n'.join(notices)+'\n').encode())
-save('notice-review.json',(json.dumps({'missing_notice_files':missing,'legal_compatibility':'not_established','external_tool_notices':'not_complete'})+'\n').encode())
+save('notice-review.json',(json.dumps({'missing_notice_files':missing,'companion_licence_sources':notice_sources,'legal_compatibility':'not_established','external_tool_notices':'not_complete'})+'\n').encode())
 if missing: raise ValueError('missing third-party licence texts: '+', '.join(missing))
 rows=[]
 for p in sorted(assets.iterdir()):

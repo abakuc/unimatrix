@@ -46,7 +46,7 @@ def main():
     metadata = json.loads(metadata_bytes)
     packages = {p["id"]: p for p in metadata["packages"]}
     nodes = {n["id"]: n for n in metadata["resolve"]["nodes"]}
-    expected_names = {"unimatrix", "unimatrix-core", "unimatrix-attestation", "unimatrix-wasm"}
+    expected_names = {"unimatrix", "unimatrix-core", "unimatrix-attestation", "unimatrix-wasm", "unimatrix-registry"}
     if {packages[i]["name"] for i in metadata["workspace_members"]} != expected_names:
         raise ValueError("unexpected workspace")
     records = []

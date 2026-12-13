@@ -36,7 +36,6 @@ jobs:
           mkdir -p evidence
           rustc -Vv | tee evidence/rustc.txt
           sha256sum Cargo.lock rust-toolchain.toml specs/package-integrity.md > evidence/inputs.sha256
-          systemd-analyze verify deployments/native/unimatrix-registry.service 2>&1 | tee evidence/registry-unit.log
           cargo fmt --all -- --check 2>&1 | tee evidence/fmt.log
           cargo clippy --workspace --all-targets --locked -- -D warnings 2>&1 | tee evidence/clippy.log
           cargo test --workspace --locked 2>&1 | tee evidence/tests.log
@@ -46,6 +45,8 @@ jobs:
           cargo check -p unimatrix-wasm --locked --target wasm32-unknown-unknown 2>&1 | tee evidence/wasm-adapter.log
           go run conformance/identity.go 2>&1 | tee evidence/go.log
           cargo build --release --locked -p unimatrix -p unimatrix-registry 2>&1 | tee evidence/build.log
+          python3 -c 'from pathlib import Path; p=Path("deployments/native/unimatrix-registry.service"); Path("evidence/unimatrix-registry.service").write_text(p.read_text().replace("/usr/local/lib/unimatrix/unimatrix-registry",str(Path("target/release/unimatrix-registry").resolve())))'
+          systemd-analyze verify evidence/unimatrix-registry.service 2>&1 | tee evidence/registry-unit.log
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u runner -- env GITHUB_SHA="$1" node conformance/registry.mjs' -- "$GITHUB_SHA" 2>&1 | tee evidence/registry.log
           node conformance/signatures.mjs 2>&1 | tee evidence/signatures.log
           node conformance/policy.mjs 2>&1 | tee evidence/policy.log
