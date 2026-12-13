@@ -6,7 +6,7 @@ import {createHash,createPrivateKey,createPublicKey,sign} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 const script=resolve('verification/release/promote.mjs'),manifest=readFileSync('proofs/local-verification-manifest.json'),source='a'.repeat(40),repo='abakuc/unimatrix',cases=[];
 const names=['Package integrity qualification','Portable verification conformance','Bounded parser fuzz qualification','Checker capability research','Candidate Cargo inventory'];
-const proof={prepare_step_outcome:'success',gate_step_outcome:'success',model_error:null,candidate:source,model_result_status:'checked',model_count:JSON.parse(manifest).length,control:'114e14e190b6b3b0299cb6f07f59c841ce495d35',evaluator:'f01cced84a206cb1085411bfb3b7c5b16690be53',receipt:{evaluator_sha256:'sha256:01052514a188b5915c64f06ef776d47fcd68217c8c3ae872bdf9999ff2f8f126',status:'checked',cleanup:'confirmed',source_commits:{unimatrix:source},required_manifest_sha256:'sha256:c45cf5644c9c81d3dc93d962c001887b03a7ccbd3b65bfea02c96ea63a6684f7',manifest_sha256:'sha256:'+createHash('sha256').update(manifest).digest('hex')}};
+const proof={prepare_step_outcome:'success',gate_step_outcome:'success',model_error:null,candidate:source,model_result_status:'checked',model_count:JSON.parse(manifest).length,control:'33b566f6a2fc71bca653401a828f53aa920e415a',evaluator:'f01cced84a206cb1085411bfb3b7c5b16690be53',receipt:{evaluator_sha256:'sha256:01052514a188b5915c64f06ef776d47fcd68217c8c3ae872bdf9999ff2f8f126',status:'checked',cleanup:'confirmed',source_commits:{unimatrix:source},required_manifest_sha256:'sha256:c45cf5644c9c81d3dc93d962c001887b03a7ccbd3b65bfea02c96ea63a6684f7',manifest_sha256:'sha256:'+createHash('sha256').update(manifest).digest('hex')}};
 const fixture={run:{head_sha:source,conclusion:'success',event:'push',head_branch:'main',path:'.github/workflows/release-candidate.yml',id:1,run_attempt:1},runs:{workflow_runs:names.map((name,i)=>({name,id:i+10,event:'push',head_sha:source,head_branch:'main',conclusion:'success',html_url:'https://example.invalid/test-only'}))},checks:{check_runs:['actions','go','javascript-typescript','python','rust'].map((n,i)=>({id:i+100,name:`Analyze (${n})`,conclusion:'success'}))},artifacts:{artifacts:[{id:2,name:`release-candidate-${source}-1`,expired:false,digest:'sha256:'+'b'.repeat(64),size_in_bytes:100}]}};
 fixture.consumer_run={id:77,run_attempt:1,head_sha:source,head_branch:'main',event:'workflow_dispatch',conclusion:'success',path:'.github/workflows/public-release.yml',html_url:'https://example.invalid/consumer'};
 fixture.consumer_jobs={jobs:[{id:88,name:'consumer',conclusion:'success',steps:[{name:'Authenticate release then reproduce both proofs offline',conclusion:'success'}]}]};
@@ -14,8 +14,10 @@ fixture.consumer_receipt={source,coordinator_source:source,run:'77',attempt:'1',
 function test(name,mutate,expected){const root=mkdtempSync(join(tmpdir(),'release-admission-'));try{
  mkdirSync(join(root,'proofs'));writeFileSync(join(root,'proofs/local-verification-manifest.json'),manifest);
  const f=structuredClone(fixture),p=structuredClone(proof),env={...process.env,GITHUB_SHA:source,GITHUB_REPOSITORY:repo,GITHUB_REF:'refs/heads/main',GITHUB_ACTOR_ID:'85080',CANDIDATE_RUN:'1',RELEASE_VERSION:'0.1.0-alpha.1'};mutate(f,p,env);env.PROTECTED_RECEIPT=JSON.stringify(p);env.PATH=root+':'+process.env.PATH;env.FIXTURE=join(root,'fixture.json');writeFileSync(env.FIXTURE,JSON.stringify(f));
- writeFileSync(join(root,'gh'),`#!/usr/bin/env python3\nimport json,os,sys\nf=json.load(open(os.environ['FIXTURE']))\np=sys.argv[2]\nif p.endswith('/jobs/88/logs'):\n line='2026-12-13T00:00:00Z UNIMATRIX_PUBLIC_REPLAY '+json.dumps(f['consumer_receipt'])\n print('missing' if f.get('logs')=='missing' else line+'\\n'+line if f.get('logs')=='duplicate' else line)\nelse:\n k='consumer_jobs' if '/runs/77/jobs?' in p else 'consumer_run' if p.endswith('/runs/77') else 'checks' if '/check-runs?' in p else 'artifacts' if p.endswith('/artifacts') else 'runs' if '/actions/runs?' in p else 'run'\n print(json.dumps(f[k]))\n`,{mode:0o700});
- const r=spawnSync('node',[script,'admit'],{cwd:root,env,encoding:'utf8',timeout:10000});if(r.status!==expected)throw new Error(name+': '+r.stderr);cases.push({name,matched:true});
+ writeFileSync(join(root,'gh'),`#!/usr/bin/env python3\nimport json,os,sys\nf=json.load(open(os.environ['FIXTURE']))\np=sys.argv[2]\nif p.endswith('/jobs/88/logs'):\n if f.get('logs')=='ansi':\n  if '--allow-escape-sequences' not in sys.argv: sys.exit(1)\n  print('2026-12-13T00:00:00Z '+chr(27)+'[32mtool diagnostic'+chr(27)+'[0m')\n line='2026-12-13T00:00:00Z UNIMATRIX_PUBLIC_REPLAY '+json.dumps(f['consumer_receipt'])\n print('missing' if f.get('logs')=='missing' else line+'\\n'+line if f.get('logs')=='duplicate' else line)\nelse:\n k='consumer_jobs' if '/runs/77/jobs?' in p else 'consumer_run' if p.endswith('/runs/77') else 'checks' if '/check-runs?' in p else 'artifacts' if p.endswith('/artifacts') else 'runs' if '/actions/runs?' in p else 'run'\n print(json.dumps(f[k]))\n`,{mode:0o700});
+ const testedScript=f.remove_log_transport_option?join(root,'promote.mjs'):script;
+ if(f.remove_log_transport_option)writeFileSync(testedScript,readFileSync(script,'utf8').replace(",'--allow-escape-sequences'",''));
+ const r=spawnSync('node',[testedScript,'admit'],{cwd:root,env,encoding:'utf8',timeout:10000});if(r.status!==expected)throw new Error(name+': '+r.stderr);cases.push({name,matched:true});
  }finally{rmSync(root,{recursive:true,force:true});}}
 test('owner-exact-packet',()=>{},0);
 test('unapproved-actor',(f,p,e)=>e.GITHUB_ACTOR_ID='1',1);
@@ -30,6 +32,7 @@ test('failed-protected-step',(f,p)=>p.gate_step_outcome='failure',1);
 test('wrong-qualified-source',f=>f.runs.workflow_runs[0].head_sha='b'.repeat(40),1);
 test('previous-controller-requires-requalification',(f,p)=>p.control='e547f3628bf43893b7fde6fa23aa50ec70242f6a',1);
 test('superseded-assurance-controller',(f,p)=>p.control='5c5ffd1cf5bbf02978bd988872d3450ee4c03249',1);
+test('superseded-RC1-controller',(f,p)=>p.control='114e14e190b6b3b0299cb6f07f59c841ce495d35',1);
 test('unreviewed-controller',(f,p)=>p.control='f'.repeat(40),1);
 test('failed-proof',(f,p)=>p.receipt.status='failed',1);
 test('missing-cleanup',(f,p)=>p.receipt.cleanup='unknown',1);
@@ -44,6 +47,8 @@ test('RC-exact-qualified-packet',(f,p,e)=>e.RELEASE_VERSION='0.1.0-rc.1',0);
 for(const version of ['1.0.0','0.2.0','0.1.0-rc.0','0.1.0-rc.01','0.1.0-beta.1','0.1.0+build','0.1.0-rc.1junk'])test('reject-channel-'+version,(f,p,e)=>e.RELEASE_VERSION=version,1);
 function finalTest(name,mutate,expected=1){test(name,(f,p,e)=>{e.RELEASE_VERSION='0.1.0';e.RC_CONSUMER_RUN='77';mutate(f,e);},expected);}
 finalTest('final-with-bound-fresh-RC',()=>{},0);
+finalTest('final-reads-original-log-with-terminal-formatting',f=>f.logs='ansi',0);
+finalTest('removed-log-transport-option-fails-closed',f=>{f.logs='ansi';f.remove_log_transport_option=true;});
 finalTest('final-missing-RC',(f,e)=>delete e.RC_CONSUMER_RUN);
 finalTest('final-failed-consumer',f=>f.consumer_run.conclusion='failure');
 finalTest('final-wrong-source',f=>f.consumer_run.head_sha='b'.repeat(40));

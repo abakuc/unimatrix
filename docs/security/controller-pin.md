@@ -48,3 +48,18 @@ bootstrap controller pin review, not approval of the proposed evaluator enhancem
 New controls reject the superseded 5c controller as well as e547 and unknown values.
 Historical alpha.3 remains bound to its original 5c receipt; no history is rewritten.
 There is no automatic tracking of docs main or relaxation of release admission.
+
+## RC log transport correction controller review
+
+New release admission requires controller 33b566f6a2fc71bca653401a828f53aa920e415a.
+Immutable comparison against 114e14e190b6b3b0299cb6f07f59c841ce495d35 found three
+changed files: a separate assurance dependency lock, its linked-source test and its
+owning specification. No Unimatrix workflow, selected evaluator, required model,
+approval policy or development procedure changed. The controller workflow SHA-256
+remains c66d53b38779b8449429ed05fd0999fc2a5af2bb3e9176e5e6e98be3bdb809b0.
+The selected f01cced evaluator and its digest remain unchanged.
+
+This explicit owner-authorised bootstrap pin review introduces a negative control
+rejecting the superseded RC.1 controller. No automatic trust of future controllers
+or change to the protected evaluator is introduced. Historical RC.1 remains bound
+to its original receipt; changed source requires a fresh RC and consumer replay.

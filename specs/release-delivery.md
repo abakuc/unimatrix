@@ -196,3 +196,10 @@ authenticates it with the source-pinned key, and uses the current CLI to validat
 signed inventory and both packages. It rejects a wrong source and modified artifact,
 then freshly replays both historical proof requests offline. Historical results use a
 distinct marker and cannot substitute for a public RC consumer result.
+
+The authenticated job-log transport must accept terminal formatting bytes present in
+ordinary tool diagnostics. Capture these bytes internally with the GitHub CLI explicit
+allow-escape-sequences option; do not render them, strip or rewrite receipt content.
+The single exact receipt marker and every source/result binding remain mandatory.
+A transport failure remains a failed admission. Conformance includes formatted logs
+and removal of the required transport option; it does not establish GitHub availability.
