@@ -748,5 +748,50 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-mirror-preservation",
+    "repo": "unimatrix",
+    "source": "specs/allium/mirror-preservation.allium",
+    "initial": "specs/allium/mirror-preservation.initial.json",
+    "source_sha256": "sha256:ad5fa64dd7ec7f9a0a86cc0bd5235625267cd17b809d5bd3f5429e1ece848a54",
+    "initial_sha256": "sha256:4252dfa7b36e4f2604df319ecc808ccd0c996cc3a32ab37baebbc1d0ef84bf0e",
+    "required_yes": {
+      "Preserve": [
+        "selection",
+        "integrity",
+        "binding",
+        "bounds",
+        "durable"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Preserve",
+        "remove": "    requires: selection = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Preserve",
+        "remove": "    requires: integrity = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Preserve",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Preserve",
+        "remove": "    requires: bounds = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Preserve",
+        "remove": "    requires: durable = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

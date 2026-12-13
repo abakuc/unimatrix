@@ -135,3 +135,7 @@ assumptions, not proof of disk behavior, Rust refinement or honest operators.
 The Go transport adapter projection admits bounded target-selected retrieval only
 as untrusted data. Two removed-guard controls preserve target and bounds obligations.
 This is neither Go refinement nor TLS/runtime or consumer integration qualification.
+
+Selective mirror preservation adds selection, full integrity, expected identity,
+bounds and durable commit assumptions with five removed-guard controls. This is
+not a filesystem proof, Rust refinement, public redistribution authority or federation.
