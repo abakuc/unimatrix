@@ -160,7 +160,8 @@ There is no new signing, publication, pricing or public execution authority.
 ## Native platform baseline
 
 Build both native release executables on Ubuntu 22.04, matching the qualified native
-proof-replay host. Inspect their ELF version requirements and reject missing, private,
+proof-replay host. Partition native build-tool caches by that host baseline; do not
+restore a newer-distribution executable into the older build environment. Inspect their ELF version requirements and reject missing, private,
 unknown or newer-than-2.35 GLIBC requirements before packaging. Retain the observed
 requirements in the signed native-platform.json asset. This is an ABI bound, not a
 promise that every Linux distribution, kernel, library set or supervisor is supported.
