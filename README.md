@@ -189,3 +189,10 @@ The portable verifier's disclosure operation independently repeats that bounded
 coverage comparison in the browser; it does not authenticate reviewers or grant
 publication rights. A checked comparison can still report restrictions or an
 incomplete review.
+
+`release sign` and `release verify` authenticate a bounded release inventory and
+compare every listed file without executing it. See the [release delivery contract](specs/release-delivery.md).
+The remote candidate packager includes native/WASM/source assets, dependency notices
+and environment inventories. Its signatures use a public test key; they are not
+production releases or new trust roots. An independent Node/OpenSSL verifier is
+provided for separately trusted bootstrap use.

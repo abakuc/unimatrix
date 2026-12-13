@@ -430,6 +430,7 @@ name = "unimatrix-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
+ "unimatrix-attestation",
  "unimatrix-core",
  "unimatrix-wasm",
 ]

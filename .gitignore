@@ -11,3 +11,7 @@
 /fuzz-evidence/
 /sbom-evidence/
 **/bom.json
+/release-candidate/
+/release-evidence/
+/release-bindings/
+/promotion/

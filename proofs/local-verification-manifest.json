@@ -454,5 +454,71 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-release-delivery",
+    "repo": "unimatrix",
+    "source": "specs/allium/release-delivery.allium",
+    "initial": "specs/allium/release-delivery.initial.json",
+    "source_sha256": "sha256:04dd5643342080e6312a913d4b43f2db901a7867a49d47485a296318ce4716e4",
+    "initial_sha256": "sha256:60c464188d89f109e5a9463856b1b6de46f2198ad7112ac2b986aec698f05488",
+    "required_yes": {
+      "Record": [
+        "signature",
+        "assets",
+        "binding"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Record",
+        "remove": "    requires: signature = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: assets = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      }
+    ]
+  },
+  {
+    "name": "unimatrix-release-publication",
+    "repo": "unimatrix",
+    "source": "specs/allium/release-publication.allium",
+    "initial": "specs/allium/release-publication.initial.json",
+    "source_sha256": "sha256:3237fdbd3be67291ff920fd12740b4cf59d1cf7435def976ab4fe7aff7799edb",
+    "initial_sha256": "sha256:27a253cc95b2e03327b1f1de2ddb37d52981df972943103802bb23a696dd4d70",
+    "required_yes": {
+      "Publish": [
+        "authority",
+        "packet",
+        "assets"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Publish",
+        "remove": "    requires: authority = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Publish",
+        "remove": "    requires: packet = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Publish",
+        "remove": "    requires: assets = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

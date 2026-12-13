@@ -95,3 +95,12 @@ Portable disclosure reuses both the portable-admission and disclosure-coverage
 projections without changing their assumptions or guard-removal controls. Browser
 conformance must separately exercise full closure and non-authority outcomes;
 finite proofs do not establish browser delivery or actual review permission.
+
+Release inventory admission requires signature, expected revision/version binding
+and checked assets as adapter facts, with three removed guards. This model proves
+no filesystem race exclusion, reproducible build, signing authority or mathematics.
+
+The optional release publication adapter additionally requires owner authority, a
+qualified exact packet and checked assets. Three removed guards must fail. GitHub
+authentication/API behavior and original private receipt provenance remain adapter
+assumptions. Reset is a model projection, not permission to erase a release.

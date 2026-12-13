@@ -13,6 +13,7 @@ members = ["."]
 
 [dependencies]
 libfuzzer-sys = "=0.4.13"
+unimatrix-attestation = { path = "../crates/attestation", version = "=0.1.0" }
 unimatrix-core = { path = "../crates/core", version = "=0.1.0" }
 unimatrix-wasm = { path = "../crates/wasm", version = "=0.1.0" }
 

@@ -12,6 +12,7 @@ use unimatrix_core::ExpectedCheckInputs;
 pub mod checkpoint;
 pub mod conflicts;
 pub mod policy;
+pub mod release;
 pub mod witness;
 
 pub const PAYLOAD_TYPE: &str = "application/vnd.unimatrix.native-lean-replay.v1+json";

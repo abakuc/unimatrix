@@ -1,0 +1,45 @@
+-- allium: 3
+enum Flag { no | yes }
+entity ReleaseVerification {
+    signature: Flag
+    assets: Flag
+    binding: Flag
+    admitted: Flag
+    mathematics: Flag
+}
+given { item: ReleaseVerification }
+rule Record {
+    when: Record(signature, assets, binding)
+    requires: signature = yes
+    requires: assets = yes
+    requires: binding = yes
+    ensures: item.signature = signature
+    ensures: item.assets = assets
+    ensures: item.binding = binding
+    ensures: item.admitted = yes
+    ensures: item.mathematics = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.signature = no
+    ensures: item.assets = no
+    ensures: item.binding = no
+    ensures: item.admitted = no
+    ensures: item.mathematics = no
+}
+invariant AdmissionNeedsSignature { item.admitted = no or item.signature = yes }
+invariant AdmissionNeedsAssets { item.admitted = no or item.assets = yes }
+invariant AdmissionNeedsBinding { item.admitted = no or item.binding = yes }
+invariant ReleaseDoesNotProveMathematics { item.mathematics = no }
+surface ReleaseVerificationSurface {
+    facing view: ReleaseVerification
+    exposes:
+        view.signature
+        view.assets
+        view.binding
+        view.admitted
+        view.mathematics
+    provides:
+        Record(signature: Flag, assets: Flag, binding: Flag)
+        Reset()
+}

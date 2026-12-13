@@ -66,6 +66,7 @@ jobs:
           for(let i=0;i<count;i++){const length=bundle.readUInt16BE(at);at+=2;objects.push(bundle.subarray(at,at+length).toString('utf8'));at+=length;const size=bundle.readUInt32BE(at);at+=4+size;}
           if(at!==bundle.length)throw new Error('invalid public disclosure seed fixture');
           for(const decision of ['cleared','restricted','unreviewed'])writeFileSync(`fuzz/corpus/parsers/disclosure-${decision}`,JSON.stringify({package:packageId,records:objects.sort().map(object=>({object,decision})),schema:'unimatrix.disclosure-review.v1'}));
+          writeFileSync('fuzz/corpus/parsers/release',JSON.stringify({assets:[{name:'empty',role:'metadata',sha256:'sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',size:0}],schema:'unimatrix.release.v1',source:'a'.repeat(40),version:'0.1.0-test'}));
           writeFileSync('fuzz-evidence/control-input','unimatrix-fuzz-control');
           JS
           rustc +nightly-2026-11-25 -Vv > fuzz-evidence/rustc.txt
