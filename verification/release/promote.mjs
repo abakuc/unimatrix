@@ -50,7 +50,10 @@ if(mode==='admit'){
  writeFileSync('promotion/notes.md',notes);
  const files=[...readdirSync(dir).map(n=>dir+'/'+n),'promotion/release.json','promotion/release.dsse.json','promotion/release-public-key'];
  command('gh',['release','create',tag,'--repo',repo,'--target',source,'--title',`Unimatrix ${version} — experimental local verification`,'--draft','--prerelease','--notes-file','promotion/notes.md',...files]);
- const release=api(`repos/${repo}/releases/tags/${tag}`);
+ const created=api(`repos/${repo}/releases?per_page=100`).filter(r=>r.tag_name===tag);
+ if(created.length!==1||!Number.isSafeInteger(created[0].id))throw new Error('ambiguous created draft');
+ const release=api(`repos/${repo}/releases/${created[0].id}`);
+ if(release.tag_name!==tag||release.target_commitish!==source||release.draft!==true||release.prerelease!==true)throw new Error('created draft binding');
  const expected=new Map(files.map(p=>[p.split('/').pop(),{size:statSync(p).size,digest:'sha256:'+sha(readFileSync(p))}]));
  if(release.assets.length!==expected.size||release.assets.some(a=>!expected.has(a.name)||a.size!==expected.get(a.name).size||a.digest!==expected.get(a.name).digest))throw new Error('uploaded assets differ; draft retained');
  command('gh',['release','edit',tag,'--repo',repo,'--draft=false']);
