@@ -173,7 +173,7 @@ fn run_simple(args: &[String]) -> Result<String, Failure> {
     if a.first() == Some(&"fetch") {
         return retrieval::run(&a);
     }
-    if a.first() == Some(&"log") {
+    if a.first() == Some(&"log") && a.get(1) != Some(&"state") {
         return log::run(&a);
     }
     if a.first() == Some(&"transparency") {
