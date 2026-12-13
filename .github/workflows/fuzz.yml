@@ -1,7 +1,18 @@
 name: Bounded parser fuzz qualification
 on:
   push:
-    paths: ['crates/**', 'fuzz/**', 'Cargo.lock', '.github/workflows/fuzz.yml', 'conformance/**']
+    paths:
+      - 'crates/**'
+      - 'clients/go/**'
+      - 'apps/**'
+      - 'Cargo.*'
+      - 'verification/release/**'
+      - 'specs/release-delivery.md'
+      - '.github/workflows/**'
+      - 'fuzz/**'
+      - 'Cargo.lock'
+      - '.github/workflows/fuzz.yml'
+      - 'conformance/**'
   workflow_dispatch:
 permissions:
   contents: read

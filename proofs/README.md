@@ -139,3 +139,7 @@ This is neither Go refinement nor TLS/runtime or consumer integration qualificat
 Selective mirror preservation adds selection, full integrity, expected identity,
 bounds and durable commit assumptions with five removed-guard controls. This is
 not a filesystem proof, Rust refinement, public redistribution authority or federation.
+
+Release scheduling aligns existing required workflows at the candidate source. The
+finite release model and negative guards are unchanged. Trigger-set comparison and
+removed-path controls are implementation evidence, not a new formal workflow proof.

@@ -2,17 +2,19 @@ name: Checker capability research
 on:
   push:
     paths:
+      - 'crates/**'
+      - 'clients/go/**'
+      - 'apps/**'
+      - 'Cargo.*'
+      - 'verification/release/**'
+      - 'specs/release-delivery.md'
+      - '.github/workflows/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
-      - 'crates/**'
-      - 'clients/go/**'
       - 'examples/ledger/**'
-      - 'apps/**'
       - '.github/workflows/checker-research.yml'
       - 'verification/checker-probe/**'
-      - 'verification/release/**'
-      - 'specs/release-delivery.md'
       - '.github/workflows/release-candidate.yml'
   workflow_dispatch:
 permissions:

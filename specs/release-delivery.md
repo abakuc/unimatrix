@@ -123,3 +123,13 @@ The examples become account-free downloadable release assets, outside Actions'
 30-day retention. That is not independent preservation or indefinite hosting.
 Full offline mathematics still requires separately retained approved Lean, sandbox
 and host supervision; the download does not silently install or approve those tools.
+
+## Required qualification scheduling
+
+Every push path that schedules a release candidate must also schedule its checker,
+portable, fuzz and inventory qualification at that exact source. Common source and
+release-workflow paths are explicitly shared in these triggers. Integrity remains
+unconditional. A removed common trigger fails implementation conformance; no old
+source receipt or manual-dispatch run substitutes for mandatory main-push evidence.
+This changes scheduling only. Signing authority, protected proof inputs, negative
+controls and release admission requirements are unchanged.
