@@ -25,6 +25,12 @@ unavailable=false;const completed=await json('resume',['mirror','sync',state]);
 if(completed.items.map(i=>i.preservation).join()!=='cached_revalidated,downloaded_integrity_checked')throw new Error('retry mislabeled');
 const file=(space,p)=>join(state,space,`package-${p.split(':').at(-1)}`);
 if(!readFileSync(file('packages',id)).equals(original)||!readFileSync(file('packages',fork.package)).equals(forkBytes))throw new Error('replication changed bytes');
+const concurrent=join(root,'concurrent');await json('concurrent-init',['mirror','init',concurrent,'--subscription',planFile,'--allow-loopback-http']);
+const race=()=>new Promise((resolve,reject)=>{const child=spawn(binary,['mirror','sync',concurrent],{stdio:['ignore','pipe','pipe']});let out='',err='';const timeout=setTimeout(()=>child.kill('SIGKILL'),30000);child.stdout.on('data',b=>out+=b);child.stderr.on('data',b=>err+=b);child.on('error',reject);child.on('close',exit=>{clearTimeout(timeout);resolve({exit,out,err})})});
+const requestStart=requests,races=await Promise.all([race(),race()]);writeFileSync(join(root,'concurrent-sync.log'),JSON.stringify(races));
+for(const r of races){if(r.exit!==0&&(r.exit!==2||JSON.parse(r.err).error!=='state_busy'))throw new Error('unexpected concurrent sync failure');}
+if(requests-requestStart!==2||races.filter(r=>r.exit===0).flatMap(r=>JSON.parse(r.out).items).filter(i=>i.preservation==='downloaded_integrity_checked').length!==2)throw new Error('concurrent duplicate retrieval');
+cases.push({name:'concurrent-sync-single-download-per-package',expected_result_observed:true});
 await Promise.all([first,second].map(s=>new Promise(r=>{s.closeAllConnections();s.close(r)})));
 const before=requests,cached=await json('offline-cached-sync',['mirror','sync',state]);
 if(requests!==before||cached.items.some(i=>i.preservation!=='cached_revalidated'))throw new Error('cached result reported retrieval');
@@ -39,10 +45,11 @@ const good=readFileSync(file('packages',fork.package)),bad=Buffer.from(good);bad
 await cli('changed-retained-bytes',['mirror','status',state],{exit:2});writeFileSync(file('packages',fork.package),good);
 writeFileSync(join(state,'staging','unexpected'),Buffer.from('failed evidence'),{mode:0o600});
 await cli('unexpected-staging',['mirror','sync',state],{exit:2,error:'unexpected_mirror_entry'});
+const partialStage=join(root,'partial-stage');await json('partial-stage-init',['mirror','init',partialStage,'--subscription',planFile,'--allow-loopback-http']);const partialPath=join(partialStage,'staging',`package-${id.split(':').at(-1)}`);writeFileSync(partialPath,Buffer.from('partial'),{mode:0o600});await cli('partial-stage-rejected',['mirror','sync',partialStage],{exit:2});if(readFileSync(partialPath,'utf8')!=='partial')throw new Error('failed staging removed');
 const duplicate=join(root,'duplicate.json');writeFileSync(duplicate,JSON.stringify({...plan,items:[plan.items[0],plan.items[0]]}));
 await cli('duplicate-selection',['mirror','init',join(root,'duplicate'),'--subscription',duplicate,'--allow-loopback-http'],{exit:2,error:'duplicate_mirror_package'});
 const oversized=join(root,'oversized.json');writeFileSync(oversized,JSON.stringify({...plan,items:Array.from({length:17},(_,i)=>({package:'umx:1:package:sha256:'+i.toString(16).padStart(64,'0'),url:plan.items[0].url}))}));
 await cli('selection-limit',['mirror','init',join(root,'oversized'),'--subscription',oversized,'--allow-loopback-http'],{exit:2,error:'invalid_mirror_subscription'});
 chmodSync(join(state,'config.json'),0o644);await cli('private-config-required',['mirror','status',state],{exit:2,error:'unsafe_state_permissions'});
-const result={source:process.env.GITHUB_SHA,cases,requests,registries:2,independent_operators:0,scope:'selected pull preservation from two loopback sources and offline retained dependency closure; not full federation or public redistribution'};
+const result={source:process.env.GITHUB_SHA,cases,requests,sources:2,independent_operators:0,scope:'selected pull preservation from two loopback sources and offline retained dependency closure; not full federation or public redistribution'};
 writeFileSync(join(root,'result.json'),JSON.stringify(result,null,2));console.log('UNIMATRIX_MIRROR '+JSON.stringify(result));
