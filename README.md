@@ -177,3 +177,8 @@ This client does not implement a registry or publish any knowledge.
 reports and preserves differing claims per verification dimension. It does not vote
 on truth, establish operator trust or reproduce execution. See the
 [claim inspection contract](specs/report-conflicts.md).
+
+The local `disclosure inventory` and `disclosure check` commands cover every object
+in an exact package review, including ancestor dependencies. Supplied review labels
+are not authority or licensing permission. See the
+[disclosure coverage contract](specs/disclosure-coverage.md); publication remains disabled.

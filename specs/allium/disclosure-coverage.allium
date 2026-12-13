@@ -1,0 +1,45 @@
+-- allium: 3
+enum Flag { no | yes }
+entity Coverage {
+    integrity: Flag
+    binding: Flag
+    closure: Flag
+    admitted: Flag
+    publication: Flag
+}
+given { item: Coverage }
+rule Record {
+    when: Record(integrity, binding, closure)
+    requires: integrity = yes
+    requires: binding = yes
+    requires: closure = yes
+    ensures: item.integrity = integrity
+    ensures: item.binding = binding
+    ensures: item.closure = closure
+    ensures: item.admitted = yes
+    ensures: item.publication = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.integrity = no
+    ensures: item.binding = no
+    ensures: item.closure = no
+    ensures: item.admitted = no
+    ensures: item.publication = no
+}
+invariant AdmissionNeedsIntegrity { item.admitted = no or item.integrity = yes }
+invariant AdmissionNeedsBinding { item.admitted = no or item.binding = yes }
+invariant AdmissionNeedsClosure { item.admitted = no or item.closure = yes }
+invariant CoverageDoesNotPublish { item.publication = no }
+surface CoverageSurface {
+    facing view: Coverage
+    exposes:
+        view.integrity
+        view.binding
+        view.closure
+        view.admitted
+        view.publication
+    provides:
+        Record(integrity: Flag, binding: Flag, closure: Flag)
+        Reset()
+}

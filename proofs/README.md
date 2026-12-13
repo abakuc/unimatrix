@@ -86,3 +86,7 @@ HTTP, DNS, filesystem semantics or Rust refinement. Downloading does not admit m
 Authenticated claim inspection requires signature, exact binding and parsed claims
 as adapter facts, with three negative guards. The finite model does not prove the
 Rust comparison or the truth of any signed outcome; no majority establishes mathematics.
+
+Disclosure review coverage requires integrity, expected package binding and complete
+closure facts, with three removed-guard controls. Coverage never publishes; this
+model establishes no reviewer authority, legal rights or Rust refinement.

@@ -7,6 +7,7 @@ use std::{
 };
 use unimatrix_core::*;
 mod contribution;
+mod disclosure;
 mod identity;
 mod log;
 mod policy;
@@ -181,6 +182,7 @@ fn run_simple(args: &[String]) -> Result<String, Failure> {
         ["evidence","add","--offline",path,"--expect",expected,"--subject",subject,"--file",source,"--output",output] => contribution::evidence(path,expected,subject,source,output),
         ["lineage","--offline",path,"--expect",expected] => contribution::lineage(path,expected),
         ["sign-report",report,"--request",request,"--key",key,"--output",output] => signatures::sign(report,request,key,output),
+        ["disclosure","inventory","--offline",bundle,"--expect",expected,"--output",output] => disclosure::inventory(bundle,expected,output),
         ["verify-report",envelope,"--request",request,"--public-key",key] => signatures::verify(envelope,request,key),
         ["export-public-key",key,"--output",output] => signatures::public_key(key,output),
         ["id", kind, path] => Ok(ObjectId::of(kind.parse()?, &read(Path::new(path), MAX_OBJECT)?)?.to_string()),
@@ -192,7 +194,7 @@ fn run_simple(args: &[String]) -> Result<String, Failure> {
         ["inspect", path] => report(path, None, false),
         ["verify", "--offline", path, "--expect", id] => report(path, Some(id.parse()?), false),
         ["verify", "--offline", path, "--expect", id, "--require-mathematical"] => report(path, Some(id.parse()?), true),
-        ["--help"] => Ok("unimatrix fetch PACKAGE_ID --url HTTPS_URL --output NEW_BUNDLE [--allow-loopback-http]\nunimatrix id [--profile 2] KIND FILE\nunimatrix pack [--profile 2] MANIFEST OBJECT_DIRECTORY OUTPUT\nunimatrix inspect BUNDLE\nunimatrix verify --offline BUNDLE --expect PACKAGE_ID [--require-mathematical]\nunimatrix prepare-check --offline BUNDLE --request REQUEST_JSON\nunimatrix check-toolchain --offline BUNDLE --request REQUEST_JSON --installation DIRECTORY\nunimatrix verify-lean --offline BUNDLE --request REQUEST_JSON --installation DIRECTORY --sandbox BWRAP --sandbox-sha256 DIGEST --evidence-directory NEW_DIRECTORY\nunimatrix sign-report REPORT --request REQUEST_JSON --key SEED_FILE --output NEW_ENVELOPE\nunimatrix verify-report ENVELOPE --request REQUEST_JSON --public-key PUBLIC_KEY_FILE\nunimatrix export-public-key SEED_FILE --output NEW_PUBLIC_KEY_FILE\nunimatrix fork --offline BUNDLE --expect PACKAGE_ID --name NAME --output NEW_BUNDLE\nunimatrix evidence add --offline BUNDLE --expect PACKAGE_ID --subject SUBJECT_ID --file FILE --output NEW_BUNDLE\nunimatrix lineage --offline BUNDLE --expect PACKAGE_ID\nunimatrix store init DIRECTORY\nunimatrix pin --offline BUNDLE --expect PACKAGE_ID --store DIRECTORY\nunimatrix pull PACKAGE_ID --store DIRECTORY --output NEW_BUNDLE\nunimatrix export PACKAGE_ID --store DIRECTORY --output NEW_BUNDLE\nunimatrix node init --directory NEW_DIRECTORY\nunimatrix policy evaluate --request REQUEST --policy POLICY --reports REPORTS --at UNIX_SECONDS\nunimatrix reports inspect --request REQUEST --reports REPORTS\nunimatrix transparency inclusion --leaf FILE --index N --size N --root HASH --path PATH_JSON\nunimatrix transparency consistency --first-size N --second-size N --first-root HASH --second-root HASH --path PATH_JSON\nunimatrix checkpoint sign PAYLOAD --key SEED_FILE --output NEW_ENVELOPE\nunimatrix checkpoint verify ENVELOPE --log LOG_ID --public-key KEY_FILE\nunimatrix witness checkpoint --request REQUEST --key SEED_FILE --output NEW_ENVELOPE\nunimatrix witness verify ENVELOPE --request REQUEST --public-key KEY_FILE\nunimatrix log init --log LOG_ID --output NEW_SNAPSHOT\nunimatrix log append SNAPSHOT --expect-root HASH --expect-size N --entry FILE --output NEW_SNAPSHOT\nunimatrix log inspect SNAPSHOT\nunimatrix log checkpoint SNAPSHOT --output NEW_CHECKPOINT_JSON\nunimatrix log inclusion SNAPSHOT --index N --output NEW_PATH_JSON\nunimatrix log consistency SNAPSHOT --first-size N --output NEW_PATH_JSON\nNative replay requires an explicitly approved Linux supervisor and tools. Signatures authenticate claims, not mathematical truth.".into()),
+        ["--help"] => Ok("unimatrix fetch PACKAGE_ID --url HTTPS_URL --output NEW_BUNDLE [--allow-loopback-http]\nunimatrix id [--profile 2] KIND FILE\nunimatrix pack [--profile 2] MANIFEST OBJECT_DIRECTORY OUTPUT\nunimatrix inspect BUNDLE\nunimatrix verify --offline BUNDLE --expect PACKAGE_ID [--require-mathematical]\nunimatrix prepare-check --offline BUNDLE --request REQUEST_JSON\nunimatrix check-toolchain --offline BUNDLE --request REQUEST_JSON --installation DIRECTORY\nunimatrix verify-lean --offline BUNDLE --request REQUEST_JSON --installation DIRECTORY --sandbox BWRAP --sandbox-sha256 DIGEST --evidence-directory NEW_DIRECTORY\nunimatrix sign-report REPORT --request REQUEST_JSON --key SEED_FILE --output NEW_ENVELOPE\nunimatrix verify-report ENVELOPE --request REQUEST_JSON --public-key PUBLIC_KEY_FILE\nunimatrix export-public-key SEED_FILE --output NEW_PUBLIC_KEY_FILE\nunimatrix fork --offline BUNDLE --expect PACKAGE_ID --name NAME --output NEW_BUNDLE\nunimatrix evidence add --offline BUNDLE --expect PACKAGE_ID --subject SUBJECT_ID --file FILE --output NEW_BUNDLE\nunimatrix lineage --offline BUNDLE --expect PACKAGE_ID\nunimatrix store init DIRECTORY\nunimatrix pin --offline BUNDLE --expect PACKAGE_ID --store DIRECTORY\nunimatrix pull PACKAGE_ID --store DIRECTORY --output NEW_BUNDLE\nunimatrix export PACKAGE_ID --store DIRECTORY --output NEW_BUNDLE\nunimatrix node init --directory NEW_DIRECTORY\nunimatrix policy evaluate --request REQUEST --policy POLICY --reports REPORTS --at UNIX_SECONDS\nunimatrix reports inspect --request REQUEST --reports REPORTS\nunimatrix disclosure inventory --offline BUNDLE --expect PACKAGE_ID --output NEW_REVIEW\nunimatrix disclosure check --offline BUNDLE --expect PACKAGE_ID --review REVIEW\nunimatrix transparency inclusion --leaf FILE --index N --size N --root HASH --path PATH_JSON\nunimatrix transparency consistency --first-size N --second-size N --first-root HASH --second-root HASH --path PATH_JSON\nunimatrix checkpoint sign PAYLOAD --key SEED_FILE --output NEW_ENVELOPE\nunimatrix checkpoint verify ENVELOPE --log LOG_ID --public-key KEY_FILE\nunimatrix witness checkpoint --request REQUEST --key SEED_FILE --output NEW_ENVELOPE\nunimatrix witness verify ENVELOPE --request REQUEST --public-key KEY_FILE\nunimatrix log init --log LOG_ID --output NEW_SNAPSHOT\nunimatrix log append SNAPSHOT --expect-root HASH --expect-size N --entry FILE --output NEW_SNAPSHOT\nunimatrix log inspect SNAPSHOT\nunimatrix log checkpoint SNAPSHOT --output NEW_CHECKPOINT_JSON\nunimatrix log inclusion SNAPSHOT --index N --output NEW_PATH_JSON\nunimatrix log consistency SNAPSHOT --first-size N --output NEW_PATH_JSON\nNative replay requires an explicitly approved Linux supervisor and tools. Signatures authenticate claims, not mathematical truth.".into()),
         _ => Err(invalid("invalid_arguments")),
     }
 }
@@ -208,6 +210,19 @@ fn run(args: &[String]) -> Result<(String, u8), Failure> {
     ] = a.as_slice()
     {
         return policy::inspect(request, reports);
+    }
+    if let [
+        "disclosure",
+        "check",
+        "--offline",
+        bundle,
+        "--expect",
+        expected,
+        "--review",
+        review,
+    ] = a.as_slice()
+    {
+        return disclosure::check(bundle, expected, review);
     }
     if let [
         "policy",
