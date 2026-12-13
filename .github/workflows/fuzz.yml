@@ -53,13 +53,19 @@ jobs:
           git diff --exit-code -- fuzz/Cargo.lock
           node --input-type=module - <<'JS'
           import {vectors} from './conformance/portable-vectors.mjs';
-          import {writeFileSync,copyFileSync} from 'node:fs';
+          import {writeFileSync,copyFileSync,readFileSync} from 'node:fs';
           for(const [i,v] of vectors().entries()){
             if(Buffer.byteLength(v.input)<=65536)writeFileSync(`fuzz/corpus/parsers/vector-${i}`,v.input);
             if(v.name==='bundle-valid')writeFileSync('fuzz/corpus/parsers/bundle',Buffer.from(JSON.parse(v.input).bundle_base64,'base64'));
           }
           writeFileSync('fuzz/corpus/parsers/empty-log',Buffer.concat([Buffer.from([85,77,76,71,0,1]),Buffer.from('log:'+'17'.repeat(32)),Buffer.from([0,0])]));
           copyFileSync('conformance/manifest.json','fuzz/corpus/parsers/manifest');
+          const bundle=readFileSync('conformance/retrieval.umxb'),packageId=readFileSync('conformance/retrieval.expected','utf8').trim();
+          let at=6;const manifestLength=bundle.readUInt32BE(at);at+=4+manifestLength;
+          const count=bundle.readUInt16BE(at);at+=2;const objects=[packageId];
+          for(let i=0;i<count;i++){const length=bundle.readUInt16BE(at);at+=2;objects.push(bundle.subarray(at,at+length).toString('utf8'));at+=length;const size=bundle.readUInt32BE(at);at+=4+size;}
+          if(at!==bundle.length)throw new Error('invalid public disclosure seed fixture');
+          for(const decision of ['cleared','restricted','unreviewed'])writeFileSync(`fuzz/corpus/parsers/disclosure-${decision}`,JSON.stringify({package:packageId,records:objects.sort().map(object=>({object,decision})),schema:'unimatrix.disclosure-review.v1'}));
           writeFileSync('fuzz-evidence/control-input','unimatrix-fuzz-control');
           JS
           rustc +nightly-2026-11-25 -Vv > fuzz-evidence/rustc.txt

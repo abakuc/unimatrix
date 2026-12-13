@@ -49,3 +49,6 @@ never sets publication. The model does not prove Rust traversal, reviewer identi
 legal rights or cryptographic hardness. Independent CLI controls must cover a fork,
 restricted dependency, omitted ancestor, extra object, stale review, defaults,
 malformed fields and private no-clobber output.
+The bounded parser campaign must also exercise arbitrary review bytes against a
+validated public fixture, seeded with all three supported decision values. Its
+input/time limits remain explicit; it is not exhaustive parser verification.

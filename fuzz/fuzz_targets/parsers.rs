@@ -1,6 +1,12 @@
 #![no_main]
 use libfuzzer_sys::fuzz_target;
+use std::sync::LazyLock;
 use unimatrix_core::{IntegrityChecked, Manifest, checkpoint::Checkpoint, log::LogSnapshot};
+
+static REVIEW_BUNDLE: LazyLock<IntegrityChecked> = LazyLock::new(|| {
+    IntegrityChecked::decode(include_bytes!("../../conformance/retrieval.umxb"), None)
+        .expect("public review fuzz fixture must validate")
+});
 
 fuzz_target!(|data: &[u8]| {
     // Every successful parse must survive canonical/transport round-trip with its identity.
@@ -30,4 +36,5 @@ fuzz_target!(|data: &[u8]| {
     }
     // Includes strict envelope, policy, Merkle and witness dispatch parsers.
     let _ = unimatrix_wasm::verify(data);
+    let _ = unimatrix_core::disclosure::assess(&REVIEW_BUNDLE, data);
 });
