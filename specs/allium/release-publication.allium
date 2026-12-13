@@ -1,0 +1,40 @@
+-- allium: 3
+enum Flag { no | yes }
+entity ReleasePublication {
+    authority: Flag
+    packet: Flag
+    assets: Flag
+    published: Flag
+}
+given { item: ReleasePublication }
+rule Publish {
+    when: Publish(authority, packet, assets)
+    requires: authority = yes
+    requires: packet = yes
+    requires: assets = yes
+    ensures: item.authority = authority
+    ensures: item.packet = packet
+    ensures: item.assets = assets
+    ensures: item.published = yes
+}
+rule Reset {
+    when: Reset()
+    ensures: item.authority = no
+    ensures: item.packet = no
+    ensures: item.assets = no
+    ensures: item.published = no
+}
+invariant PublicationNeedsAuthority { item.published = no or item.authority = yes }
+invariant PublicationNeedsPacket { item.published = no or item.packet = yes }
+invariant PublicationNeedsAssets { item.published = no or item.assets = yes }
+surface ReleasePublicationSurface {
+    facing view: ReleasePublication
+    exposes:
+        view.authority
+        view.packet
+        view.assets
+        view.published
+    provides:
+        Publish(authority: Flag, packet: Flag, assets: Flag)
+        Reset()
+}

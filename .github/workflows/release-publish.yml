@@ -1,0 +1,65 @@
+name: Publish qualified standalone prerelease
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_run:
+        description: Successful exact-main Standalone release candidate run ID
+        required: true
+        type: string
+      version:
+        description: Prerelease version (0.1.0-alpha.N)
+        required: true
+        type: string
+      protected_receipt:
+        description: Original protected UNIMATRIX_RESULT inspected and approved by owner for this exact main source
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.actor_id == '85080'
+    runs-on: ubuntu-24.04
+    environment: release
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Admit exact owner-approved qualified packet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RUN: ${{ inputs.candidate_run }}
+          PROTECTED_RECEIPT: ${{ inputs.protected_receipt }}
+        run: node verification/release/promote.mjs admit
+      - name: Retrieve and check retained candidate on the runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 verification/release/extract.py
+      - name: Sign exact inventory using isolated environment identity
+        env:
+          RELEASE_SEED: ${{ secrets.UNIMATRIX_RELEASE_SEED }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: node verification/release/promote.mjs sign
+      - name: Upload draft and publish only after digest comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: node verification/release/promote.mjs publish
+      - name: Retain promotion receipt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-promotion-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            promotion/admission.json
+            promotion/release.json
+            promotion/release.dsse.json
+            promotion/release-public-key
+            promotion/notes.md
