@@ -1,0 +1,52 @@
+-- allium: 3
+enum Flag { no | yes }
+entity PublicationAdmission {
+    authority: Flag
+    binding: Flag
+    disclosure: Flag
+    licence: Flag
+    current: Flag
+    ready: Flag
+}
+given { item: PublicationAdmission }
+rule Admit {
+    when: Admit(authority, binding, disclosure, licence, current)
+    requires: authority = yes
+    requires: binding = yes
+    requires: disclosure = yes
+    requires: licence = yes
+    requires: current = yes
+    ensures: item.authority = authority
+    ensures: item.binding = binding
+    ensures: item.disclosure = disclosure
+    ensures: item.licence = licence
+    ensures: item.current = current
+    ensures: item.ready = yes
+}
+rule Reset {
+    when: Reset()
+    ensures: item.authority = no
+    ensures: item.binding = no
+    ensures: item.disclosure = no
+    ensures: item.licence = no
+    ensures: item.current = no
+    ensures: item.ready = no
+}
+invariant ReadyNeedsAuthority { item.ready = no or item.authority = yes }
+invariant ReadyNeedsBinding { item.ready = no or item.binding = yes }
+invariant ReadyNeedsDisclosure { item.ready = no or item.disclosure = yes }
+invariant ReadyNeedsLicence { item.ready = no or item.licence = yes }
+invariant ReadyNeedsCurrent { item.ready = no or item.current = yes }
+surface PublicationAdmissionSurface {
+    facing view: PublicationAdmission
+    exposes:
+        view.authority
+        view.binding
+        view.disclosure
+        view.licence
+        view.current
+        view.ready
+    provides:
+        Admit(authority: Flag, binding: Flag, disclosure: Flag, licence: Flag, current: Flag)
+        Reset()
+}

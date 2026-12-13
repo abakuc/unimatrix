@@ -206,6 +206,9 @@ pub fn sign(intent: &PublicationIntent, seed: &[u8; 32]) -> Result<Vec<u8>, Erro
 }
 /// Only a complete current policy decision can construct this mutation input.
 /// No Deserialize implementation or public constructor exists.
+/// ```compile_fail
+/// let ready: unimatrix_attestation::publication::PublicationReady = serde_json::from_str("{}").unwrap();
+/// ```
 pub struct PublicationReady<'a> {
     bundle: &'a IntegrityChecked,
     intent: PublicationIntent,

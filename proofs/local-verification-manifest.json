@@ -520,5 +520,50 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-publication-admission",
+    "repo": "unimatrix",
+    "source": "specs/allium/publication-admission.allium",
+    "initial": "specs/allium/publication-admission.initial.json",
+    "source_sha256": "sha256:1412a7ee081f01f98c74c520c4e02a04f614a04780da06372628d08ab6def536",
+    "initial_sha256": "sha256:64e63d797b5985d6b9549f006749cbdbc1324dad8c327ab86b4881d3740134cf",
+    "required_yes": {
+      "Admit": [
+        "authority",
+        "binding",
+        "disclosure",
+        "licence",
+        "current"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Admit",
+        "remove": "    requires: authority = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Admit",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Admit",
+        "remove": "    requires: disclosure = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Admit",
+        "remove": "    requires: licence = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Admit",
+        "remove": "    requires: current = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]
