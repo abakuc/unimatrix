@@ -131,3 +131,7 @@ for rewriting a terminal journal.
 Persistent local log commit adds prefix, parent binding, limits and durability
 admission assumptions with four removed-guard controls. These are finite adapter
 assumptions, not proof of disk behavior, Rust refinement or honest operators.
+
+The Go transport adapter projection admits bounded target-selected retrieval only
+as untrusted data. Two removed-guard controls preserve target and bounds obligations.
+This is neither Go refinement nor TLS/runtime or consumer integration qualification.

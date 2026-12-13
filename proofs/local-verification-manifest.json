@@ -721,5 +721,32 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-go-retrieval",
+    "repo": "unimatrix",
+    "source": "specs/allium/go-retrieval.allium",
+    "initial": "specs/allium/go-retrieval.initial.json",
+    "source_sha256": "sha256:69afdb43db6adf0399746dc2f9b2084827a63ebe5502d5563b7fd61b631731ab",
+    "initial_sha256": "sha256:169dbeb2d736b47f81e33c9d90a5e1396d1c5c62d2609bec9dfafc3b956e255a",
+    "required_yes": {
+      "Receive": [
+        "target",
+        "bounds"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Receive",
+        "remove": "    requires: target = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Receive",
+        "remove": "    requires: bounds = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]
