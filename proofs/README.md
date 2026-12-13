@@ -111,3 +111,8 @@ Five removed guards must fail. This finite model does not establish signatures,
 legal rights, real disclosure correctness, atomic storage or Rust refinement.
 Readiness is not publication and never admits mathematics. Reset only serves the
 finite projection, not revocation of historical publication records.
+
+Registry commit visibility requires current authority, complete records, durable
+staging and preservation of existing content as adapter facts, with four negative
+guards. The projection does not prove filesystem atomicity, fsync, advisory locks,
+HTTP limits or Rust refinement. Those require separate implementation and rig checks.

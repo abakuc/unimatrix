@@ -565,5 +565,44 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-registry-commit",
+    "repo": "unimatrix",
+    "source": "specs/allium/registry-commit.allium",
+    "initial": "specs/allium/registry-commit.initial.json",
+    "source_sha256": "sha256:52f69d2a248693b1f66befcc44ab5a0f4c4a8407b63911bd3d10b1dd8bce0f9a",
+    "initial_sha256": "sha256:48d68fd4602cea8a7c644a0913d0b6e77855d2a7e9a9b228b4a0f0d149920350",
+    "required_yes": {
+      "Commit": [
+        "authority",
+        "complete",
+        "durable",
+        "unchanged"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Commit",
+        "remove": "    requires: authority = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Commit",
+        "remove": "    requires: complete = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Commit",
+        "remove": "    requires: durable = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Commit",
+        "remove": "    requires: unchanged = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

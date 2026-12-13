@@ -1,0 +1,46 @@
+-- allium: 3
+enum Flag { no | yes }
+entity RegistryCommit {
+    authority: Flag
+    complete: Flag
+    durable: Flag
+    unchanged: Flag
+    visible: Flag
+}
+given { item: RegistryCommit }
+rule Commit {
+    when: Commit(authority, complete, durable, unchanged)
+    requires: authority = yes
+    requires: complete = yes
+    requires: durable = yes
+    requires: unchanged = yes
+    ensures: item.authority = authority
+    ensures: item.complete = complete
+    ensures: item.durable = durable
+    ensures: item.unchanged = unchanged
+    ensures: item.visible = yes
+}
+rule Reset {
+    when: Reset()
+    ensures: item.authority = no
+    ensures: item.complete = no
+    ensures: item.durable = no
+    ensures: item.unchanged = no
+    ensures: item.visible = no
+}
+invariant VisibleNeedsAuthority { item.visible = no or item.authority = yes }
+invariant VisibleNeedsComplete { item.visible = no or item.complete = yes }
+invariant VisibleNeedsDurable { item.visible = no or item.durable = yes }
+invariant VisibleNeedsUnchanged { item.visible = no or item.unchanged = yes }
+surface RegistryCommitSurface {
+    facing view: RegistryCommit
+    exposes:
+        view.authority
+        view.complete
+        view.durable
+        view.unchanged
+        view.visible
+    provides:
+        Commit(authority: Flag, complete: Flag, durable: Flag, unchanged: Flag)
+        Reset()
+}

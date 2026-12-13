@@ -115,3 +115,43 @@ The raw public key is 32 bytes. Passing preflight is never a persisted authorisa
 token: the destination must recheck its own current authority before commit.
 These commands execute no network operation or checker. Malformed or rejected
 packets exit 2, unsupported signing platforms 3, I/O failures 4.
+
+## Filesystem reference service profile
+
+The first runtime uses a private Linux filesystem store, not a new database schema.
+It pins fs2 0.4.3 for advisory interprocess locks and Axum/Hyper HTTP/1 with Tokio.
+The operator controls the store and its quiescent ancestors; host/root compromise
+and non-cooperating writers are outside this boundary. Private config.json is an
+operator trust configuration, never a remote packet. It anchors a current policy
+and up to 64 retained policy IDs. Policy files must match these identities and the
+configured registry. Local `policy activate` holds the same data lock as publication,
+so current policy changes and commits serialize. Only the host operator can activate.
+
+POST /packages requires application/json and a strict unimatrix.publication-packet.v1
+object: bundle, intent and review are canonical padded base64 strings; package is a
+typed PackageId; publisher is ed25519:<lowerhex>. The body is at most 24 MiB. Existing
+bundle/review/envelope limits apply after decoding. Original packet and evaluated_at
+are retained privately in a bounded immutable record. Retrieval revalidates that
+record against an explicitly retained historical policy; evaluated_at is a host
+receipt, not an authenticated timestamp or a claim of present endorsement.
+
+Publication holds a nonblocking exclusive data lock, checks current authority even
+on retries, checks quota/count, writes a new private staging directory, fsyncs its
+record and directory, atomically renames into the public committed namespace and
+fsyncs both parent directories. An interrupted request may have committed before
+its response: retry the same immutable package ID. Existing commits are never
+replaced. Failed staging remains private and counts toward quotas. A staged record
+alone cannot be retrieved. Recovery requires operator inspection, never automatic
+promotion of abandoned staging. Power-loss durability depends on host filesystem
+and fsync semantics; simulated interruption is not physical power-loss qualification.
+
+The initial store supports at most 128 packages, 16 abandoned staging entries and
+64 GiB of logical record bytes (the configured quota may be lower). Filesystem block,
+metadata and journal overhead require an external disk quota. GET /discovery returns
+at most 16 validated IDs per request, with an optional exclusive `after` PackageId.
+GET /packages/{id} returns only the bundle, not review packets, keys or internal paths.
+One server holds server.lock for its lifetime. Each accepted connection has a
+30-second lifetime, at most 32 KiB HTTP header buffer, no keepalive and bounded
+concurrency (16 connections, 4 blocking operations). A blocking permit remains held
+until the operation finishes even if its client disconnects. Queue saturation fails
+closed. There is no public proof-execution endpoint and no ambient signing identity.
