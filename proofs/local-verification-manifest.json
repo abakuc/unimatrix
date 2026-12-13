@@ -421,5 +421,38 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-disclosure-coverage",
+    "repo": "unimatrix",
+    "source": "specs/allium/disclosure-coverage.allium",
+    "initial": "specs/allium/disclosure-coverage.initial.json",
+    "source_sha256": "sha256:ee34013af0c7d9285b97072f62ca1c743273cacd1fb6277d21cadcffe8897619",
+    "initial_sha256": "sha256:d0fe82ce60ae8588e74f037ad891034fefb27f9cf9f7f9cd985a30a49419476e",
+    "required_yes": {
+      "Record": [
+        "integrity",
+        "binding",
+        "closure"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Record",
+        "remove": "    requires: integrity = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: closure = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

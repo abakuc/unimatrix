@@ -5,6 +5,7 @@ mod bundle;
 mod check_inputs;
 pub mod checkpoint;
 mod contribution;
+pub mod disclosure;
 mod id;
 mod lean_plan;
 pub mod log;
