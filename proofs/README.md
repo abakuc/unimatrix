@@ -159,3 +159,9 @@ bound fresh RC consumer result and preservation of the RC payload assets. Three
 guard-removal controls accompany it. Authenticated GitHub observations, signatures,
 source binding and byte comparison are adapter assumptions, not properties proved
 about GitHub, Node or Rust. Existing publication authority obligations remain.
+
+RC job-log transport repair preserves the final-release Allium model, initial values
+and all three negative guards. Capturing terminal formatting in ordinary diagnostics
+is an adapter correction, not a weaker receipt or authority requirement. A formatted-
+log fixture and removed transport-option control provide implementation evidence;
+actual GitHub RC/final runs remain required separately.

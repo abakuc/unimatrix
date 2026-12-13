@@ -14,8 +14,10 @@ fixture.consumer_receipt={source,coordinator_source:source,run:'77',attempt:'1',
 function test(name,mutate,expected){const root=mkdtempSync(join(tmpdir(),'release-admission-'));try{
  mkdirSync(join(root,'proofs'));writeFileSync(join(root,'proofs/local-verification-manifest.json'),manifest);
  const f=structuredClone(fixture),p=structuredClone(proof),env={...process.env,GITHUB_SHA:source,GITHUB_REPOSITORY:repo,GITHUB_REF:'refs/heads/main',GITHUB_ACTOR_ID:'85080',CANDIDATE_RUN:'1',RELEASE_VERSION:'0.1.0-alpha.1'};mutate(f,p,env);env.PROTECTED_RECEIPT=JSON.stringify(p);env.PATH=root+':'+process.env.PATH;env.FIXTURE=join(root,'fixture.json');writeFileSync(env.FIXTURE,JSON.stringify(f));
- writeFileSync(join(root,'gh'),`#!/usr/bin/env python3\nimport json,os,sys\nf=json.load(open(os.environ['FIXTURE']))\np=sys.argv[2]\nif p.endswith('/jobs/88/logs'):\n line='2026-12-13T00:00:00Z UNIMATRIX_PUBLIC_REPLAY '+json.dumps(f['consumer_receipt'])\n print('missing' if f.get('logs')=='missing' else line+'\\n'+line if f.get('logs')=='duplicate' else line)\nelse:\n k='consumer_jobs' if '/runs/77/jobs?' in p else 'consumer_run' if p.endswith('/runs/77') else 'checks' if '/check-runs?' in p else 'artifacts' if p.endswith('/artifacts') else 'runs' if '/actions/runs?' in p else 'run'\n print(json.dumps(f[k]))\n`,{mode:0o700});
- const r=spawnSync('node',[script,'admit'],{cwd:root,env,encoding:'utf8',timeout:10000});if(r.status!==expected)throw new Error(name+': '+r.stderr);cases.push({name,matched:true});
+ writeFileSync(join(root,'gh'),`#!/usr/bin/env python3\nimport json,os,sys\nf=json.load(open(os.environ['FIXTURE']))\np=sys.argv[2]\nif p.endswith('/jobs/88/logs'):\n if f.get('logs')=='ansi':\n  if '--allow-escape-sequences' not in sys.argv: sys.exit(1)\n  print('2026-12-13T00:00:00Z '+chr(27)+'[32mtool diagnostic'+chr(27)+'[0m')\n line='2026-12-13T00:00:00Z UNIMATRIX_PUBLIC_REPLAY '+json.dumps(f['consumer_receipt'])\n print('missing' if f.get('logs')=='missing' else line+'\\n'+line if f.get('logs')=='duplicate' else line)\nelse:\n k='consumer_jobs' if '/runs/77/jobs?' in p else 'consumer_run' if p.endswith('/runs/77') else 'checks' if '/check-runs?' in p else 'artifacts' if p.endswith('/artifacts') else 'runs' if '/actions/runs?' in p else 'run'\n print(json.dumps(f[k]))\n`,{mode:0o700});
+ const testedScript=f.remove_log_transport_option?join(root,'promote.mjs'):script;
+ if(f.remove_log_transport_option)writeFileSync(testedScript,readFileSync(script,'utf8').replace(",'--allow-escape-sequences'",''));
+ const r=spawnSync('node',[testedScript,'admit'],{cwd:root,env,encoding:'utf8',timeout:10000});if(r.status!==expected)throw new Error(name+': '+r.stderr);cases.push({name,matched:true});
  }finally{rmSync(root,{recursive:true,force:true});}}
 test('owner-exact-packet',()=>{},0);
 test('unapproved-actor',(f,p,e)=>e.GITHUB_ACTOR_ID='1',1);
@@ -44,6 +46,8 @@ test('RC-exact-qualified-packet',(f,p,e)=>e.RELEASE_VERSION='0.1.0-rc.1',0);
 for(const version of ['1.0.0','0.2.0','0.1.0-rc.0','0.1.0-rc.01','0.1.0-beta.1','0.1.0+build','0.1.0-rc.1junk'])test('reject-channel-'+version,(f,p,e)=>e.RELEASE_VERSION=version,1);
 function finalTest(name,mutate,expected=1){test(name,(f,p,e)=>{e.RELEASE_VERSION='0.1.0';e.RC_CONSUMER_RUN='77';mutate(f,e);},expected);}
 finalTest('final-with-bound-fresh-RC',()=>{},0);
+finalTest('final-reads-original-log-with-terminal-formatting',f=>f.logs='ansi',0);
+finalTest('removed-log-transport-option-fails-closed',f=>{f.logs='ansi';f.remove_log_transport_option=true;});
 finalTest('final-missing-RC',(f,e)=>delete e.RC_CONSUMER_RUN);
 finalTest('final-failed-consumer',f=>f.consumer_run.conclusion='failure');
 finalTest('final-wrong-source',f=>f.consumer_run.head_sha='b'.repeat(40));

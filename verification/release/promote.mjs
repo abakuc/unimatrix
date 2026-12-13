@@ -33,7 +33,8 @@ if(mode==='admit'){
   if(consumer.head_sha!==source||consumer.head_branch!=='main'||consumer.event!=='workflow_dispatch'||consumer.conclusion!=='success'||consumer.path!=='.github/workflows/public-release.yml')throw Error('RC consumer run binding');
   const jobs=api(`repos/${repo}/actions/runs/${consumerId}/jobs?per_page=100`).jobs.filter(j=>j.name==='consumer');
   if(jobs.length!==1||jobs[0].conclusion!=='success'||!jobs[0].steps.some(s=>s.name==='Authenticate release then reproduce both proofs offline'&&s.conclusion==='success'))throw Error('RC consumer job');
-  const log=command('gh',['api',`repos/${repo}/actions/jobs/${jobs[0].id}/logs`]);
+  // Capture raw job-log bytes; never render terminal controls or relax receipt parsing.
+  const log=command('gh',['api',`repos/${repo}/actions/jobs/${jobs[0].id}/logs`,'--allow-escape-sequences']);
   const marker='Z UNIMATRIX_PUBLIC_REPLAY ',lines=log.split('\n').filter(l=>l.includes(marker));
   if(lines.length!==1)throw Error('missing or ambiguous RC receipt');
   const receipt=JSON.parse(lines[0].slice(lines[0].indexOf(marker)+marker.length));
