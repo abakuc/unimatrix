@@ -10,6 +10,7 @@ on:
       - 'apps/**'
       - '.github/workflows/checker-research.yml'
       - 'verification/checker-probe/**'
+      - 'verification/release/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -94,6 +95,15 @@ jobs:
           LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
           BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
         run: node verification/checker-probe/ledger-workflow.mjs
+      - name: Curate portable public ledger examples
+        run: node verification/release/ledger-assets.mjs
+      - name: Retain portable public ledger examples
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: portable-ledger-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          path: ledger-release/
+          if-no-files-found: error
       - name: Retain research diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

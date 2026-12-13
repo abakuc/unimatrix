@@ -100,3 +100,26 @@ A coordinator may recover an already uploaded exact draft after checking its sig
 inventory against the original signing receipt and every GitHub asset digest/size.
 Recovery must not upload replacements, change the source, or omit qualification.
 Keep the failed workflow visible; manual recovery is not a successful workflow run.
+
+
+## Preserved generic proof examples
+
+Release packaging includes original and forked portable generic ledger packages,
+exact seven-input requests, MIT attribution, reproduction instructions and scoped
+historical native results. This is an explicit addition to the release producer:
+checker qualification curates an allowlisted artifact after successful real replay;
+the candidate runner retrieves the latest successful exact-source checker run and
+binds its artifact name, attempt, digest and reported source/run. No signing keys,
+worker directories, private publication records or unbounded evidence are copied.
+
+The downloader rejects extra/missing/duplicate or nonregular archive entries,
+traversal, source substitution, modified bytes and bounded-size violations. Candidate
+packaging independently rechecks portable integrity with the built CLI. It does not
+claim to reproduce mathematical checking merely by reading the original report.
+The signed release inventory covers every example byte and provenance record.
+Existing protected release admission and signing authority remain unchanged.
+
+The examples become account-free downloadable release assets, outside Actions'
+30-day retention. That is not independent preservation or indefinite hosting.
+Full offline mathematics still requires separately retained approved Lean, sandbox
+and host supervision; the download does not silently install or approve those tools.
