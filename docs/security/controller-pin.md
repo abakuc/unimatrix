@@ -63,3 +63,20 @@ This explicit owner-authorised bootstrap pin review introduces a negative contro
 rejecting the superseded RC.1 controller. No automatic trust of future controllers
 or change to the protected evaluator is introduced. Historical RC.1 remains bound
 to its original receipt; changed source requires a fresh RC and consumer replay.
+
+## Post-merge controller review
+
+New release admission requires controller 3533050712600c98f84e9f1be6799d3fdf6cfc61.
+The immutable comparison against 33b566f6a2fc71bca653401a828f53aa920e415a changes
+only the separate component register and its candidate-review document. It admits
+a revised consumer candidate for another qualification path, not the Unimatrix
+evaluator or mandatory model set. The Unimatrix controller workflow still hashes to
+c66d53b38779b8449429ed05fd0999fc2a5af2bb3e9176e5e6e98be3bdb809b0 and selects
+the same f01cced evaluator and digest. Approval policy and procedure are unchanged.
+
+The merged-source run 49165824778 passed all 24 models at this new controller; its
+receipt cannot satisfy the superseded source pin and is not relabelled. This explicit
+owner-authorised bootstrap pin update adds rejection of the previous controller.
+All source, proof, cleanup, security and RC payload requirements remain unchanged;
+fresh candidate and merged-source qualification are mandatory. No future controller
+is implicitly admitted.
