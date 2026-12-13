@@ -97,7 +97,7 @@ application/vnd.unimatrix.publication-intent.v1+json. Canonical signed bytes are
 required. Key hints never select a trusted publisher. Intent identity is an EvidenceId.
 All document fields are required; malformed/duplicate/unknown fields fail.
 
-Axum 0.8.8 (upstream workspace MSRV 1.78), Tokio 1.49.0 (MSRV 1.71) and spdx 0.10.8
+Axum 0.8.8 (upstream workspace MSRV 1.78), Tokio 1.51.6 (MSRV 1.71) and spdx 0.10.8
 (MSRV 1.65) are proposed exact pins, subject to remote Rust 1.85.1, dependency and
 licence qualification. HTTP/runtime dependencies must remain outside core/attestation;
 only the deterministic SPDX expression parser belongs to policy evaluation.
