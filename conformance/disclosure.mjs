@@ -21,7 +21,8 @@ function cli(name,args,exit=0,error=null){
 try {
  const child=join(temp,'child.bundle'),review=join(temp,'review.json');
  const childId=cli('fork',['fork','--offline',original,'--expect',parent,'--name','review fork','--output',child]).package;
- cli('inventory',['disclosure','inventory','--offline',child,'--expect',childId,'--output',review]);
+ const inventory=cli('inventory',['disclosure','inventory','--offline',child,'--expect',childId,'--output',review]);
+ if(inventory.review!=='unreviewed'||inventory.authorisation!=='not_evaluated'||inventory.licensing_rights!=='not_evaluated'||inventory.publication!=='not_performed'||inventory.execution!=='not_performed'||inventory.mathematical!=='not_evaluated')throw new Error('template overstated assurance');
  if((statSync(review).mode&0o777)!==0o600)throw new Error('review not private');
  const initial=readFileSync(review),document=JSON.parse(initial);
  if(document.package!==childId||document.records.some(r=>r.decision!=='unreviewed')||!document.records.some(r=>r.object===parent)||!document.records.some(r=>r.object===childId))throw new Error('unsafe inventory default or omitted root');

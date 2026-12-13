@@ -15,7 +15,8 @@ pub fn inventory(path: &str, expected: &str, output: &str) -> Result<String, Fai
     crate::signatures::create(output, &disclosure::inventory(&checked)?)?;
     Ok(
         serde_json::json!({"schema":"unimatrix.disclosure-inventory.v1","package":checked.id(),
-        "review":"unreviewed","authorisation":"not_evaluated","publication":"not_performed"})
+        "review":"unreviewed","authorisation":"not_evaluated","licensing_rights":"not_evaluated",
+        "execution":"not_performed","publication":"not_performed","mathematical":"not_evaluated"})
         .to_string(),
     )
 }
