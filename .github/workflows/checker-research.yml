@@ -11,6 +11,8 @@ on:
       - '.github/workflows/checker-research.yml'
       - 'verification/checker-probe/**'
       - 'verification/release/**'
+      - 'specs/release-delivery.md'
+      - '.github/workflows/release-candidate.yml'
   workflow_dispatch:
 permissions:
   contents: read

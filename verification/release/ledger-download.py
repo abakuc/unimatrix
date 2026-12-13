@@ -3,6 +3,15 @@ import hashlib, io, json, os, pathlib, re, stat, subprocess, threading, time, zi
 NAMES={'ledger-original.bundle','ledger-original-request.json','ledger-fork.bundle','ledger-fork-request.json','ledger-demo.json','ledger-LICENSE','ledger-README.txt'}
 MAX_ZIP=40*1024*1024
 
+def strict_json(data):
+    def pairs(items):
+        result={}
+        for k,v in items:
+            if k in result:raise ValueError('duplicate JSON field')
+            result[k]=v
+        return result
+    return json.loads(data,object_pairs_hook=pairs)
+
 def unpack(data,digest,source):
     if len(data)>MAX_ZIP or 'sha256:'+hashlib.sha256(data).hexdigest()!=digest:
         raise ValueError('ledger artifact digest/size')
@@ -20,14 +29,16 @@ def unpack(data,digest,source):
                 b=f.read(maximum+1)
             if len(b)!=e.file_size or len(b)>maximum: raise ValueError('ledger entry length')
             output[e.filename]=b
-    d=json.loads(output['ledger-demo.json'])
+    d=strict_json(output['ledger-demo.json'])
+    if set(d)!={'schema','source','run','records','independent_operators','licence','scope'}:raise ValueError('ledger metadata fields')
     if d.get('schema')!='unimatrix.ledger-release.v1' or d.get('source')!=source or d.get('licence')!='MIT' or d.get('independent_operators')!=0:
         raise ValueError('ledger metadata binding')
     records=d.get('records')
     if not isinstance(records,list) or len(records)!=2 or {r.get('name') for r in records}!={'original','fork'}:
         raise ValueError('ledger records')
     for r in records:
-        name=r['name'];request=json.loads(output[f'ledger-{name}-request.json'])
+        if set(r)!={'name','expected','cleanup','reported_mathematical','implementation','execution_id','bundle_sha256'}:raise ValueError('ledger record fields')
+        name=r['name'];request=strict_json(output[f'ledger-{name}-request.json'])
         if r.get('expected')!=request or r.get('cleanup')!='confirmed' or r.get('reported_mathematical')!='passed' or r.get('implementation')!='not_evaluated':
             raise ValueError('ledger result binding')
         if hashlib.sha256(output[f'ledger-{name}.bundle']).hexdigest()!=r.get('bundle_sha256'):
@@ -80,8 +91,7 @@ def main():
     out=pathlib.Path('ledger-release');out.mkdir()
     for name,b in files.items(): (out/name).write_bytes(b)
     for name in ('original','fork'):
-        expected=json.loads(files[f'ledger-{name}-request.json'])
-        result=json.loads(subprocess.check_output(['target/release/unimatrix','verify','--offline',str(out/f'ledger-{name}.bundle'),'--expect',expected['package']],timeout=30))
+        result=json.loads(subprocess.check_output(['target/release/unimatrix','prepare-check','--offline',str(out/f'ledger-{name}.bundle'),'--request',str(out/f'ledger-{name}-request.json')],timeout=30))
         if result['results']['integrity']!='passed' or result['results']['mathematical']!='not_evaluated':raise ValueError('ledger integrity scope')
     (out/'ledger-provenance.json').write_text(json.dumps({'source':source,'checker_run':run['id'],'artifact':a['id'],'digest':a['digest'],'scope':'exact-source retrieval and integrity; historical checker result, no new mathematical reproduction'},indent=2)+'\n')
     print('UNIMATRIX_LEDGER_DOWNLOAD '+json.dumps({'source':source,'run':run['id'],'artifact':a['id'],'digest':a['digest'],'files':len(files)}))

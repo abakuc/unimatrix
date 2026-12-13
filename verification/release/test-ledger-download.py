@@ -5,8 +5,8 @@ spec=importlib.util.spec_from_file_location('ledger','verification/release/ledge
 source='a'*40;records=[];files={}
 for name in ('original','fork'):
     bundle=('fixture '+name).encode();expected={'package':name};files[f'ledger-{name}.bundle']=bundle;files[f'ledger-{name}-request.json']=json.dumps(expected).encode()
-    records.append({'name':name,'expected':expected,'cleanup':'confirmed','reported_mathematical':'passed','implementation':'not_evaluated','bundle_sha256':hashlib.sha256(bundle).hexdigest()})
-files.update({'ledger-demo.json':json.dumps({'schema':'unimatrix.ledger-release.v1','source':source,'licence':'MIT','independent_operators':0,'records':records}).encode(),'ledger-README.txt':b'fixture','ledger-LICENSE':b'fixture'})
+    records.append({'name':name,'expected':expected,'cleanup':'confirmed','reported_mathematical':'passed','implementation':'not_evaluated','execution_id':'fixture','bundle_sha256':hashlib.sha256(bundle).hexdigest()})
+files.update({'ledger-demo.json':json.dumps({'schema':'unimatrix.ledger-release.v1','source':source,'licence':'MIT','independent_operators':0,'records':records,'run':'1','scope':'fixture'}).encode(),'ledger-README.txt':b'fixture','ledger-LICENSE':b'fixture'})
 def archive(entries,symlink=None):
     out=io.BytesIO()
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
@@ -30,4 +30,5 @@ check('modified-bundle',[(n,b'changed' if n=='ledger-fork.bundle' else b) for n,
 for field,value in [('reported_mathematical','failed'),('implementation','passed'),('cleanup','unconfirmed'),('expected',{'package':'wrong'})]:
     d=json.loads(files['ledger-demo.json']);d['records'][0][field]=value
     check('wrong-'+field,[(n,json.dumps(d).encode() if n=='ledger-demo.json' else b) for n,b in files.items()])
+check('duplicate-json',[(n,b'{\"source\":\"x\",'+b[1:] if n=='ledger-demo.json' else b) for n,b in files.items()])
 print('UNIMATRIX_LEDGER_EXTRACTION '+json.dumps({'source':os.environ['GITHUB_SHA'],'cases':cases,'scope':'curated archive extraction and binding, not mathematical checking'}))
