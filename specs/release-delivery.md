@@ -156,3 +156,18 @@ This same-operator exercise does not establish an independent operator or indepe
 trust-root acquisition. The source checkout and its public root remain trusted inputs.
 Missing public assets or supervisor prerequisites are failures, not passing plans.
 There is no new signing, publication, pricing or public execution authority.
+
+## Native platform baseline
+
+Build both native release executables on Ubuntu 22.04, matching the qualified native
+proof-replay host. Inspect their ELF version requirements and reject missing, private,
+unknown or newer-than-2.35 GLIBC requirements before packaging. Retain the observed
+requirements in the signed native-platform.json asset. This is an ABI bound, not a
+promise that every Linux distribution, kernel, library set or supervisor is supported.
+The public consumer replay remains the end-to-end check of the shipped executable.
+
+Alpha.3 was built on Ubuntu 24.04 and its authenticated binary failed to start on the
+Ubuntu 22.04 consumer with a missing GLIBC_2.39 symbol version. Preserve that failed
+run and the immutable release; do not call it a failed theorem. Corrected binaries
+require a new qualified release, followed by a fresh public consumer execution.
+Bounded original launch diagnostics belong in run logs as well as retained evidence.

@@ -10,6 +10,7 @@ for name in ['ledger-original.bundle','ledger-original-request.json','ledger-for
 copy('target/release/unimatrix','unimatrix-linux-x86_64')
 copy('target/release/unimatrix-registry','unimatrix-registry-linux-x86_64')
 for name in ['unimatrix_wasm.js','unimatrix_wasm_bg.wasm']: copy('release-bindings/'+name,name)
+copy('release-evidence/native-platform.json','native-platform.json')
 copy('verification/release/verify.mjs','verify-release.mjs');copy('LICENSE','LICENSE');copy('Cargo.lock','Cargo.lock')
 save('source.tar',run('git','archive','--format=tar',source))
 save('rustc.txt',run('rustc','-Vv'));save('host-packages.txt',run('dpkg-query','-W','-f=${Package}\t${Version}\t${Architecture}\n'))
