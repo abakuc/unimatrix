@@ -14,8 +14,8 @@ remain byte-identical. No generator is a runtime dependency of Unimatrix.
 
 An independent Python traversal of Cargo's target-filtered resolve graph selects
 the root and transitive non-development edges. Each generated inventory must have
-the same name/version set, the expected root identity and CycloneDX format/version.
-Removed-component and wrong-root mutations must fail those checks. This is a
+the same name/version set, the expected root identity, target and CycloneDX format/version.
+Removed-component, wrong-root and wrong-target mutations must fail those checks. This is a
 consistency check, not a complete independent CycloneDX schema validator, licence
 opinion, vulnerability assessment or proof of the build's contents.
 
