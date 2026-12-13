@@ -32,7 +32,7 @@ has controls but the broader scenario still needs implementation or qualificatio
 | 10 | Attestation for another subject rejected | Report binding, signature and portable vectors |
 | 11 | One operator cannot satisfy multiple operator slots | Provenance-policy duplicate nodes/keys/operators controls; real-world identity remains external |
 | 12 | Incompatible authenticated checkpoints rejected | Witness CLI and native/WASM vectors; persistent gossip absent |
-| 13 | Public package cannot disclose private closure | Public publication disabled; disclosure-closure authorisation unimplemented |
+| 13 | Public package cannot disclose private closure | Public publication disabled; complete supplied-review coverage exists in CLI/WASM; reviewer authentication and current disclosure authority remain unimplemented |
 | 14 | Changed implementation cannot inherit evidence | Exact subject and report binding; automatic requalification scheduling absent |
 | 15 | Compromised key loses policy eligibility | Explicit key revocation/window controls; compromise detection and recovery procedures incomplete |
 | 16 | Revocation changes acceptance without rewriting history | Provenance policy effective-time controls; signed network revocation publication absent |
@@ -59,11 +59,15 @@ has controls but the broader scenario still needs implementation or qualificatio
    [PR 26](https://github.com/abakuc/unimatrix/pull/26) records the campaign, intentional
    panic control, shared-dependency alignment and exact-source receipts. It exercises
    inputs up to 64 KiB, not every protocol maximum or semantic path.
-2. Qualify complete recovery drills and toolchain preservation beyond the
-   [independent operation guide](operations.md). GitHub
+2. Extend the [controlled recovery drill](https://github.com/abakuc/unimatrix/pull/31)
+   beyond an incomplete addressed file and fresh restore/replay into a new store.
+   Power loss, host crashes, independent storage and long-term toolchain preservation
+   remain unqualified. See the [operation guide](operations.md). GitHub
    artifacts expire after 30 days; run URLs and hashes do not preserve the bytes.
-3. Define release signing, provenance, SBOM, third-party notices and independent
-   download verification. Candidate CI binaries are not signed release artifacts.
+3. Define release signing, provenance, host/runtime inventories, third-party notices
+   and independent download verification. [Candidate Cargo inventories](security/candidate-inventory.md)
+   exist but omit native system libraries and external tools. Candidate CI binaries
+   are not signed release artifacts.
 4. Qualify disclosure boundaries before any public registry, replication or external
    publication. Local private file protections do not implement tenant authorisation.
 5. Implement request orchestration and conflict reports before enabling a node
@@ -78,3 +82,6 @@ Independent operator reproduction cannot be inferred from multiple keys, sandbox
 runners or browser engines controlled by one operator. Current demonstrations have
 zero independently established operators. No deployment or public hostile-code
 execution authority follows from a passing model, test, signature or this inventory.
+
+The [integration plan and sequenced backlog](integration-plan.md) describes proposed
+consumer and service increments. Planned controls are not passing evidence.
