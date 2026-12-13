@@ -57,4 +57,16 @@ fuzz_target!(|data: &[u8]| {
     // Includes strict envelope, policy, Merkle and witness dispatch parsers.
     let _ = unimatrix_wasm::verify(data);
     let _ = unimatrix_core::disclosure::assess(&REVIEW_BUNDLE, data);
+    if let Ok(request) = unimatrix_core::jobs::JobRequest::from_json(data) {
+        let parsed = unimatrix_core::jobs::JobRequest::from_json(request.canonical())
+            .expect("job request round-trip");
+        assert_eq!(request.id(), parsed.id());
+    }
+    if let Ok(journal) = unimatrix_core::jobs::Journal::from_json(data) {
+        let bytes = journal.encode().expect("journal encoding");
+        let parsed =
+            unimatrix_core::jobs::Journal::from_json(&bytes).expect("journal replay round-trip");
+        assert_eq!(journal.state(), parsed.state());
+        assert_eq!(journal.request().id(), parsed.request().id());
+    }
 });

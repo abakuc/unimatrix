@@ -1,6 +1,6 @@
 # Release readiness and adversarial coverage
 
-Status: no initial release. This inventory describes implemented boundaries and
+Status: alpha.2 standalone prerelease published; the full initial-release mandate is incomplete. This inventory describes implemented boundaries and
 remaining qualification work. It is not an acceptance policy or a passing receipt.
 Exact source, tool digests, outcomes and retained artifact references belong to each
 PR and its linked runs. Later source changes require applicable requalification.
@@ -24,7 +24,7 @@ has controls but the broader scenario still needs implementation or qualificatio
 | 2 | Unapproved axiom rejected | Checker probe invented-axiom replay |
 | 3 | Weakened registered theorem rejected | Comparator statement mismatch; native replay |
 | 4 | Substituted dependency rejected | Package exact closure, check-input and installation tests; no arbitrary source build service |
-| 5 | Modified published artifact rejected | Bundle tampering and store retrieval revalidation; public publication unimplemented |
+| 5 | Modified published artifact rejected | Bundle tampering and store retrieval revalidation; registry commit/retrieval tamper and policy controls |
 | 6 | Fabricated tests cannot become reproduced evidence | Contribution tests retain submitted classification; general evidence reproduction unimplemented |
 | 7 | Host credentials inaccessible | Sandbox reviewed canary controls; arbitrary hostile source execution is not enabled |
 | 8 | Unrestricted network inaccessible | Sandbox namespace controls and network-disabled replay; no public workers |
@@ -32,7 +32,7 @@ has controls but the broader scenario still needs implementation or qualificatio
 | 10 | Attestation for another subject rejected | Report binding, signature and portable vectors |
 | 11 | One operator cannot satisfy multiple operator slots | Provenance-policy duplicate nodes/keys/operators controls; real-world identity remains external |
 | 12 | Incompatible authenticated checkpoints rejected | Witness CLI and native/WASM vectors; persistent gossip absent |
-| 13 | Public package cannot disclose private closure | Public publication disabled; complete supplied-review coverage exists in CLI/WASM; reviewer authentication and current disclosure authority remain unimplemented |
+| 13 | Public package cannot disclose private closure | Standalone registry requires exact signed publisher intent, complete cleared disclosure closure and current operator policy; enterprise tenant authority is not implemented |
 | 14 | Changed implementation cannot inherit evidence | Exact subject and report binding; automatic requalification scheduling absent |
 | 15 | Compromised key loses policy eligibility | Explicit key revocation/window controls; compromise detection and recovery procedures incomplete |
 | 16 | Revocation changes acceptance without rewriting history | Provenance policy effective-time controls; signed network revocation publication absent |
@@ -40,14 +40,14 @@ has controls but the broader scenario still needs implementation or qualificatio
 | 18 | Verification works without Abakuc | Network-disabled local CLI and native ledger replay with retained tools; no availability guarantee |
 | 19 | Conflicting independent results preserved and surfaced | Authenticated exact-input claim inspection preserves differing outcomes; environment equivalence, network resolution and independently operated nodes unimplemented |
 | 20 | Prohibited cyclic dependencies rejected | Bounded ancestry/closure validation; broader secondary relationship indexes absent |
-| 21 | Duplicate publication does not conflict | Local pin idempotency and no-clobber controls; public publication absent |
+| 21 | Duplicate publication does not conflict | Local pin and registry concurrent duplicate/revoked retry controls |
 | 22 | Interrupted verification retries safely | Supervisor deadline/quiescence controls; durable queue retry orchestration absent |
 | 23 | Malicious dependency build config cannot execute | Source/build execution excluded from native export replay; arbitrary source qualification absent |
 | 24 | AI summary cannot confer proof authority | No AI summary/discovery surface; future UI and agent integration require controls |
 | 25 | Malformed canonical forms rejected | Package, signature, checkpoint and portable parser vectors |
 | 26 | Invalid/oversized bundles rejected | Profile limits, framing, truncation, extra-byte and CLI tests |
 | 27 | Unsupported algorithms rejected | Typed identifiers and portable negative vectors |
-| 28 | Manipulated browser verifier cannot silently establish trust | Artifact hashes recorded; signed release distribution, independent trust-root delivery and tampered-release test incomplete |
+| 28 | Manipulated browser verifier cannot silently establish trust | Artifact hashes recorded; signed release inventories and tampered-release rejection qualified; independent trust-root acquisition remains an operator obligation |
 | 29 | Fork preserves licence metadata | Contribution and complete ledger lineage checks; legal compatibility is not established |
 | 30 | Cached report cannot claim fresh execution | Native receipts require cached=false and distinct execution IDs; general distributed cache absent |
 | 31 | Unsupported translation cannot claim a proof | Aeneas generated-module theorem/axiom checks and fresh-source negative mutation; general evidence admission absent |
@@ -64,10 +64,10 @@ has controls but the broader scenario still needs implementation or qualificatio
    Power loss, host crashes, independent storage and long-term toolchain preservation
    remain unqualified. See the [operation guide](operations.md). GitHub
    artifacts expire after 30 days; run URLs and hashes do not preserve the bytes.
-3. Define release signing, provenance, host/runtime inventories, third-party notices
-   and independent download verification. [Candidate Cargo inventories](security/candidate-inventory.md)
-   exist but omit native system libraries and external tools. Candidate CI binaries
-   are not signed release artifacts.
+3. Published alpha.2 includes signed release inventory, provenance, host/runtime
+   inventories, third-party notices and independent download verification. Candidate
+   binaries remain distinct from signed release artifacts. Continue qualification of
+   reproducibility on independently operated build environments.
 4. Qualify disclosure boundaries before any public registry, replication or external
    publication. Local private file protections do not implement tenant authorisation.
 5. Implement request orchestration and conflict reports before enabling a node
