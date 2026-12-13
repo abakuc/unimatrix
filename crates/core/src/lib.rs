@@ -7,6 +7,7 @@ pub mod checkpoint;
 mod contribution;
 pub mod disclosure;
 mod id;
+pub mod jobs;
 mod lean_plan;
 pub mod log;
 mod manifest;

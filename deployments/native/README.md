@@ -8,8 +8,8 @@ in its filesystem. The service has publisher public keys, never publisher privat
 
 1. Obtain a qualified registry binary and verify its release inventory using an
    independently obtained verifier/root. Install it as a non-writable executable at
-   /usr/local/lib/unimatrix/unimatrix-registry. The current alpha.1 release predates
-   this service; do not mistake that release for a registry build.
+   /usr/local/lib/unimatrix/unimatrix-registry. The signed alpha.2 prerelease includes
+   this binary; alpha.1 predates the registry service.
 2. Create the dedicated `unimatrix` OS user/group and parent /var/lib/unimatrix owned
    by that account with mode 0700. The registry directory must not already exist.
 3. Supply the operator-reviewed publication policy described in

@@ -2,8 +2,8 @@
 
 A network for portable, independently verifiable engineering knowledge.
 
-Status: **Experimental standalone prerelease: [v0.1.0-alpha.1](https://github.com/abakuc/unimatrix/releases/tag/v0.1.0-alpha.1).**
-Includes the Linux CLI, browser cryptographic verifier and signed asset inventory.
+Status: **Experimental standalone prerelease: [v0.1.0-alpha.2](https://github.com/abakuc/unimatrix/releases/tag/v0.1.0-alpha.2).**
+Includes the Linux CLI, standalone registry, browser cryptographic verifier and signed asset inventory.
 Full initial-release and distributed-service criteria remain incomplete.
 Rust and MIT are the implementation decisions. Allium owns behaviour; Bend owns
 formal model verification. Vinculum remains the engineering harness. Unimatrix
@@ -33,9 +33,10 @@ The default CLI operations check bounded portable package integrity. The explici
 requires independently selected tools and inputs. Separate report-signing commands
 authenticate supplied claims without reproducing them.
 Requiring mathematics on the integrity-only command without an explicit runtime
-still fails with `checker_unavailable`. There is no public submission
-endpoint or distributed service. Research and subsequent milestones are not release
-capabilities.
+still fails with `checker_unavailable`. The standalone registry hosts explicitly
+authorised public packages through a bounded loopback HTTP service; it does not
+execute uploads. See [native deployment](deployments/native/README.md). Managed
+public submission and distributed execution remain separate milestones.
 
 Build with the pinned Rust toolchain: `cargo build --release --locked`. Development
 qualification runs on GitHub; ordinary independent consumers can build locally.
@@ -198,3 +199,10 @@ The remote candidate packager includes native/WASM/source assets, dependency not
 and environment inventories. Its signatures use a public test key; they are not
 production releases or new trust roots. An independent Node/OpenSSL verifier is
 provided for separately trusted bootstrap use.
+
+
+The durable-services candidate adds a private operator queue and persisted witness
+anchors. See [queue semantics](specs/durable-verification.md) and
+[witness recovery](specs/durable-witness.md). They are not part of alpha.2. Queue
+recording, signed witness history and mathematical verification remain separate
+claims; use the exact-source qualification linked from the candidate PR.

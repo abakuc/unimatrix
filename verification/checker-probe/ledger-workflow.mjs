@@ -5,6 +5,7 @@ import {resolve,join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
 import {ledgerHistory} from './ledger-history.mjs';
+import {ledgerJobs} from './ledger-jobs.mjs';
 import {ledgerRecovery} from './ledger-recovery.mjs';
 import {foundationalRoots} from './export-roots.mjs';
 if(process.env.GITHUB_ACTIONS!=='true')throw new Error('remote qualification only');
@@ -130,7 +131,8 @@ try {
   if(inspection.inspection.finding!=='no_differing_claims'||inspection.inspection.mathematical.claims.join()!=='passed'||inspection.results.mathematical!=='not_evaluated'||inspection.execution!=='not_performed')throw new Error('inspection inherited native mathematics');
   history=ledgerHistory({cli,demo,keyDir,seed,publicKey,original,final,envelope});
 } finally {rmSync(keyDir,{recursive:true,force:true});}
-const result={history,recovery,source:process.env.GITHUB_SHA,original:original.id,fork:fork.package,extended:extended.id,final:final.id,
+const jobs=await ledgerJobs({cli,demo,final,installation,sandbox,sandboxDigest:sha(readFileSync(sandbox))});
+const result={jobs,history,recovery,source:process.env.GITHUB_SHA,original:original.id,fork:fork.package,extended:extended.id,final:final.id,
   subject,original_bundle_sha256:originalHash,portable_bundle_sha256:sha(readFileSync(exported)),lineage_nodes:4,
   mathematical:'fresh native checks accepted original and extended statements',implementation:'test evidence submitted',
   specification_mapping:'not formally refined',separate_sandbox_executions:3,infrastructure_diversity:'not established',independent_operators:0,cases};

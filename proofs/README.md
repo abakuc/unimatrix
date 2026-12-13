@@ -116,3 +116,14 @@ Registry commit visibility requires current authority, complete records, durable
 staging and preservation of existing content as adapter facts, with four negative
 guards. The projection does not prove filesystem atomicity, fsync, advisory locks,
 HTTP limits or Rust refinement. Those require separate implementation and rig checks.
+
+Persistent witness anchor advancement requires revalidated anchor, consistency,
+exact witness signature and durable recording as adapter facts, with four negative
+guards. It does not prove filesystem crash behavior, signature algorithms, global
+gossip, operator independence or Rust refinement. Reset is a finite projection only.
+
+Job result admission requires lease existence, owner token, current expiry and exact
+attempt binding as adapter facts, with four removed guards. It does not establish
+filesystem leases, supervisor cleanup, bounded retries, worker identity or mathematical
+validity. Those remain implementation/rig obligations. Model reset is not an API
+for rewriting a terminal journal.

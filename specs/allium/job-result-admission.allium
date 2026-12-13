@@ -1,0 +1,46 @@
+-- allium: 3
+enum Flag { no | yes }
+entity JobResultAdmission {
+    leased: Flag
+    owner: Flag
+    current: Flag
+    binding: Flag
+    recorded: Flag
+}
+given { item: JobResultAdmission }
+rule Record {
+    when: Record(leased, owner, current, binding)
+    requires: leased = yes
+    requires: owner = yes
+    requires: current = yes
+    requires: binding = yes
+    ensures: item.leased = leased
+    ensures: item.owner = owner
+    ensures: item.current = current
+    ensures: item.binding = binding
+    ensures: item.recorded = yes
+}
+rule Reset {
+    when: Reset()
+    ensures: item.leased = no
+    ensures: item.owner = no
+    ensures: item.current = no
+    ensures: item.binding = no
+    ensures: item.recorded = no
+}
+invariant RecordedNeedsLeased { item.recorded = no or item.leased = yes }
+invariant RecordedNeedsOwner { item.recorded = no or item.owner = yes }
+invariant RecordedNeedsCurrent { item.recorded = no or item.current = yes }
+invariant RecordedNeedsBinding { item.recorded = no or item.binding = yes }
+surface JobResultAdmissionSurface {
+    facing view: JobResultAdmission
+    exposes:
+        view.leased
+        view.owner
+        view.current
+        view.binding
+        view.recorded
+    provides:
+        Record(leased: Flag, owner: Flag, current: Flag, binding: Flag)
+        Reset()
+}

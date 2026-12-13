@@ -604,5 +604,83 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-persistent-witness",
+    "repo": "unimatrix",
+    "source": "specs/allium/persistent-witness.allium",
+    "initial": "specs/allium/persistent-witness.initial.json",
+    "source_sha256": "sha256:dc8f097d43adc5950802ee1f43948c94a4042042c8a5b609a431b26fb8583b87",
+    "initial_sha256": "sha256:641f25020b5fe6674be5f038a95fd05101b14bcddd61e7bf226eeb9036b62b2d",
+    "required_yes": {
+      "Advance": [
+        "anchor",
+        "consistent",
+        "signed",
+        "durable"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Advance",
+        "remove": "    requires: anchor = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Advance",
+        "remove": "    requires: consistent = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Advance",
+        "remove": "    requires: signed = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Advance",
+        "remove": "    requires: durable = yes\n",
+        "bend_rejects": true
+      }
+    ]
+  },
+  {
+    "name": "unimatrix-job-result-admission",
+    "repo": "unimatrix",
+    "source": "specs/allium/job-result-admission.allium",
+    "initial": "specs/allium/job-result-admission.initial.json",
+    "source_sha256": "sha256:30385ef615e1dc35b55ef56e37e873ea33c8cc9b188c083bf8cfd0229d4427e7",
+    "initial_sha256": "sha256:ee09e37ebd9135bb0798ce2bb78d4c19e34f3c2e08cb5a67903e6281d58c3815",
+    "required_yes": {
+      "Record": [
+        "leased",
+        "owner",
+        "current",
+        "binding"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Record",
+        "remove": "    requires: leased = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: owner = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: current = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]
