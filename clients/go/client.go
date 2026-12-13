@@ -72,6 +72,8 @@ func (c *Client) Close() {
 		c.http.CloseIdleConnections()
 	}
 }
+func asciiEqual(a, b string) bool { return len(a) == len(b) && strings.EqualFold(a, b) }
+
 func target(raw string, loopback bool) (*url.URL, error) {
 	if len(raw) > 8192 {
 		return nil, ErrTarget
@@ -130,7 +132,7 @@ func (c *Client) FetchBundle(ctx context.Context, expected PackageID, rawURL str
 	}
 	types := response.Header.Values("Content-Type")
 	encodings := response.Header.Values("Content-Encoding")
-	if len(types) != 1 || (types[0] != "application/octet-stream" && types[0] != "application/vnd.unimatrix.bundle") || len(encodings) > 1 || (len(encodings) == 1 && encodings[0] != "identity") {
+	if len(types) != 1 || (!asciiEqual(types[0], "application/octet-stream") && !asciiEqual(types[0], "application/vnd.unimatrix.bundle")) || len(encodings) > 1 || (len(encodings) == 1 && !asciiEqual(encodings[0], "identity")) {
 		return UntrustedBundle{}, ErrRepresentation
 	}
 	if response.ContentLength > MaxBundle {

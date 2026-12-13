@@ -183,3 +183,20 @@ func TestPublicHTTPSFixture(t *testing.T) {
 	}
 	t.Log("public HTTPS immutable fixture matched; SDK result remains untrusted transport")
 }
+
+func TestMediaTypeASCIICase(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "APPLICATION/OCTET-STREAM")
+		w.Header().Set("Content-Encoding", "IDENTITY")
+		io.WriteString(w, "untrusted")
+	}))
+	defer server.Close()
+	client := NewClient(true)
+	defer client.Close()
+	if _, e := client.FetchBundle(context.Background(), fixtureID(t), server.URL); e != nil {
+		t.Fatal(e)
+	}
+	if asciiEqual("application/octet-ſtream", "application/octet-stream") {
+		t.Fatal("non-ASCII media token accepted")
+	}
+}
