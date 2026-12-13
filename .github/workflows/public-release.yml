@@ -1,0 +1,69 @@
+name: Public release offline reproduction
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact public prerelease version, for example 0.1.0-alpha.3
+        required: true
+        type: string
+      source:
+        description: Independently selected exact release source commit
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  consumer:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      RELEASE_SOURCE: ${{ inputs.source }}
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Download bounded public assets without credentials
+        run: node verification/release/public-download.mjs
+      - name: Prepare separate tool evidence
+        run: mkdir consumer-tool-evidence
+      - name: Prepare pinned upstream research toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap zstd
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          printf '%s\n' '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  lean.tar.zst' | sha256sum -c -
+          tar --zstd -xf lean.tar.zst
+          rm lean.tar.zst
+      - name: Build checksum-pinned replay sandbox tool
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y meson ninja-build libcap-dev pkg-config
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/bubblewrap.tar.xz" https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz
+          printf '%s  %s\n' '0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d' "$RUNNER_TEMP/bubblewrap.tar.xz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/bubblewrap.tar.xz" -C "$RUNNER_TEMP"
+          meson setup "$RUNNER_TEMP/bwrap-build" "$RUNNER_TEMP/bubblewrap-0.13.1" -Dtests=false -Dman=disabled -Dselinux=disabled
+          ninja -C "$RUNNER_TEMP/bwrap-build" 2>&1 | tee consumer-tool-evidence/bubblewrap-build.log
+          "$RUNNER_TEMP/bwrap-build/bwrap" --version > consumer-tool-evidence/bubblewrap-version.txt
+          cc --version > consumer-tool-evidence/bubblewrap-compiler.txt
+          meson --version > consumer-tool-evidence/bubblewrap-meson.txt
+          sha256sum "$RUNNER_TEMP/bwrap-build/bwrap" > consumer-tool-evidence/bubblewrap-binary.sha256
+      - name: Authenticate release then reproduce both proofs offline
+        env:
+          LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
+          BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
+        run: node verification/release/public-replay.mjs
+      - name: Retain original consumer results and tool digests
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-release-consumer-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            consumer-evidence/
+            consumer-tool-evidence/

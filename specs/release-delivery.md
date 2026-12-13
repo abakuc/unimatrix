@@ -133,3 +133,26 @@ unconditional. A removed common trigger fails implementation conformance; no old
 source receipt or manual-dispatch run substitutes for mandatory main-push evidence.
 This changes scheduling only. Signing authority, protected proof inputs, negative
 controls and release admission requirements are unchanged.
+
+## Public consumer reproduction
+
+A separate disposable runner retrieves a caller-selected exact public version and
+source without GitHub or Abakuc credentials. Transport accepts bounded HTTPS only
+from GitHub release hosts, at most three redirects, 64 assets, 64 MiB per asset and
+128 MiB total. Names must be single safe basenames; duplicate/traversal names,
+wrong source/version, missing/truncated bytes or unsafe redirects fail closed.
+Downloaded metadata remains untrusted until the existing independently obtained
+Node/OpenSSL verifier authenticates the entire inventory with the source-pinned
+production public key. Never execute a verifier supplied by that download.
+
+Only after authentication may the consumer execute the released CLI. It reproduces
+the original and fork proofs using the separately checksum-pinned Lean/Bubblewrap
+tools and existing Linux supervisor with network disabled. Require all seven inputs,
+fresh execution IDs, accepted mathematical results and confirmed cleanup; historical
+release reports cannot satisfy these checks. Retain both original reports and tool
+digests remotely. Implementation/specification correctness remain unevaluated.
+
+This same-operator exercise does not establish an independent operator or independent
+trust-root acquisition. The source checkout and its public root remain trusted inputs.
+Missing public assets or supervisor prerequisites are failures, not passing plans.
+There is no new signing, publication, pricing or public execution authority.

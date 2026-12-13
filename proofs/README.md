@@ -143,3 +143,8 @@ not a filesystem proof, Rust refinement, public redistribution authority or fede
 Release scheduling aligns existing required workflows at the candidate source. The
 finite release model and negative guards are unchanged. Trigger-set comparison and
 removed-path controls are implementation evidence, not a new formal workflow proof.
+
+Public release consumer replay exercises the existing release authentication and
+mathematical-admission contracts. Their finite models and controls are unchanged.
+Transport negatives, original offline consumer reports and cleanup observations are
+separate implementation/rig evidence; one operator's rerun is not operator diversity.
