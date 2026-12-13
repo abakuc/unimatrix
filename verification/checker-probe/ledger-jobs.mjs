@@ -1,7 +1,8 @@
 // Real offline worker qualification; fixture journal edits are explicit crash/fault injection.
 import {readFileSync,writeFileSync,existsSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
-export function ledgerJobs({cli,demo,final,installation,sandbox,sandboxDigest}) {
+import {spawn} from 'node:child_process';
+export async function ledgerJobs({cli,demo,final,installation,sandbox,sandboxDigest}) {
   const queue=join(demo,'queue'),requestFile=join(demo,'job-request.json');
   const request={expected:final.request,lease_seconds:600,max_attempts:3,nonce:'01'.repeat(16),profile:'native_lean_export_v1',schema:'unimatrix.verification-job.v1'};
   const write=()=>writeFileSync(requestFile,JSON.stringify(request));write();
@@ -39,6 +40,22 @@ export function ledgerJobs({cli,demo,final,installation,sandbox,sandboxDigest}) 
   const missing=run('submit-unavailable',['submit',queue,'--bundle',final.bundle,'--request',requestFile]);
   const unavailable=run('unavailable-worker',['work',queue,missing.job,'--installation',join(demo,'absent-installation'),'--sandbox',sandbox,'--sandbox-sha256',sandboxDigest]);
   if(unavailable.execution!=='no_completed_replay'||unavailable.native_exit===0)throw new Error('missing toolchain represented as proof success');
+  request.nonce='05'.repeat(16);write();
+  const raced=run('submit-concurrent',['submit',queue,'--bundle',final.bundle,'--request',requestFile]);
+  const command=['jobs','work',queue,raced.job,'--installation',join(demo,'absent-installation'),'--sandbox',sandbox,'--sandbox-sha256',sandboxDigest];
+  const competitor=()=>new Promise((resolve,reject)=>{
+    const child=spawn('sudo',['unshare','--net','--','runuser','-u','runner','--','timeout','180',process.cwd()+'/target/release/unimatrix',...command],{env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8'},stdio:['ignore','pipe','pipe']});
+    let out='',err='';child.stdout.on('data',b=>{out+=b;if(out.length>65536)child.kill('SIGKILL');});child.stderr.on('data',b=>{err+=b;if(err.length>65536)child.kill('SIGKILL');});
+    child.on('error',reject);child.on('close',exit=>resolve({exit,out,err}));
+  });
+  const attempts=await Promise.all([competitor(),competitor()]);
+  writeFileSync(join(demo,'jobs-concurrent.log'),JSON.stringify(attempts));
+  for(const a of attempts){
+    if(a.exit===0){if(JSON.parse(a.out).state!=='recorded')throw new Error('concurrent worker lost state');}
+    else if(a.exit!==2||!['state_busy','job_not_claimable'].includes(JSON.parse(a.err).error))throw new Error('unexpected concurrent worker failure');
+  }
+  const racedStatus=run('concurrent-status',['status',queue,raced.job]);
+  if(racedStatus.state!=='recorded'||racedStatus.attempt!==1||attempts.filter(a=>a.exit===0&&JSON.parse(a.out).execution==='no_completed_replay').length!==1)throw new Error('multiple owners completed one lease');
   // Retained staging is bounded, never purged to admit new jobs.
   for(let i=0;i<16;i++)mkdirSync(join(queue,'staging',`interrupted-${i}`),{mode:0o700});
   request.nonce='04'.repeat(16);write();

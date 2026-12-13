@@ -131,7 +131,7 @@ try {
   if(inspection.inspection.finding!=='no_differing_claims'||inspection.inspection.mathematical.claims.join()!=='passed'||inspection.results.mathematical!=='not_evaluated'||inspection.execution!=='not_performed')throw new Error('inspection inherited native mathematics');
   history=ledgerHistory({cli,demo,keyDir,seed,publicKey,original,final,envelope});
 } finally {rmSync(keyDir,{recursive:true,force:true});}
-const jobs=ledgerJobs({cli,demo,final,installation,sandbox,sandboxDigest:sha(readFileSync(sandbox))});
+const jobs=await ledgerJobs({cli,demo,final,installation,sandbox,sandboxDigest:sha(readFileSync(sandbox))});
 const result={jobs,history,recovery,source:process.env.GITHUB_SHA,original:original.id,fork:fork.package,extended:extended.id,final:final.id,
   subject,original_bundle_sha256:originalHash,portable_bundle_sha256:sha(readFileSync(exported)),lineage_nodes:4,
   mathematical:'fresh native checks accepted original and extended statements',implementation:'test evidence submitted',

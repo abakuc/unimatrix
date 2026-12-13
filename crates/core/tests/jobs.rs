@@ -166,3 +166,32 @@ fn untrusted_journals_must_replay_every_transition() {
     req["max_attempts"] = json!(4);
     assert!(JobRequest::from_json(&serde_json::to_vec(&req).unwrap()).is_err());
 }
+
+#[test]
+fn recovery_accepts_only_one_valid_extension_of_the_same_request() {
+    let initial = Journal::new(request());
+    let claimed = initial
+        .append(Event::Claim {
+            at: 1,
+            token: token(1),
+        })
+        .unwrap();
+    let cancelled = claimed.append(Event::Cancel { at: 2 }).unwrap();
+    assert!(claimed.extends_one(&initial));
+    assert!(cancelled.extends_one(&claimed));
+    assert!(!cancelled.extends_one(&initial));
+    assert!(!initial.extends_one(&claimed));
+    assert!(!claimed.extends_one(&claimed));
+    let other_claim = initial
+        .append(Event::Claim {
+            at: 1,
+            token: token(2),
+        })
+        .unwrap();
+    assert!(!cancelled.extends_one(&other_claim));
+    let mut different: serde_json::Value = serde_json::from_slice(request().canonical()).unwrap();
+    different["nonce"] = json!("b".repeat(32));
+    let other =
+        Journal::new(JobRequest::from_json(&serde_json::to_vec(&different).unwrap()).unwrap());
+    assert!(!claimed.extends_one(&other));
+}
