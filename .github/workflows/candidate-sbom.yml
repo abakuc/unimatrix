@@ -2,6 +2,13 @@ name: Candidate Cargo inventory
 on:
   push:
     paths:
+      - 'crates/**'
+      - 'clients/go/**'
+      - 'apps/**'
+      - 'Cargo.*'
+      - 'verification/release/**'
+      - 'specs/release-delivery.md'
+      - '.github/workflows/**'
       - '**/Cargo.toml'
       - 'Cargo.lock'
       - 'rust-toolchain.toml'

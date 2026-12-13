@@ -1,0 +1,28 @@
+# Reviewed release controller refresh
+
+Release publication now requires controller
+5c5ffd1cf5bbf02978bd988872d3450ee4c03249, replacing
+ e547f3628bf43893b7fde6fa23aa50ec70242f6a for new release admission.
+This is an explicit release policy pin change, not an independent review claim.
+
+The canonical docs repository merged its assurance-input review while Unimatrix
+qualification was running. Immutable Git comparison found no change in the
+Unimatrix qualification workflow, shared mandatory model manifest, approval policy
+or development procedure. The workflow SHA-256 at both controller commits is
+c66d53b38779b8449429ed05fd0999fc2a5af2bb3e9176e5e6e98be3bdb809b0.
+The shared manifest remains
+c45cf5644c9c81d3dc93d962c001887b03a7ccbd3b65bfea02c96ea63a6684f7.
+
+The controller still checks out evaluator
+f01cced84a206cb1085411bfb3b7c5b16690be53 and requires evaluator SHA-256
+01052514a188b5915c64f06ef776d47fcd68217c8c3ae872bdf9999ff2f8f126.
+Tool/kernel locks, network isolation, required negative controls, source binding,
+model count, original receipt inspection and cleanup confirmation remain required.
+The release seed/root, main-only environment and owner authority are unchanged.
+
+New negative controls reject the previous controller and an unreviewed controller.
+No wildcard or automatic trust of a future docs main revision is introduced.
+Historical published signatures remain verifiable under their original manifests;
+this update does not rewrite previous receipts or turn old evidence into a new run.
+Future source changes require fresh exact-source qualification with the selected
+controller. A later canonical controller change requires another explicit review.

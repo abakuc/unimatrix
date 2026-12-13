@@ -1,0 +1,52 @@
+-- allium: 3
+enum Flag { no | yes }
+entity MirrorPreservation {
+    selection: Flag
+    integrity: Flag
+    binding: Flag
+    bounds: Flag
+    durable: Flag
+    stored: Flag
+}
+given { item: MirrorPreservation }
+rule Preserve {
+    when: Preserve(selection, integrity, binding, bounds, durable)
+    requires: selection = yes
+    requires: integrity = yes
+    requires: binding = yes
+    requires: bounds = yes
+    requires: durable = yes
+    ensures: item.selection = selection
+    ensures: item.integrity = integrity
+    ensures: item.binding = binding
+    ensures: item.bounds = bounds
+    ensures: item.durable = durable
+    ensures: item.stored = yes
+}
+rule Reset {
+    when: Reset()
+    ensures: item.selection = no
+    ensures: item.integrity = no
+    ensures: item.binding = no
+    ensures: item.bounds = no
+    ensures: item.durable = no
+    ensures: item.stored = no
+}
+invariant StoredNeedsSelection { item.stored = no or item.selection = yes }
+invariant StoredNeedsIntegrity { item.stored = no or item.integrity = yes }
+invariant StoredNeedsBinding { item.stored = no or item.binding = yes }
+invariant StoredNeedsBounds { item.stored = no or item.bounds = yes }
+invariant StoredNeedsDurable { item.stored = no or item.durable = yes }
+surface MirrorPreservationSurface {
+    facing view: MirrorPreservation
+    exposes:
+        view.selection
+        view.integrity
+        view.binding
+        view.bounds
+        view.durable
+        view.stored
+    provides:
+        Preserve(selection: Flag, integrity: Flag, binding: Flag, bounds: Flag, durable: Flag)
+        Reset()
+}

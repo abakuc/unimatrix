@@ -139,6 +139,36 @@ fn retrieve(target: Target, expected: PackageId) -> Result<(IntegrityChecked, Ve
     let bundle = IntegrityChecked::decode(&bytes, Some(expected))?;
     Ok((bundle, bytes))
 }
+#[cfg(target_os = "linux")]
+pub(crate) fn validate_target(url: &str, loopback: bool) -> Result<(), Failure> {
+    Target::parse(
+        url,
+        if loopback {
+            NetworkPolicy::LoopbackAllowed
+        } else {
+            NetworkPolicy::HttpsOnly
+        },
+    )
+    .map(|_| ())
+}
+#[cfg(target_os = "linux")]
+pub(crate) fn fetch_checked(
+    url: &str,
+    expected: PackageId,
+    loopback: bool,
+) -> Result<(IntegrityChecked, Vec<u8>), Failure> {
+    retrieve(
+        Target::parse(
+            url,
+            if loopback {
+                NetworkPolicy::LoopbackAllowed
+            } else {
+                NetworkPolicy::HttpsOnly
+            },
+        )?,
+        expected,
+    )
+}
 pub fn run(args: &[&str]) -> Result<String, Failure> {
     let (id, url, output, policy) = match args {
         ["fetch", id, "--url", url, "--output", output] => {

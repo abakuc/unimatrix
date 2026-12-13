@@ -59,8 +59,10 @@ jobs:
           node conformance/witness.mjs 2>&1 | tee evidence/witness.log
           sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" node conformance/durable-witness.mjs 2>&1 | tee evidence/durable-witness.log
           sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" node conformance/durable-log.mjs 2>&1 | tee evidence/durable-log.log
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u runner -- env GITHUB_SHA="$1" node conformance/mirror.mjs' -- "$GITHUB_SHA" 2>&1 | tee evidence/mirror.log
           node conformance/log.mjs 2>&1 | tee evidence/local-log.log
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u runner -- env GITHUB_SHA="$1" node conformance/retrieval.mjs loopback' -- "$GITHUB_SHA" 2>&1 | tee evidence/retrieval-loopback.log
+          sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" node conformance/release-triggers.mjs 2>&1 | tee evidence/release-triggers.log
           sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" node conformance/release-admission.mjs 2>&1 | tee evidence/release-admission.log
           sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" python3 conformance/release-extraction.py 2>&1 | tee evidence/release-extraction.log
           sha256sum target/release/unimatrix > evidence/binary.sha256

@@ -2,7 +2,7 @@
 
 A network for portable, independently verifiable engineering knowledge.
 
-Status: **Experimental standalone prerelease: [v0.1.0-alpha.2](https://github.com/abakuc/unimatrix/releases/tag/v0.1.0-alpha.2).**
+Status: **Experimental standalone [prereleases are available](https://github.com/abakuc/unimatrix/releases).**
 Includes the Linux CLI, standalone registry, browser cryptographic verifier and signed asset inventory.
 Full initial-release and distributed-service criteria remain incomplete.
 Rust and MIT are the implementation decisions. Allium owns behaviour; Bend owns
@@ -206,3 +206,12 @@ anchors. See [queue semantics](specs/durable-verification.md) and
 [witness recovery](specs/durable-witness.md). They are not part of alpha.2. Queue
 recording, signed witness history and mathematical verification remain separate
 claims; use the exact-source qualification linked from the candidate PR.
+
+
+Selected pull preservation is available through `mirror init`, `mirror sync`,
+`mirror status` and `mirror export`; see [the mirror contract](specs/selective-mirroring.md).
+It preserves full portable dependency closures in private storage and revalidates
+cached bytes, without public redistribution or mathematical execution. The optional
+[Go transport client](clients/go/README.md) returns explicitly untrusted bytes for
+existing-language consumers. Neither interface establishes full federation or a
+Vinculum/Holodeck integration. Consult the exact release inventory for shipped assets.

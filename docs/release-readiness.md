@@ -1,6 +1,6 @@
 # Release readiness and adversarial coverage
 
-Status: alpha.2 standalone prerelease published; the full initial-release mandate is incomplete. This inventory describes implemented boundaries and
+Status: experimental standalone prereleases published; the full initial-release mandate is incomplete. This inventory describes implemented boundaries and
 remaining qualification work. It is not an acceptance policy or a passing receipt.
 Exact source, tool digests, outcomes and retained artifact references belong to each
 PR and its linked runs. Later source changes require applicable requalification.
@@ -31,7 +31,7 @@ has controls but the broader scenario still needs implementation or qualificatio
 | 9 | Memory exhaustion classified as resource failure | Aggregate OOM event and cleanup controls; not mathematical failure |
 | 10 | Attestation for another subject rejected | Report binding, signature and portable vectors |
 | 11 | One operator cannot satisfy multiple operator slots | Provenance-policy duplicate nodes/keys/operators controls; real-world identity remains external |
-| 12 | Incompatible authenticated checkpoints rejected | Witness CLI and native/WASM vectors; persistent gossip absent |
+| 12 | Incompatible authenticated checkpoints rejected | Persistent witness anchors, conflict retention and native/WASM vectors; network gossip absent |
 | 13 | Public package cannot disclose private closure | Standalone registry requires exact signed publisher intent, complete cleared disclosure closure and current operator policy; enterprise tenant authority is not implemented |
 | 14 | Changed implementation cannot inherit evidence | Exact subject and report binding; automatic requalification scheduling absent |
 | 15 | Compromised key loses policy eligibility | Explicit key revocation/window controls; compromise detection and recovery procedures incomplete |
@@ -41,7 +41,7 @@ has controls but the broader scenario still needs implementation or qualificatio
 | 19 | Conflicting independent results preserved and surfaced | Authenticated exact-input claim inspection preserves differing outcomes; environment equivalence, network resolution and independently operated nodes unimplemented |
 | 20 | Prohibited cyclic dependencies rejected | Bounded ancestry/closure validation; broader secondary relationship indexes absent |
 | 21 | Duplicate publication does not conflict | Local pin and registry concurrent duplicate/revoked retry controls |
-| 22 | Interrupted verification retries safely | Supervisor deadline/quiescence controls; durable queue retry orchestration absent |
+| 22 | Interrupted verification retries safely | Private durable queue leases, retry/record ownership and controlled recovery; remote scheduling and host-reboot reconciliation remain unqualified |
 | 23 | Malicious dependency build config cannot execute | Source/build execution excluded from native export replay; arbitrary source qualification absent |
 | 24 | AI summary cannot confer proof authority | No AI summary/discovery surface; future UI and agent integration require controls |
 | 25 | Malformed canonical forms rejected | Package, signature, checkpoint and portable parser vectors |
@@ -68,13 +68,14 @@ has controls but the broader scenario still needs implementation or qualificatio
    inventories, third-party notices and independent download verification. Candidate
    binaries remain distinct from signed release artifacts. Continue qualification of
    reproducibility on independently operated build environments.
-4. Qualify disclosure boundaries before any public registry, replication or external
-   publication. Local private file protections do not implement tenant authorisation.
-5. Implement request orchestration and conflict reports before enabling a node
-   service; qualify its isolation and retries separately from the local adapter.
-6. Implement registry interoperability, selective dependency preservation and recovery
-   before claiming federation. Local snapshots are not a multiwriter transparency
-   service; offline pair witnessing is not gossip or durable witness observation.
+4. Preserve qualified publisher-intent and disclosure closure checks while adding
+   enterprise tenant authority. Private mirrors never grant public redistribution.
+5. Add authenticated remote request admission and scheduling around the private
+   durable queue. Existing report conflict inspection does not establish network
+   conflict resolution or actual independent operators.
+6. Extend selected mirror preservation with peer discovery, attestation exchange
+   and explicit republication authority before claiming full federation. Persisted
+   local logs/witness anchors are not network log services or gossip.
 7. Resolve integration ownership through the shared contracts before changing existing
    ecosystem components. Standalone verification must remain independent of them.
 
