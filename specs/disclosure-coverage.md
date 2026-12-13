@@ -12,6 +12,9 @@ and every embedded object, including all parent manifests and their dependencies
 Every decision initially reads unreviewed. The inventory contains potentially
 sensitive identifiers; keep it inside the same disclosure boundary as the package.
 No artifact payloads are copied into the template. Existing files are refused.
+The initial private template-output adapter supports Linux only; other platforms
+fail before reading the bundle or creating a file. Operator-controlled, quiescent
+directory ancestors remain an assumption. The pure coverage checker has no host I/O.
 
 `disclosure check --offline BUNDLE --expect PACKAGE_ID --review REVIEW` revalidates
 the bundle and parses strict bounded review JSON. Schema is

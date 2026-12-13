@@ -11,6 +11,12 @@ fn bundle(path: &str, expected: &str) -> Result<IntegrityChecked, Failure> {
     )?)
 }
 pub fn inventory(path: &str, expected: &str, output: &str) -> Result<String, Failure> {
+    if !cfg!(target_os = "linux") {
+        return Err(Failure {
+            code: "private_output_unsupported",
+            exit: 3,
+        });
+    }
     let checked = bundle(path, expected)?;
     crate::signatures::create(output, &disclosure::inventory(&checked)?)?;
     Ok(
