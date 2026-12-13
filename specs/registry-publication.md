@@ -101,3 +101,17 @@ Axum 0.8.8 (upstream workspace MSRV 1.78), Tokio 1.49.0 (MSRV 1.71) and spdx 0.1
 (MSRV 1.65) are proposed exact pins, subject to remote Rust 1.85.1, dependency and
 licence qualification. HTTP/runtime dependencies must remain outside core/attestation;
 only the deterministic SPDX expression parser belongs to policy evaluation.
+
+## Local preparation commands
+
+`publication policy POLICY_JSON` validates and reports the canonical policy ID.
+`publication sign INTENT_JSON --key SEED_FILE --output NEW_ENVELOPE` signs the
+explicit rights assertion using the existing private Linux seed and no-clobber output
+controls. It does not assess rights, publish, or check the associated bundle.
+`publication check --offline BUNDLE --expect PACKAGE_ID --review REVIEW_JSON
+--intent ENVELOPE --public-key KEY_FILE --policy POLICY_JSON --at UNIX_SECONDS`
+checks the complete packet against explicit caller-selected trust and time inputs.
+The raw public key is 32 bytes. Passing preflight is never a persisted authorisation
+token: the destination must recheck its own current authority before commit.
+These commands execute no network operation or checker. Malformed or rejected
+packets exit 2, unsupported signing platforms 3, I/O failures 4.
