@@ -35,6 +35,7 @@ for(const [name,solution] of Object.entries(variants)){
   const path=join(out,`${name}-${module}.export`),fd=openSync(path,'wx',0o600);
   try{offline(name+'-export-'+module,lake,['env','leanexport',module,'--',...names,...foundationalRoots],{cwd:dir,fd});}finally{closeSync(fd);}
   exports[name+'-'+module]=readFileSync(path);
+  console.log('CONVERGENCE_EXPORT '+JSON.stringify({variant:name,module,bytes:exports[name+'-'+module].length}));
  }
 }
 const objects=join(root,'transport-objects');
