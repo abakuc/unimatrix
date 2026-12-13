@@ -6,6 +6,13 @@ import {spawnSync} from 'node:child_process';
 const temp=mkdtempSync(join(tmpdir(),'unimatrix-disclosure-')),binary=resolve('target/release/unimatrix');
 const original=resolve('conformance/retrieval.umxb'),parent=readFileSync('conformance/retrieval.expected','utf8').trim();
 const cases=[];
+// Independently read the public fixture's framed object table, not Rust's inventory.
+function fixtureObjects(bytes){
+ let at=6;const manifestLength=bytes.readUInt32BE(at);at+=4+manifestLength;
+ const count=bytes.readUInt16BE(at);at+=2;const ids=[];
+ for(let i=0;i<count;i++){const size=bytes.readUInt16BE(at);at+=2;ids.push(bytes.subarray(at,at+size).toString('utf8'));at+=size;const payload=bytes.readUInt32BE(at);at+=4+payload;}
+ if(at!==bytes.length)throw new Error('fixture framing mismatch');return ids;
+}
 function cli(name,args,exit=0,error=null){
  const r=spawnSync('sudo',['unshare','--net','--','runuser','-u','runner','--',binary,...args],{env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8'},encoding:'utf8',timeout:30000,maxBuffer:1048576});
  if(r.status!==exit||(error&&JSON.parse(r.stderr).error!==error))throw new Error(`${name}: ${r.status} ${r.stderr}`);
@@ -18,6 +25,8 @@ try {
  if((statSync(review).mode&0o777)!==0o600)throw new Error('review not private');
  const initial=readFileSync(review),document=JSON.parse(initial);
  if(document.package!==childId||document.records.some(r=>r.decision!=='unreviewed')||!document.records.some(r=>r.object===parent)||!document.records.some(r=>r.object===childId))throw new Error('unsafe inventory default or omitted root');
+ const expectedObjects=[...new Set([...fixtureObjects(readFileSync(original)),parent,childId])].sort();
+ if(JSON.stringify(document.records.map(r=>r.object).sort())!==JSON.stringify(expectedObjects))throw new Error('inventory omitted or introduced an object');
  cli('inventory-no-clobber',['disclosure','inventory','--offline',child,'--expect',childId,'--output',review],4,'local_io');
  if(!readFileSync(review).equals(initial))throw new Error('inventory overwritten');
  function check(name,value,exit,finding,error=null){
