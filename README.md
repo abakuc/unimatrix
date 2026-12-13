@@ -2,7 +2,9 @@
 
 A network for portable, independently verifiable engineering knowledge.
 
-Status: **Local package integrity and experimental offline Lean replay; no release yet.**
+Status: **Experimental standalone prerelease: [v0.1.0-alpha.1](https://github.com/abakuc/unimatrix/releases/tag/v0.1.0-alpha.1).**
+Includes the Linux CLI, browser cryptographic verifier and signed asset inventory.
+Full initial-release and distributed-service criteria remain incomplete.
 Rust and MIT are the implementation decisions. Allium owns behaviour; Bend owns
 formal model verification. Vinculum remains the engineering harness. Unimatrix
 will not require an Abakuc account or service to verify a retained package.

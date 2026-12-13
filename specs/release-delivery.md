@@ -92,3 +92,11 @@ mirror or a guarantee of indefinite GitHub availability. Offline consumers requi
 no GitHub account once files, trusted keys and required toolchains are retained.
 The finite publication model requires owner authority, qualified packet and checked
 assets before publication. It does not prove GitHub authentication or API behavior.
+
+Draft discovery must use the authenticated release listing and immutable numeric
+release ID, because a tag lookup may not resolve an unpublished draft. Require a
+unique tag and exact source, draft and prerelease flags before digest comparison.
+A coordinator may recover an already uploaded exact draft after checking its signed
+inventory against the original signing receipt and every GitHub asset digest/size.
+Recovery must not upload replacements, change the source, or omit qualification.
+Keep the failed workflow visible; manual recovery is not a successful workflow run.

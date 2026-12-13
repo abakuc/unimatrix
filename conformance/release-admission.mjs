@@ -50,13 +50,19 @@ try {
  const paths=['promotion/extracted/release-candidate/assets/fixture','promotion/extracted/release-candidate/assets/qualification.json','promotion/release.json','promotion/release.dsse.json','promotion/release-public-key'];
  const listing=paths.map(p=>{const b=readFileSync(join(root,p));return {name:p.split('/').pop(),size:b.length,digest:digest(b)};});
  env.PATH=root+':'+process.env.PATH;env.FIXTURE=join(root,'api.json');env.CALLS=join(root,'calls.jsonl');
- writeFileSync(join(root,'gh'),`#!/usr/bin/env python3\nimport json,os,sys\nwith open(os.environ['CALLS'],'a') as out: out.write(json.dumps(sys.argv[1:])+'\\n')\nif sys.argv[1]=='api':\n p=sys.argv[2]\n print(json.dumps(json.load(open(os.environ['FIXTURE'])) if '/releases/tags/' in p else []))\n`,{mode:0o700});
- for(const corrupt of [true,false]){
-  const uploaded=structuredClone(listing);if(corrupt)uploaded[0].digest='sha256:'+'0'.repeat(64);
-  writeFileSync(env.FIXTURE,JSON.stringify({assets:uploaded,html_url:'https://example.invalid/test-only'}));writeFileSync(env.CALLS,'');
+ writeFileSync(join(root,'gh'),`#!/usr/bin/env python3\nimport json,os,sys\nwith open(os.environ['CALLS'],'a') as out: out.write(json.dumps(sys.argv[1:])+'\\n')\nif sys.argv[1]=='api':\n p=sys.argv[2]\n f=json.load(open(os.environ['FIXTURE']))\n if '/releases/tags/' in p: sys.exit(1)\n if p.endswith('/releases/42'): print(json.dumps(f))\n elif '/releases?' in p: print(json.dumps([f] if any(json.loads(l)[:2]==['release','create'] for l in open(os.environ['CALLS'])) else []))\n else: print('[]')\n`,{mode:0o700});
+ for(const fault of ['digest','source','tag','draft','prerelease',null]){
+  const corrupt=fault!==null;
+  const uploaded=structuredClone(listing);if(fault==='digest')uploaded[0].digest='sha256:'+'0'.repeat(64);
+  const response={id:42,tag_name:'v0.1.0-alpha.1',target_commitish:source,draft:true,prerelease:true,assets:uploaded,html_url:'https://example.invalid/test-only'};
+  if(fault==='source')response.target_commitish='b'.repeat(40);
+  if(fault==='tag')response.tag_name='v0.1.0-alpha.2';
+  if(fault==='draft')response.draft=false;
+  if(fault==='prerelease')response.prerelease=false;
+  writeFileSync(env.FIXTURE,JSON.stringify(response));writeFileSync(env.CALLS,'');
   const r=spawnSync('node',[script,'publish'],{cwd:root,env,encoding:'utf8',timeout:10000});if(r.status!==(corrupt?1:0))throw new Error(r.stderr);
   const calls=readFileSync(env.CALLS,'utf8').trim().split('\n').map(JSON.parse),published=calls.some(c=>c[0]==='release'&&c[1]==='edit'&&c.includes('--draft=false'));
-  if(published===corrupt)throw new Error('draft publication gate bypassed');cases.push({name:corrupt?'mismatched-upload-keeps-draft':'verified-upload-publishes-through-fake-api',matched:true});
+  if(published===corrupt)throw new Error('draft publication gate bypassed');cases.push({name:corrupt?'mismatched-'+fault+'-keeps-draft':'verified-upload-publishes-through-id-when-tag-lookup-unavailable',matched:true});
  }
 }finally{rmSync(root,{recursive:true,force:true});}
 mkdirSync('evidence',{recursive:true});const result={source:process.env.GITHUB_SHA,cases,scope:'simulated owner packet admission controls; not protected proof or production publication'};writeFileSync('evidence/release-admission.json',JSON.stringify(result,null,2)+'\n');console.log('UNIMATRIX_RELEASE_ADMISSION_CONTROLS '+JSON.stringify(result));
