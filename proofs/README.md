@@ -127,3 +127,7 @@ attempt binding as adapter facts, with four removed guards. It does not establis
 filesystem leases, supervisor cleanup, bounded retries, worker identity or mathematical
 validity. Those remain implementation/rig obligations. Model reset is not an API
 for rewriting a terminal journal.
+
+Persistent local log commit adds prefix, parent binding, limits and durability
+admission assumptions with four removed-guard controls. These are finite adapter
+assumptions, not proof of disk behavior, Rust refinement or honest operators.

@@ -57,6 +57,7 @@ jobs:
           node conformance/merkle.mjs 2>&1 | tee evidence/merkle.log
           node conformance/witness.mjs 2>&1 | tee evidence/witness.log
           sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" node conformance/durable-witness.mjs 2>&1 | tee evidence/durable-witness.log
+          sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" node conformance/durable-log.mjs 2>&1 | tee evidence/durable-log.log
           node conformance/log.mjs 2>&1 | tee evidence/local-log.log
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u runner -- env GITHUB_SHA="$1" node conformance/retrieval.mjs loopback' -- "$GITHUB_SHA" 2>&1 | tee evidence/retrieval-loopback.log
           sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" node conformance/release-admission.mjs 2>&1 | tee evidence/release-admission.log

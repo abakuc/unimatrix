@@ -1,0 +1,46 @@
+-- allium: 3
+enum Flag { no | yes }
+entity PersistentLog {
+    prefix: Flag
+    binding: Flag
+    limits: Flag
+    durable: Flag
+    recorded: Flag
+}
+given { item: PersistentLog }
+rule Record {
+    when: Record(prefix, binding, limits, durable)
+    requires: prefix = yes
+    requires: binding = yes
+    requires: limits = yes
+    requires: durable = yes
+    ensures: item.prefix = prefix
+    ensures: item.binding = binding
+    ensures: item.limits = limits
+    ensures: item.durable = durable
+    ensures: item.recorded = yes
+}
+rule Reset {
+    when: Reset()
+    ensures: item.prefix = no
+    ensures: item.binding = no
+    ensures: item.limits = no
+    ensures: item.durable = no
+    ensures: item.recorded = no
+}
+invariant RecordNeedsPrefix { item.recorded = no or item.prefix = yes }
+invariant RecordNeedsBinding { item.recorded = no or item.binding = yes }
+invariant RecordNeedsLimits { item.recorded = no or item.limits = yes }
+invariant RecordNeedsDurable { item.recorded = no or item.durable = yes }
+surface PersistentLogSurface {
+    facing view: PersistentLog
+    exposes:
+        view.prefix
+        view.binding
+        view.limits
+        view.durable
+        view.recorded
+    provides:
+        Record(prefix: Flag, binding: Flag, limits: Flag, durable: Flag)
+        Reset()
+}

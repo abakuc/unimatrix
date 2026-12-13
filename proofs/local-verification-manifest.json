@@ -682,5 +682,44 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-persistent-log",
+    "repo": "unimatrix",
+    "source": "specs/allium/persistent-log.allium",
+    "initial": "specs/allium/persistent-log.initial.json",
+    "source_sha256": "sha256:b701997c246afa23eab743e9ac2ef5ed609eeec6ac421132bb536a241003e530",
+    "initial_sha256": "sha256:769676e0d122a7b1455a1a769a22e6e2dc75aef04d693b29cc107a3426f527e0",
+    "required_yes": {
+      "Record": [
+        "prefix",
+        "binding",
+        "limits",
+        "durable"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Record",
+        "remove": "    requires: prefix = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: limits = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: durable = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]
