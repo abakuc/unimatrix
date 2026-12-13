@@ -42,6 +42,18 @@ fuzz_target!(|data: &[u8]| {
             parsed.id().expect("release identity")
         );
     }
+    if let Ok(policy) = unimatrix_attestation::publication::PublicationPolicy::from_json(data) {
+        let parsed =
+            unimatrix_attestation::publication::PublicationPolicy::from_json(policy.canonical())
+                .expect("publication policy round-trip");
+        assert_eq!(policy.id(), parsed.id());
+    }
+    if let Ok(intent) = unimatrix_attestation::publication::PublicationIntent::from_json(data) {
+        let parsed =
+            unimatrix_attestation::publication::PublicationIntent::from_json(intent.canonical())
+                .expect("publication intent round-trip");
+        assert_eq!(intent.id(), parsed.id());
+    }
     // Includes strict envelope, policy, Merkle and witness dispatch parsers.
     let _ = unimatrix_wasm::verify(data);
     let _ = unimatrix_core::disclosure::assess(&REVIEW_BUNDLE, data);

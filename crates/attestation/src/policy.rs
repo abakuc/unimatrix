@@ -13,7 +13,9 @@ const SCHEMA: &str = "unimatrix.report-provenance-policy.v1";
 pub struct PublicKey([u8; 32]);
 impl PublicKey {
     pub fn parse(value: &str) -> Result<Self, Error> {
-        let bytes = identifier(value, "ed25519:")?;
+        Self::from_bytes(identifier(value, "ed25519:")?)
+    }
+    pub fn from_bytes(bytes: [u8; 32]) -> Result<Self, Error> {
         let key = VerifyingKey::from_bytes(&bytes).map_err(|_| Error("invalid_public_key"))?;
         if key.is_weak() {
             return Err(Error("weak_public_key"));

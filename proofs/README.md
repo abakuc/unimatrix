@@ -104,3 +104,15 @@ The optional release publication adapter additionally requires owner authority, 
 qualified exact packet and checked assets. Three removed guards must fail. GitHub
 authentication/API behavior and original private receipt provenance remain adapter
 assumptions. Reset is a model projection, not permission to erase a release.
+
+Standalone publication admission requires publisher authority, exact intent binding,
+full disclosure coverage, approved licensing and current validity as adapter facts.
+Five removed guards must fail. This finite model does not establish signatures,
+legal rights, real disclosure correctness, atomic storage or Rust refinement.
+Readiness is not publication and never admits mathematics. Reset only serves the
+finite projection, not revocation of historical publication records.
+
+Registry commit visibility requires current authority, complete records, durable
+staging and preservation of existing content as adapter facts, with four negative
+guards. The projection does not prove filesystem atomicity, fsync, advisory locks,
+HTTP limits or Rust refinement. Those require separate implementation and rig checks.

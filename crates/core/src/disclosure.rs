@@ -66,6 +66,11 @@ pub struct Assessment {
     restricted: usize,
     unreviewed: usize,
 }
+impl Assessment {
+    pub fn review_id(&self) -> EvidenceId {
+        self.review
+    }
+}
 pub fn assess(bundle: &IntegrityChecked, bytes: &[u8]) -> Result<Assessment, Error> {
     if bytes.len() > MAX_REVIEW {
         return Err(Error("disclosure_review_limit"));
