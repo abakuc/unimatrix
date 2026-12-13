@@ -643,5 +643,44 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-job-result-admission",
+    "repo": "unimatrix",
+    "source": "specs/allium/job-result-admission.allium",
+    "initial": "specs/allium/job-result-admission.initial.json",
+    "source_sha256": "sha256:30385ef615e1dc35b55ef56e37e873ea33c8cc9b188c083bf8cfd0229d4427e7",
+    "initial_sha256": "sha256:ee09e37ebd9135bb0798ce2bb78d4c19e34f3c2e08cb5a67903e6281d58c3815",
+    "required_yes": {
+      "Record": [
+        "leased",
+        "owner",
+        "current",
+        "binding"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Record",
+        "remove": "    requires: leased = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: owner = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: current = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Record",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]
