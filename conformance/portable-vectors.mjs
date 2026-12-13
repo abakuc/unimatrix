@@ -25,6 +25,31 @@ export function vectors() {
  const tampered=Buffer.from(bundle);tampered[tampered.length-1]^=1;
  add('bundle-tampered',{operation:'bundle',bundle_base64:b64(tampered),expected:packageId},{status:'rejected',error:'object_digest_mismatch'});
  add('bundle-trailing',{operation:'bundle',bundle_base64:b64(Buffer.concat([bundle,Buffer.from([0])])),expected:packageId},{status:'rejected',error:'trailing_bytes'});
+ // Construct a fork and its complete review independently of the Rust implementation.
+ const childManifest={...manifest,name:'portable disclosure fork',parents:[packageId]};
+ const childBytes=Buffer.from(JSON.stringify(childManifest)),childId=id('package',childBytes);
+ const childObjects=[...objects,[packageId,mb]].sort((a,b)=>a[0]<b[0]?-1:1);
+ const childBundle=Buffer.concat([Buffer.from('UMXB\0\x01'),u32(childBytes.length),childBytes,u16(childObjects.length),...childObjects.flatMap(([key,value])=>[u16(key.length),Buffer.from(key),u32(value.length),value])]);
+ const review={package:childId,records:[childId,...childObjects.map(([key])=>key)].sort().map(object=>({object,decision:'cleared'})),schema:'unimatrix.disclosure-review.v1'};
+ const disclosureRequest={operation:'disclosure',bundle_base64:b64(childBundle),expected:childId,review:JSON.stringify(review)};
+ const limits={reviewer_authentication:'not_evaluated',authorisation:'not_evaluated',licensing_rights:'not_evaluated',publication:'not_performed'};
+ const assessment={status:'checked',...limits,package:childId,object_count:review.records.length,restricted:0,unreviewed:0,finding:'no_restrictions_reported',review:id('evidence',Buffer.from(JSON.stringify(review)))};
+ add('disclosure-cleared-coverage',disclosureRequest,assessment);
+ add('disclosure-normalized-review',{...disclosureRequest,review:JSON.stringify({schema:review.schema,records:review.records.map(r=>({decision:r.decision,object:r.object})),package:childId},null,2)},assessment);
+ const changed=records=>({...disclosureRequest,review:JSON.stringify({...review,records})});
+ add('disclosure-unreviewed',changed(review.records.map(r=>({...r,decision:'unreviewed'}))),{status:'checked',...limits,finding:'review_incomplete',unreviewed:review.records.length,restricted:0});
+ add('disclosure-restricted-parent',changed(review.records.map(r=>({...r,decision:r.object===packageId?'restricted':'cleared'}))),{status:'checked',...limits,finding:'restrictions_reported',restricted:1,unreviewed:0});
+ add('disclosure-omitted-parent',changed(review.records.filter(r=>r.object!==packageId)),{status:'rejected',error:'disclosure_closure_mismatch'});
+ add('disclosure-extra-object',changed([...review.records,{object:id('evidence',Buffer.from('unrelated')),decision:'cleared'}].sort((a,b)=>a.object<b.object?-1:1)),{status:'rejected',error:'disclosure_closure_mismatch'});
+ add('disclosure-duplicate-object',changed([review.records[0],...review.records]),{status:'rejected',error:'disclosure_records_not_unique_sorted'});
+ add('disclosure-stale-review',{...disclosureRequest,review:JSON.stringify({...review,package:packageId})},{status:'rejected',error:'disclosure_package_mismatch'});
+ add('disclosure-wrong-selected-package',{...disclosureRequest,expected:packageId},{status:'rejected',error:'package_mismatch'});
+ add('disclosure-unknown-decision',changed(review.records.map(r=>({...r,decision:'approved'}))),{status:'rejected',error:'invalid_disclosure_review'});
+ add('disclosure-duplicate-field',{...disclosureRequest,review:'{"package":'+JSON.stringify(childId)+','+JSON.stringify(review).slice(1)},{status:'rejected',error:'invalid_disclosure_review'});
+ add('disclosure-unknown-field',{...disclosureRequest,review:JSON.stringify({...review,authorised:true})},{status:'rejected',error:'invalid_disclosure_review'});
+ add('disclosure-oversized-review',{...disclosureRequest,review:' '.repeat(65537)},{status:'rejected',error:'disclosure_review_limit'});
+ const brokenChild=Buffer.from(childBundle);brokenChild[brokenChild.length-1]^=1;
+ add('disclosure-cleared-cannot-bypass-integrity',{...disclosureRequest,bundle_base64:b64(brokenChild)},{status:'rejected',error:'object_digest_mismatch'});
  const type='application/vnd.unimatrix.native-lean-replay.v1+json';
  const reports=[1,2,3].map(i=>{
   const key=createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),Buffer.alloc(32,i)]),format:'der',type:'pkcs8'});
