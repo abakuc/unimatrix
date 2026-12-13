@@ -71,7 +71,7 @@ theorem future_version_counterexample :
       {version := 2, payload := 2} ≠ {version := 1, payload := 1} := by
   intro equal
   have impossible := congrArg Snapshot.version equal
-  exact Nat.noConfusion impossible
+  exact Nat.noConfusion (Nat.succ.inj impossible)
 
 -- A final snapshot is actually delivered; all following messages are compatible.
 -- This finite-trace result assumes delivery, it does not prove network fairness.
