@@ -1,12 +1,15 @@
 package unimatrix
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -147,4 +150,36 @@ func TestCancellationAndTLSFailure(t *testing.T) {
 	if _, e := client.FetchBundle(context.Background(), fixtureID(t), tls.URL); !errors.Is(e, ErrTransport) {
 		t.Fatal("untrusted TLS accepted", e)
 	}
+}
+
+func TestPublicHTTPSFixture(t *testing.T) {
+	revision := os.Getenv("UNIMATRIX_HTTPS_REVISION")
+	if revision == "" {
+		t.Skip("separate explicit public HTTPS qualification")
+	}
+	if !regexp.MustCompile(`^[a-f0-9]{40}$`).MatchString(revision) {
+		t.Fatal("invalid fixture revision")
+	}
+	raw, err := os.ReadFile("../../conformance/retrieval.expected")
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := ParsePackageID(strings.TrimSpace(string(raw)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected, err := os.ReadFile("../../conformance/retrieval.umxb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := NewClient(false)
+	defer client.Close()
+	result, err := client.FetchBundle(context.Background(), id, "https://raw.githubusercontent.com/abakuc/unimatrix/"+revision+"/conformance/retrieval.umxb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Expected() != id || !bytes.Equal(expected, result.Bytes()) {
+		t.Fatal("HTTPS fixture substitution")
+	}
+	t.Log("public HTTPS immutable fixture matched; SDK result remains untrusted transport")
 }
