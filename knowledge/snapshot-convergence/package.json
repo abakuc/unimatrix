@@ -1,0 +1,34 @@
+{
+  "schema": "unimatrix.knowledge-source.v1",
+  "name": "snapshot.conditional-convergence",
+  "version": "0.1.0",
+  "catalogue_slug": "snapshot-convergence",
+  "package": "umx:1:package:sha256:8f1fb9f44b46f874800920faf9d7b81ace375c1e44e4a7f6b745490ad869b8ca",
+  "release": "https://github.com/abakuc/unimatrix/releases/tag/knowledge-snapshot-convergence-v0.1.0",
+  "publication_source": "9c74a25fb18d9e8bbbb6ac4471687e018f8713f5",
+  "inventory_sha256": "8660b25f6ba337a41c2a7ebcb86576849afdcffc1f6ee8e43e54d10f40b688dd",
+  "source_files": {
+    "Snapshot.lean": "f56e73c45fdc0ce8b91864d0b712e2e7f0709fae783765456f3482ba18acff98",
+    "snapshot.allium": "2ca124a91308c5a22b8298c7d918a2120f5ce7e66c8f7da744cd0106d5902c9c",
+    "snapshot.initial.json": "a542ce288cc641b1abe892992fd26703cdacd863a111cb524f645c6587f845df"
+  },
+  "source_licence": "MIT",
+  "bundle_licence": "MIT AND Apache-2.0",
+  "assumptions": [
+    "The current snapshot is delivered or rehydrated",
+    "Initial and subsequent versions do not exceed the current version",
+    "Equal current versions carry equal snapshots"
+  ],
+  "theorems": [
+    "apply_monotone",
+    "current_stable",
+    "dropped_final_counterexample",
+    "equal_version_conflict_counterexample",
+    "future_version_counterexample",
+    "rehydration_converges",
+    "replay_current",
+    "replay_monotone"
+  ],
+  "implementation": "not_evaluated",
+  "specification_mapping": "not_evaluated"
+}

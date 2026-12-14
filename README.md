@@ -2,6 +2,12 @@
 
 A network for portable, independently verifiable engineering knowledge.
 
+Looking for reusable proofs? Start with the [knowledge packages](knowledge/README.md)
+and [catalogue](catalogue/index.json), including the independently versioned
+[snapshot-convergence package](knowledge/snapshot-convergence/README.md).
+The repository's `proofs/` qualifies Unimatrix itself; `examples/` contains usage
+demonstrations. A published package does not automatically verify its consumers.
+
 Status: **Standalone [release line](https://github.com/abakuc/unimatrix/releases).**
 The [0.1 compatibility contract](docs/compatibility.md) defines the supported local
 verification scope and the surfaces that remain experimental. The release listing

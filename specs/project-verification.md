@@ -45,6 +45,21 @@ independence, formal application correspondence or long-term artifact availabili
 
 ## CI presentation and scheduling
 
+Reusable sources live under `knowledge/<slug>/`, separate from Unimatrix protocol
+proofs and usage examples. The catalogue carries a package version, maintained
+source path and hashes of the exact Lean/Allium/initial-value bytes. Its existing
+`source` continues to identify historical publication, not the new directory's
+creation. Relocation must preserve the published package ID, inventory digest,
+release and identity-bearing bytes. Preserve historical releases and a navigation
+stub at the old example directory. Reproduction must use the maintained sources
+and reject an unexpected change to the declared published package identity.
+
+Expose theorem source, behavioural specification, bundle and expected request
+directly. Label the separate finite Bend admission projection precisely; neither
+moving files nor registering project-run references establishes application
+refinement. Source-binding checks, tampering controls and fresh native replay
+qualify this migration; the existing Allium/Bend models remain unchanged.
+
 Integrate proof replay into existing CI after its single application test execution.
 Use PR updates plus default-branch pushes, not pushes to an open PR branch as well.
 Cancel obsolete PR runs, preserving default-branch qualification. Keep existing

@@ -1,5 +1,11 @@
 # Proof scope and procedure
 
+This directory qualifies Unimatrix's protocol. Reusable engineering proofs have
+their maintained source home in [knowledge/](../knowledge/README.md), with separate
+package versions and publication identities. Snapshot package relocation preserves
+the finite model inputs and negative guards. Source-byte conformance and fresh
+native reproduction check the migration; no new application refinement is claimed.
+
 Status: the finite admission model has passed the protected Bend gate at the
 bootstrap source revision. Each new candidate must retain its own bound receipt.
 Parser/compiler/reference checks are not Bend proofs. The Rust integrity checker
