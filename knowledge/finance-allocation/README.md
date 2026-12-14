@@ -1,7 +1,8 @@
 # Reusable receipt allocation and budget arithmetic
 
-Candidate, not yet qualified or published. Independently authored generic MIT
-mathematics; no customer configuration or private implementation is included.
+Independently authored generic MIT mathematics; no customer configuration or
+private implementation is included. Qualification and publication bind exact source
+and package identities, as recorded below and in the release inventory.
 
 Finance.lean imports the existing public examples/ledger/Extended.lean as Ledger.
 It reuses transfer_preserves_balance and preserves the original ledger statements
@@ -42,3 +43,20 @@ candidate identity is frozen as
 Publication remains pending exact-main qualification and the existing protected-source
 owner gate. `publish_finance` has a separate explicit generic source/licence allowlist;
 it cannot publish arbitrary runner artifacts or private consumer data.
+
+
+To consume a published bundle, retain its request and both licence notices, then
+select the package identity independently from the release metadata. With a trusted
+Unimatrix CLI:
+
+```sh
+unimatrix verify --offline finance-allocation.bundle --expect umx:1:package:sha256:ff1fc9c9251842c5ee0f0c0cb65b9dba9bc11cb5fbd5826f836ab3ef9b61399e
+unimatrix verify-lean --offline finance-allocation.bundle --request request.json --installation /path/to/lean-4.36.0-linux --sandbox /path/to/bwrap --sandbox-sha256 APPROVED_BINARY_SHA256 --evidence-directory /path/to/new-evidence
+```
+
+The first command checks integrity only. The second requires the supported trusted
+Linux supervisor and pinned tools described in the repository's native replay
+contract; it must produce fresh accepted mathematics and confirmed cleanup. Check
+all expected request identities against the selected package. No Abakuc account or
+service is needed for offline replay. Your application's correspondence and external
+facts remain your separate obligations; receiving this release is not local replay.
