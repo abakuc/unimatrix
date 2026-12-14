@@ -2,7 +2,7 @@ use crate::{Error, MAX_PACKET, Packet, storage::Store};
 use axum::{
     Router,
     body::Bytes,
-    extract::{DefaultBodyLimit, OriginalUri, Path, Query, State},
+    extract::{DefaultBodyLimit, Path, Query, State},
     http::{HeaderMap, StatusCode, header},
     response::{IntoResponse, Response},
     routing::get,
@@ -139,7 +139,7 @@ async fn registration_schema() -> Response {
 }
 async fn registration(
     State(state): State<App>,
-    OriginalUri(uri): OriginalUri,
+    uri: axum::http::Uri,
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {

@@ -825,6 +825,26 @@ mod tests {
         assert!(run(&mut state, wrong).is_err());
     }
     #[test]
+    fn quotas_refuse_without_changing_committed_state() {
+        let mut state = State::default();
+        for i in 0..128 {
+            let mut p = proposal();
+            p.name = format!("proposal-{i}");
+            run(&mut state, packet(Action::Submit { proposal: p }, 1)).unwrap();
+        }
+        let before = state.canonical().unwrap();
+        let mut p = proposal();
+        p.name = "over quota".into();
+        assert_eq!(
+            run(&mut state, packet(Action::Submit { proposal: p }, 1))
+                .err()
+                .unwrap()
+                .code(),
+            "registration_quota"
+        );
+        assert_eq!(before, state.canonical().unwrap());
+    }
+    #[test]
     fn malformed_persisted_state_and_claims_are_not_trusted() {
         assert!(Packet::parse(br#"{"key":"a","key":"b","envelope":"x"}"#).is_err());
         assert!(Packet::parse(&vec![b' '; MAX_REQUEST + 1]).is_err());

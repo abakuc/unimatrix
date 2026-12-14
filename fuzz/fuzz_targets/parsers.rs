@@ -54,6 +54,19 @@ fuzz_target!(|data: &[u8]| {
                 .expect("publication intent round-trip");
         assert_eq!(intent.id(), parsed.id());
     }
+    if let Ok(policy) = unimatrix_attestation::registration::Policy::parse(data) {
+        let bytes = policy.canonical().expect("registration policy encodes");
+        let parsed = unimatrix_attestation::registration::Policy::parse(&bytes)
+            .expect("registration policy round-trip");
+        assert_eq!(bytes, parsed.canonical().expect("policy re-encodes"));
+    }
+    if let Ok(state) = unimatrix_attestation::registration::State::parse(data) {
+        let bytes = state.canonical().expect("registration state encodes");
+        let parsed = unimatrix_attestation::registration::State::parse(&bytes)
+            .expect("registration state round-trip");
+        assert_eq!(bytes, parsed.canonical().expect("state re-encodes"));
+    }
+    let _ = unimatrix_attestation::registration::Packet::parse(data);
     // Includes strict envelope, policy, Merkle and witness dispatch parsers.
     let _ = unimatrix_wasm::verify(data);
     let _ = unimatrix_core::disclosure::assess(&REVIEW_BUNDLE, data);
