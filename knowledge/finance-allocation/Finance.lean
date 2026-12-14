@@ -39,7 +39,9 @@ theorem accepted_reservation_preserves_limit (limit spent held requested result 
     result = held + requested ∧ spent + result ≤ limit := by
   unfold reserveBudget at accepted
   split at accepted
-  next admissible => simp_all
+  next admissible =>
+    simp only [Option.some.injEq] at accepted
+    constructor <;> omega
   next => simp_all
 
 theorem release_preserves_exposure (held released : Nat) (valid : released ≤ held) :
