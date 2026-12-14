@@ -87,3 +87,10 @@ This process does not require completion of federation, managed hosting, Vinculu
 Katagami integration, enterprise isolation, checker diversity or general refinement research.
 Those remain separately qualified roadmap milestones. Passing this scoped release process
 must never be described as completing the wider mandate.
+
+Registration intake is an additive experimental standalone interface, with explicit
+`unimatrix.registration-request.v1` and `unimatrix.registration-view.v1` schemas.
+It is disabled until a separate operator policy is installed. Existing bundle
+identities, signatures and Go `FetchBundle` behavior remain unchanged. Registry
+review status is not mathematical verification or permission to publish. See
+[registration API](registration-api.md) for key ownership and deployment limits.

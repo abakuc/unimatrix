@@ -19,7 +19,18 @@ struct App {
 }
 fn fail(error: Error) -> Response {
     let status = match error.0 {
-        "store_busy" | "server_busy" => StatusCode::SERVICE_UNAVAILABLE,
+        "registration_disabled" | "store_busy" | "server_busy" => StatusCode::SERVICE_UNAVAILABLE,
+        "registration_conflict" => StatusCode::CONFLICT,
+        "registration_quota" | "registration_review_limit" => StatusCode::INSUFFICIENT_STORAGE,
+        "invalid_registration_request"
+        | "registration_limit"
+        | "invalid_registration_text"
+        | "invalid_registration_id"
+        | "invalid_registration_licence"
+        | "invalid_registration_reference"
+        | "invalid_registration_methods"
+        | "registration_parent_required"
+        | "registration_run_required" => StatusCode::BAD_REQUEST,
         "package_not_found" => StatusCode::NOT_FOUND,
         "quota_exhausted" | "staging_limit" => StatusCode::INSUFFICIENT_STORAGE,
         "storage_io"
@@ -115,17 +126,109 @@ async fn publish(State(state): State<App>, headers: HeaderMap, body: Bytes) -> R
     })
     .await
 }
+
+async fn registration_schema() -> Response {
+    (
+        [
+            (header::CONTENT_TYPE, "application/schema+json"),
+            (header::CACHE_CONTROL, "no-store"),
+        ],
+        include_str!("../../../schemas/registration-proposal.json"),
+    )
+        .into_response()
+}
+async fn registration(
+    State(state): State<App>,
+    uri: axum::http::Uri,
+    headers: HeaderMap,
+    body: Result<Bytes, axum::extract::rejection::BytesRejection>,
+) -> Response {
+    let body = match body {
+        Ok(body) => body,
+        Err(error) => {
+            return (
+                error.status(),
+                axum::Json(serde_json::json!({"error":"registration_limit"})),
+            )
+                .into_response();
+        }
+    };
+    let mut response = if headers
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        != Some("application/json")
+    {
+        (
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            "application/json required",
+        )
+            .into_response()
+    } else if uri.query().is_some() {
+        fail(Error("invalid_registration_request"))
+    } else {
+        let route = uri.path().to_string();
+        work(state, move |s| {
+            let packet = unimatrix_attestation::registration::Packet::parse(&body)?;
+            Ok(axum::Json(s.registration(packet, &route)?).into_response())
+        })
+        .await
+    };
+    response.headers_mut().insert(
+        header::CACHE_CONTROL,
+        axum::http::HeaderValue::from_static("no-store"),
+    );
+    response.headers_mut().insert(
+        header::HeaderName::from_static("x-content-type-options"),
+        axum::http::HeaderValue::from_static("nosniff"),
+    );
+    response
+}
+
 pub async fn serve(store: Store, address: SocketAddr, seconds: u64) -> Result<(), Error> {
     if !address.ip().is_loopback() || !(1..=30).contains(&seconds) {
         return Err(Error("unsupported_listener"));
     }
     let _server_lock = store.server_lock()?;
     let app = Router::new()
+        .route("/registrations/schema", get(registration_schema))
+        .route(
+            "/registrations",
+            axum::routing::post(registration).layer(DefaultBodyLimit::max(
+                unimatrix_attestation::registration::MAX_REQUEST,
+            )),
+        )
+        .route(
+            "/registrations/{id}/query",
+            axum::routing::post(registration).layer(DefaultBodyLimit::max(
+                unimatrix_attestation::registration::MAX_REQUEST,
+            )),
+        )
+        .route(
+            "/registrations/{id}/revisions",
+            axum::routing::post(registration).layer(DefaultBodyLimit::max(
+                unimatrix_attestation::registration::MAX_REQUEST,
+            )),
+        )
+        .route(
+            "/registrations/{id}/reviews",
+            axum::routing::post(registration).layer(DefaultBodyLimit::max(
+                unimatrix_attestation::registration::MAX_REQUEST,
+            )),
+        )
         .route("/capabilities", get(capabilities))
         .route("/packages", axum::routing::post(publish))
         .route("/packages/{id}", get(retrieve))
         .route("/discovery", get(discover))
         .layer(DefaultBodyLimit::max(MAX_PACKET))
+        .layer(axum::middleware::map_response(
+            |mut response: Response| async move {
+                response.headers_mut().insert(
+                    header::CACHE_CONTROL,
+                    axum::http::HeaderValue::from_static("no-store"),
+                );
+                response
+            },
+        ))
         .with_state(App {
             store,
             work: Arc::new(Semaphore::new(4)),

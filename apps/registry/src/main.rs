@@ -27,6 +27,17 @@ fn run() -> Result<(), unimatrix_registry::Error> {
             )?;
             println!("{{\"storage\":\"initialised\",\"publication\":\"not_performed\"}}");
         }
+        [
+            "registration-policy",
+            "activate",
+            directory,
+            "--policy",
+            policy,
+        ] => {
+            Store::open(Path::new(directory))?
+                .activate_registration(&read_input(Path::new(policy), 65536)?)?;
+            println!("{{\"registration_policy\":\"activated\",\"publication\":\"not_performed\"}}");
+        }
         ["policy", "activate", directory, "--policy", policy] => {
             let s = Store::open(Path::new(directory))?;
             let id = s.activate(&read_input(Path::new(policy), 65536)?)?;
@@ -46,7 +57,7 @@ fn run() -> Result<(), unimatrix_registry::Error> {
             seconds.parse().map_err(|_| Error("invalid_arguments"))?,
         )?,
         ["--help"] => println!(
-            "unimatrix-registry init DIRECTORY --policy POLICY --quota-bytes BYTES --max-packages COUNT\nunimatrix-registry policy activate DIRECTORY --policy POLICY\nunimatrix-registry serve DIRECTORY --listen 127.0.0.1:8080 [--connection-seconds 1..30]"
+            "unimatrix-registry init DIRECTORY --policy POLICY --quota-bytes BYTES --max-packages COUNT\nunimatrix-registry registration-policy activate DIRECTORY --policy POLICY\nunimatrix-registry policy activate DIRECTORY --policy POLICY\nunimatrix-registry serve DIRECTORY --listen 127.0.0.1:8080 [--connection-seconds 1..30]"
         ),
         _ => return Err(Error("invalid_arguments")),
     }

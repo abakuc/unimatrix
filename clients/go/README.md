@@ -21,3 +21,12 @@ for local reproduction. Keep existing Vinculum qualification/publication boundar
 This module does not alter Vinculum, expose managed tenant authority or charge Quarks.
 Pin an exact source revision; the root release tag does not publish a nested Go module version.
 See ../../specs/go-client.md (from the repository root: specs/go-client.md).
+
+## Explicit registration intake
+
+`SignRegistration` prepares a dedicated DSSE request; `SendRegistration` explicitly
+submits, queries, corrects or reviews a private discovery proposal.
+`FetchRegistrationSchema` retrieves presentation metadata. These operations do not
+publish packages or verify proofs. Signed requests retain exact bytes for retries;
+remote review results remain remote claims. See [registration API](../../docs/registration-api.md)
+for policy setup, schema, authority boundaries and a complete calling example.

@@ -1,0 +1,51 @@
+-- allium: 3
+-- Authentication, bindings and current state are runtime adapter obligations.
+enum Flag { no | yes }
+entity RegistrationVisibility {
+    authority: Flag
+    binding: Flag
+    owner_or_reviewer: Flag
+    admitted: Flag
+    published: Flag
+    mathematical: Flag
+}
+given { item: RegistrationVisibility }
+rule Read {
+    when: Read(authority, binding, owner_or_reviewer)
+    requires: authority = yes
+    requires: binding = yes
+    requires: owner_or_reviewer = yes
+    ensures: item.authority = authority
+    ensures: item.binding = binding
+    ensures: item.owner_or_reviewer = owner_or_reviewer
+    ensures: item.admitted = yes
+    ensures: item.published = no
+    ensures: item.mathematical = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.authority = no
+    ensures: item.binding = no
+    ensures: item.owner_or_reviewer = no
+    ensures: item.admitted = no
+    ensures: item.published = no
+    ensures: item.mathematical = no
+}
+invariant AdmissionNeedsAuthority { item.admitted = no or item.authority = yes }
+invariant AdmissionNeedsBinding { item.admitted = no or item.binding = yes }
+invariant AdmissionNeedsOwnerOrReviewer { item.admitted = no or item.owner_or_reviewer = yes }
+invariant DoesNotPublish { item.published = no }
+invariant DoesNotVerify { item.mathematical = no }
+surface RegistrationVisibilitySurface {
+    facing view: RegistrationVisibility
+    exposes:
+        view.authority
+        view.binding
+        view.owner_or_reviewer
+        view.admitted
+        view.published
+        view.mathematical
+    provides:
+        Read(authority: Flag, binding: Flag, owner_or_reviewer: Flag)
+        Reset()
+}

@@ -195,3 +195,12 @@ CI report projection and trigger consolidation preserve the same finite model
 inputs. GitHub metadata, comment ownership and current-head observations remain
 adapter assumptions. Negative reporting controls and live consuming-repository
 execution qualify presentation and scheduling, not formal application refinement.
+
+Registration adds three bounded finite projections: admission (authority, binding,
+disclosure assertion and validation), review (reviewer, exact binding, currentness
+and separation), and visibility (authority, binding and owner/reviewer access).
+Eleven removed guards must be rejected. The first oversized projection failed the
+unchanged field bound; revised projections do not change evaluator capacity.
+Finite proofs establish only those abstract implications. Rust/Go/HTTP controls
+and the freshly replayed convergence-package registration are separate evidence;
+none is implementation refinement or publication approval.

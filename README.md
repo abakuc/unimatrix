@@ -224,3 +224,11 @@ cached bytes, without public redistribution or mathematical execution. The optio
 [Go transport client](clients/go/README.md) returns explicitly untrusted bytes for
 existing-language consumers. Neither interface establishes full federation or a
 Vinculum/Holodeck integration. Consult the exact release inventory for shipped assets.
+
+## Propose reusable knowledge through an API
+
+The opt-in [registration API and Go SDK](docs/registration-api.md) support signed
+private submissions, status, immutable corrections and exact-proposal reviews.
+A shared JSON schema describes the form. This standalone interface is separate
+from package publication and the public GitHub issue form; no managed Abakuc API
+activation or mathematical verification is implied by registration.

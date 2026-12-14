@@ -407,11 +407,67 @@ impl Store {
         }
         Ok(ids)
     }
+    pub fn activate_registration(&self, bytes: &[u8]) -> Result<(), Error> {
+        use unimatrix_attestation::registration::Policy;
+        let _lock = self.lock("data.lock")?;
+        let policy = Policy::parse(bytes)?;
+        if policy.registry() != self.config()?.registry {
+            return Err(Error("registry_mismatch"));
+        }
+        self.replace_registration_file("registration-policy.json", &policy.canonical()?)
+    }
+    fn replace_registration_file(&self, name: &str, bytes: &[u8]) -> Result<(), Error> {
+        let target = self.root.join(name);
+        if fs::symlink_metadata(&target).is_ok() {
+            let file = open(&target)?;
+            drop(file);
+        }
+        let pending = self.root.join(format!("{name}.pending"));
+        // A prior interrupted write is never treated as committed. Validate before removing it.
+        if fs::symlink_metadata(&pending).is_ok() {
+            let file = open(&pending)?;
+            drop(file);
+            fs::remove_file(&pending)?;
+        }
+        write_new(&pending, bytes)?;
+        fs::rename(pending, self.root.join(name))?;
+        sync(&self.root)
+    }
+    pub fn registration(
+        &self,
+        packet: unimatrix_attestation::registration::Packet,
+        route: &str,
+    ) -> Result<unimatrix_attestation::registration::View, Error> {
+        use unimatrix_attestation::registration::{MAX_STATE, Policy, State};
+        let _lock = self.lock("data.lock")?;
+        let policy_path = self.root.join("registration-policy.json");
+        if !policy_path.try_exists()? {
+            return Err(Error("registration_disabled"));
+        }
+        let policy = Policy::parse(&read_private(&policy_path, 65536)?)?;
+        if policy.registry() != self.config()?.registry {
+            return Err(Error("registry_mismatch"));
+        }
+        let state_path = self.root.join("registrations.json");
+        let mut state = if state_path.try_exists()? {
+            State::parse(&read_private(&state_path, MAX_STATE)?)?
+        } else {
+            State::default()
+        };
+        let before = state.canonical()?;
+        let view = state.apply(&policy, packet, route, now()?)?;
+        let after = state.canonical()?;
+        if before != after {
+            self.replace_registration_file("registrations.json", &after)?;
+        }
+        Ok(view)
+    }
+
     pub fn capabilities(&self) -> Result<serde_json::Value, Error> {
         let _lock = self.lock("data.lock")?;
         let c = self.config()?;
         Ok(
-            serde_json::json!({"schema":"unimatrix.registry-capabilities.v1","registry":c.registry,"publication_policy":c.current,"max_packet_bytes":MAX_PACKET,"max_bundle_bytes":MAX_BUNDLE,"max_packages":c.max_packages,"operations":["publish","retrieve","discovery"],"proof_execution":false,"private_tenants":false}),
+            serde_json::json!({"schema":"unimatrix.registry-capabilities.v1","registry":c.registry,"publication_policy":c.current,"max_packet_bytes":MAX_PACKET,"max_bundle_bytes":MAX_BUNDLE,"max_packages":c.max_packages,"operations":["publish","retrieve","discovery"],"proof_execution":false,"private_tenants":false,"registration_schema":"/registrations/schema","registration_enabled":self.root.join("registration-policy.json").try_exists()?}),
         )
     }
 }
