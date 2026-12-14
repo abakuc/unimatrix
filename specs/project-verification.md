@@ -109,3 +109,10 @@ only lowercase ASCII letters, digits and hyphens. Legacy entries default to
 source/package-bound, digest-pinned inventory and pass the same byte/hash checks.
 Absolute paths, traversal, URLs and request-file substitution are refused. This
 makes new knowledge packages consumable without changing mathematical admission.
+
+The published finance-allocation catalogue entry selects its own bounded bundle
+filename and immutable release inventory. The finance-consumer workflow uses the
+same public action on a hosted runner with read-only repository permissions. This
+is a fresh first-party consumer-path exercise, not independent reproduction by an
+external organisation. Published source and inventory identities remain historical;
+adding catalogue metadata does not rewrite the release or requalify applications.

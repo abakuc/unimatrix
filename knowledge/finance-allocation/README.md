@@ -40,8 +40,11 @@ passed in https://github.com/abakuc/unimatrix/actions/runs/49365964310, includin
 incomplete, unapproved-axiom, weakened-statement and wrong-package controls. The
 candidate identity is frozen as
 `umx:1:package:sha256:ff1fc9c9251842c5ee0f0c0cb65b9dba9bc11cb5fbd5826f836ab3ef9b61399e`.
-Publication remains pending exact-main qualification and the existing protected-source
-owner gate. `publish_finance` has a separate explicit generic source/licence allowlist;
+Published at source `53cff400c55980dc607b7b0e4cf048babe0d6589` after exact-main
+qualification and the protected-source owner gate in
+https://github.com/abakuc/unimatrix/actions/runs/49376897004.
+The release inventory SHA256 is
+`036f9c59ea794b1f7e57d4003896bffe9e762ab16496b116bb53650159cd60a5`. `publish_finance` has a separate explicit generic source/licence allowlist;
 it cannot publish arbitrary runner artifacts or private consumer data.
 
 
@@ -60,3 +63,10 @@ contract; it must produce fresh accepted mathematics and confirmed cleanup. Chec
 all expected request identities against the selected package. No Abakuc account or
 service is needed for offline replay. Your application's correspondence and external
 facts remain your separate obligations; receiving this release is not local replay.
+
+The public verification action accepts `proof: finance-allocation` at a reviewed
+immutable action revision containing this catalogue entry. It authenticates the
+released verifier, validates the pinned inventory and reproduces native mathematics
+on the caller's runner. See [action instructions](../../actions/verify/README.md).
+The hosted catalogue-consumer workflow tests that path; it does not establish an
+independent external operator or an application's implementation correspondence.

@@ -1,0 +1,35 @@
+{
+  "schema": "unimatrix.knowledge-source.v1",
+  "catalogue_slug": "finance-allocation",
+  "publication_source": "53cff400c55980dc607b7b0e4cf048babe0d6589",
+  "source_licence": "MIT",
+  "bundle_licence": "MIT AND Apache-2.0",
+  "version": "0.1.0",
+  "package": "umx:1:package:sha256:ff1fc9c9251842c5ee0f0c0cb65b9dba9bc11cb5fbd5826f836ab3ef9b61399e",
+  "release": "https://github.com/abakuc/unimatrix/releases/tag/knowledge-finance-allocation-v0.1.0",
+  "inventory_sha256": "036f9c59ea794b1f7e57d4003896bffe9e762ab16496b116bb53650159cd60a5",
+  "assumptions": [
+    "Amounts are natural numbers in one common unit; ledger balances are integers",
+    "Reservation admission is bounded by available capacity",
+    "Released hold does not exceed the retained hold",
+    "Application authority, atomicity, clock, receipt provenance and arithmetic refinement are separate obligations"
+  ],
+  "theorems": [
+    "accepted_reservation_preserves_limit",
+    "receipt_after_payment_becomes_credit",
+    "receipt_never_overallocates",
+    "receipt_preserves_funds",
+    "receipt_transfer_preserves_balance",
+    "release_preserves_exposure",
+    "transfer_preserves_balance",
+    "transfer_preserves_non_negative",
+    "unbounded_allocation_counterexample"
+  ],
+  "source_files": {
+    "Finance.lean": "da169408a291c9e615647974b67abdc5bc858d8c19cd196a0f1012b0f9a3cd03",
+    "allocation.allium": "6c9e451b699d1ceb623fae41d3b205455e6fa38dc30208dcd3f0704a1e3737d5",
+    "allocation.initial.json": "bf38cf311fe5a5233f93c2345012ee861611ee1e57fc307b45f59891a3d418af"
+  },
+  "implementation": "not_evaluated",
+  "specification_mapping": "not_evaluated"
+}
