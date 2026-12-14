@@ -865,8 +865,8 @@
     "repo": "unimatrix",
     "source": "specs/allium/registration-admission.allium",
     "initial": "specs/allium/registration-admission.initial.json",
-    "source_sha256": "sha256:e19204eab0c00bc7318089371bb97dc1720eec57a341d81b3287e44bd64112a6",
-    "initial_sha256": "sha256:479864d13e9dca02a9d23371810ecc8487f675a1a55f6971defd370c85be770b",
+    "source_sha256": "sha256:25d6ad640d9b12107fa096f2aee91776c590b761b6233fa5b77b4d5921ee3503",
+    "initial_sha256": "sha256:b3870cb718ef1aee60afb4fb35dcf47dad7753e9917048e6a1849fda802a8125",
     "required_yes": {
       "Submit": [
         "authority",
@@ -904,8 +904,8 @@
     "repo": "unimatrix",
     "source": "specs/allium/registration-review.allium",
     "initial": "specs/allium/registration-review.initial.json",
-    "source_sha256": "sha256:273187c5fe0e6e655f7f688cf2d4782896bbaaa451efdedc5f98e77762e7a415",
-    "initial_sha256": "sha256:a19478e18e8b3be2a23c65583d215ed080ab2b1b55bb48e0933cbc00763c30fb",
+    "source_sha256": "sha256:b24f43c384b3a7f565d7018abaca44ab3556020d684b44ae92c40be87a3428a5",
+    "initial_sha256": "sha256:075024cee87bd080bcc33229ad8ecf8839542d9dee95fb2b22843d2b262e9ebe",
     "required_yes": {
       "Review": [
         "reviewer",

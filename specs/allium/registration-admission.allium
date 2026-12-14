@@ -7,7 +7,6 @@ entity RegistrationAdmission {
     rights: Flag
     valid: Flag
     admitted: Flag
-    published: Flag
     mathematical: Flag
 }
 given { item: RegistrationAdmission }
@@ -22,7 +21,6 @@ rule Submit {
     ensures: item.rights = rights
     ensures: item.valid = valid
     ensures: item.admitted = yes
-    ensures: item.published = no
     ensures: item.mathematical = no
 }
 rule Reset {
@@ -32,14 +30,12 @@ rule Reset {
     ensures: item.rights = no
     ensures: item.valid = no
     ensures: item.admitted = no
-    ensures: item.published = no
     ensures: item.mathematical = no
 }
 invariant AdmissionNeedsAuthority { item.admitted = no or item.authority = yes }
 invariant AdmissionNeedsBinding { item.admitted = no or item.binding = yes }
 invariant AdmissionNeedsRights { item.admitted = no or item.rights = yes }
 invariant AdmissionNeedsValid { item.admitted = no or item.valid = yes }
-invariant DoesNotPublish { item.published = no }
 invariant DoesNotVerify { item.mathematical = no }
 surface RegistrationAdmissionSurface {
     facing view: RegistrationAdmission
@@ -49,7 +45,6 @@ surface RegistrationAdmissionSurface {
         view.rights
         view.valid
         view.admitted
-        view.published
         view.mathematical
     provides:
         Submit(authority: Flag, binding: Flag, rights: Flag, valid: Flag)

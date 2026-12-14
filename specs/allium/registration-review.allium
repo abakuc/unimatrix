@@ -8,7 +8,6 @@ entity RegistrationReview {
     separate: Flag
     admitted: Flag
     published: Flag
-    mathematical: Flag
 }
 given { item: RegistrationReview }
 rule Review {
@@ -23,7 +22,6 @@ rule Review {
     ensures: item.separate = separate
     ensures: item.admitted = yes
     ensures: item.published = no
-    ensures: item.mathematical = no
 }
 rule Reset {
     when: Reset()
@@ -33,14 +31,12 @@ rule Reset {
     ensures: item.separate = no
     ensures: item.admitted = no
     ensures: item.published = no
-    ensures: item.mathematical = no
 }
 invariant AdmissionNeedsReviewer { item.admitted = no or item.reviewer = yes }
 invariant AdmissionNeedsBinding { item.admitted = no or item.binding = yes }
 invariant AdmissionNeedsCurrent { item.admitted = no or item.current = yes }
 invariant AdmissionNeedsSeparate { item.admitted = no or item.separate = yes }
 invariant DoesNotPublish { item.published = no }
-invariant DoesNotVerify { item.mathematical = no }
 surface RegistrationReviewSurface {
     facing view: RegistrationReview
     exposes:
@@ -50,7 +46,6 @@ surface RegistrationReviewSurface {
         view.separate
         view.admitted
         view.published
-        view.mathematical
     provides:
         Review(reviewer: Flag, binding: Flag, current: Flag, separate: Flag)
         Reset()
