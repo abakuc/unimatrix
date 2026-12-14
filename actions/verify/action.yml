@@ -24,6 +24,10 @@ runs:
         set -euo pipefail
         directory=$(mktemp -d "$RUNNER_TEMP/unimatrix.XXXXXXXX")
         printf 'directory=%s\n' "$directory" >> "$GITHUB_OUTPUT"
+    - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+      with:
+        go-version: '1.27.4'
+        cache: false
     - name: Prepare pinned verifier prerequisites
       shell: bash
       env:
@@ -53,7 +57,10 @@ runs:
         RELEASE_SOURCE: 6c8b6b4d8396540cc8df52c48174df00035501dc
         RELEASE_VERSION: 0.1.0
         UMX_ACTION: ${{ github.action_path }}
-      run: node "$UMX_ACTION/run.mjs"
+      run: |
+        set -euo pipefail
+        GOTOOLCHAIN=local GO111MODULE=off go build -o "$UMX_WORK/verify-host" "$UMX_ACTION/main.go"
+        "$UMX_WORK/verify-host"
     - name: Retain evidence in the consuming repository
       if: always()
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

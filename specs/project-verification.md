@@ -13,7 +13,7 @@ policy and fresh execution facts before reporting mathematics. It executes only
 proof-term data through the released Rust verifier. Host setup is separate from the
 native checker: pinned Lean and Bubblewrap sources are prepared before execution.
 The source-pinned public key authenticates the Rust release before any asset executes.
-Node is this public CI transport adapter, not a second mathematical or protocol core.
+Go owns the public CI host. Existing public Node release-authentication helpers are reused unchanged for bootstrap; all mathematical decisions and content identities remain in the released Rust CLI.
 
 The action must bind checkout HEAD to the caller SHA and bind its original result
 to all seven selected request identities. Require performed, uncached, accepted
