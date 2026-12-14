@@ -9,6 +9,7 @@ on:
       - 'verification/release/**'
       - 'specs/release-delivery.md'
       - 'knowledge/snapshot-convergence/**'
+      - 'knowledge/finance-allocation/**'
       - '.github/workflows/**'
       - '.github/workflows/release-candidate.yml'
   workflow_dispatch:

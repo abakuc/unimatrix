@@ -210,3 +210,11 @@ negative controls and lifecycle reducer. Gateway identity/membership facts remai
 adapter assumptions. Managed records explicitly do not claim user signatures;
 profile separation, tenant isolation, storage and native/Wasm equivalence are
 implementation/rig obligations under specs/managed-registration.md.
+
+The finance-allocation knowledge candidate reuses the public ledger theorem and
+parent package under existing mathematical-admission, package-integrity and input-
+binding contracts. New unbounded arithmetic claims are Lean model proofs with
+explicit negative controls; their Allium companion is parser/type checked only.
+No finite admission contract, guard, evaluator or implementation-refinement claim
+changes. Exact native replay, cleanup and input bindings are hosted obligations;
+source compilation or package integrity alone is not mathematical reproduction.

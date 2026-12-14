@@ -55,3 +55,24 @@ func TestCatalogueBindings(t *testing.T) {
 		t.Fatal("inventory substitution")
 	}
 }
+
+func TestCatalogueBundleSelection(t *testing.T) {
+	p, e := selectProof(read("../../catalogue/index.json"), "snapshot-convergence")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if p.Bundle != "convergence.bundle" {
+		t.Fatal("historical default changed")
+	}
+	for _, name := range []string{"finance-allocation.bundle", "../secret.bundle", "/absolute.bundle", "https://foreign/bundle", "request.json"} {
+		p.Bundle = name
+		selected, e := selectProof(encode(map[string]any{"schema": "unimatrix.catalogue.v1", "proofs": []Proof{p}}), p.Slug)
+		if name == "finance-allocation.bundle" {
+			if e != nil || selected.Bundle != name {
+				t.Fatal("named bundle refused", e)
+			}
+		} else if e == nil {
+			t.Fatal("unsafe bundle accepted", name)
+		}
+	}
+}
