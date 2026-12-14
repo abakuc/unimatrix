@@ -7,6 +7,7 @@ requiring an Abakuc account.
 
 | Package | Published version | Scope |
 | --- | --- | --- |
+| [Receipt allocation and budget arithmetic](finance-allocation/README.md) | 0.1.0 | Conservation, bounded admission and release; application correspondence remains separate |
 | [Conditional snapshot convergence](snapshot-convergence/README.md) | 0.1.0 | Version monotonicity and convergence after delivery, under explicit assumptions |
 
 Each package contains a behavioural specification, formal proof sources, a

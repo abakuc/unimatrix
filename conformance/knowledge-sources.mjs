@@ -7,10 +7,10 @@ const descriptor=JSON.parse(readFileSync(root+'package.json'));
 const catalogue=JSON.parse(readFileSync('catalogue/index.json')).proofs.find(p=>p.slug==='snapshot-convergence');
 const files=Object.fromEntries(['Snapshot.lean','snapshot.allium','snapshot.initial.json'].map(n=>[n,readFileSync(root+n)]));
 const hash=b=>createHash('sha256').update(b).digest('hex');
-function validate(d,c,f){
+function validate(d,c,f,slug='snapshot-convergence'){
  assert.equal(d.schema,'unimatrix.knowledge-source.v1');
  assert.equal(d.version,c.version);assert.equal(d.catalogue_slug,c.slug);
- assert.equal(c.source_path,'knowledge/snapshot-convergence');
+ assert.equal(c.source_path,'knowledge/'+slug);
  for(const [a,b] of [['package','package'],['release','release'],['publication_source','source'],['inventory_sha256','inventory_sha256'],['bundle_licence','licence']])assert.equal(d[a],c[b]);
  assert.equal(d.source_licence,'MIT');assert.equal(d.implementation,'not_evaluated');assert.equal(d.specification_mapping,'not_evaluated');
  assert.deepEqual(d.assumptions,c.assumptions);assert.deepEqual(d.theorems,c.theorems);
@@ -34,3 +34,11 @@ for(const change of [
 assert(!existsSync('examples/convergence/Snapshot.lean'));
 assert.match(readFileSync('examples/convergence/README.md','utf8'),/knowledge\/snapshot-convergence/);
 console.log('UNIMATRIX_KNOWLEDGE_SOURCE_CONTROLS '+JSON.stringify({source:process.env.GITHUB_SHA,package:descriptor.package,negative_controls:cases.length,scope:'source bytes, metadata and compatibility; mathematical reproduction is separate'}));
+
+const financeRoot='knowledge/finance-allocation/';
+const fd=JSON.parse(readFileSync(financeRoot+'package.json'));
+const fc=JSON.parse(readFileSync('catalogue/index.json')).proofs.find(p=>p.slug==='finance-allocation');
+const ff=Object.fromEntries(['Finance.lean','allocation.allium','allocation.initial.json'].map(n=>[n,readFileSync(financeRoot+n)]));
+validate(fd,fc,ff,'finance-allocation');
+for(const name of Object.keys(ff)){const altered={...ff,[name]:Buffer.from('substituted source')};assert.throws(()=>validate(fd,fc,altered,'finance-allocation'));}
+console.log('UNIMATRIX_FINANCE_CATALOGUE_CONTROLS '+JSON.stringify({package:fd.package,negative_controls:3,scope:'published source binding; native consumer replay is separate'}));
