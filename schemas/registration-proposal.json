@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:unimatrix:registration-proposal:v1",
+  "title": "Register reusable proof knowledge",
+  "description": "Private intake, not mathematical verification or public publication. Text limits also apply to UTF-8 bytes. SPDX syntax, URL profile and contextual rules are enforced by the server. Preserve upstream licensing.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Proof or knowledge name",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "purpose": {
+      "type": "string",
+      "title": "What does this establish, and who can reuse it?",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "assumptions": {
+      "type": "string",
+      "title": "Assumptions, checked properties and limitations",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "reproduction": {
+      "type": "string",
+      "title": "How can someone reproduce the check?",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "licence": {
+      "type": "string",
+      "title": "SPDX licence expression",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "attribution": {
+      "type": "string",
+      "title": "Copyright and upstream attribution",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "kind": {
+      "type": "string",
+      "title": "What would you like to register?",
+      "enum": [
+        "new_proof",
+        "extension",
+        "project_reference",
+        "correction"
+      ]
+    },
+    "package": {
+      "type": "string",
+      "title": "Immutable package ID",
+      "pattern": "^umx:1:package:sha256:[0-9a-f]{64}$"
+    },
+    "parent_package": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "title": "Parent package for an extension",
+      "pattern": "^umx:1:package:sha256:[0-9a-f]{64}$"
+    },
+    "sources": {
+      "type": "array",
+      "title": "Public package, statement and source links",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "maxLength": 2048,
+        "pattern": "^https://"
+      }
+    },
+    "evidence_methods": {
+      "type": "array",
+      "title": "Evidence methods actually performed (self-reported)",
+      "minItems": 1,
+      "maxItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "integrity",
+          "finite_model",
+          "mathematical",
+          "conformance",
+          "implementation_proof",
+          "integration",
+          "not_evaluated"
+        ]
+      }
+    },
+    "project_references": {
+      "type": "array",
+      "title": "Public verification runs and exact subjects",
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "maxLength": 2048,
+        "pattern": "^https://"
+      }
+    },
+    "disclosure_authorised": {
+      "type": "boolean",
+      "const": true,
+      "title": "I am authorised to disclose this submission to the registry reviewers",
+      "description": "An assertion, not proof of rights or maintainer publication approval."
+    }
+  },
+  "required": [
+    "name",
+    "purpose",
+    "assumptions",
+    "reproduction",
+    "licence",
+    "attribution",
+    "kind",
+    "package",
+    "parent_package",
+    "sources",
+    "evidence_methods",
+    "project_references",
+    "disclosure_authorised"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "extension"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "parent_package": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "project_reference"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "project_references": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_methods": {
+            "contains": {
+              "const": "not_evaluated"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_methods": {
+            "maxItems": 1
+          }
+        }
+      }
+    }
+  ]
+}
