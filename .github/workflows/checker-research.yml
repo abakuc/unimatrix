@@ -110,6 +110,20 @@ jobs:
           LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
           BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
         run: node verification/checker-probe/ledger-workflow.mjs
+      - name: Reuse ledger knowledge and qualify portable finance allocation
+        env:
+          LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
+          BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
+        run: |
+          "$RUNNER_TEMP/allium/allium" check knowledge/finance-allocation/allocation.allium
+          node verification/checker-probe/finance-allocation.mjs
+      - name: Retain allowlisted candidate finance knowledge
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: portable-finance-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          path: finance-allocation-release/
+          if-no-files-found: error
       - name: Check snapshot specification and reproduce generic convergence proof
         env:
           LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin

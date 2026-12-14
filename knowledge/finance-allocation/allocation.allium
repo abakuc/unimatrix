@@ -1,0 +1,45 @@
+-- allium: 3
+-- Unbounded arithmetic model. Correspondence to Lean is reviewed, not refined.
+entity Allocation {
+    received: Integer
+    outstanding: Integer
+    applied: Integer
+    credit: Integer
+    remaining: Integer
+}
+given { item: Allocation }
+rule PartialReceipt {
+    when: PartialReceipt(received, outstanding)
+    requires: received >= 0
+    requires: outstanding >= received
+    ensures: item.received = received
+    ensures: item.outstanding = outstanding
+    ensures: item.applied = received
+    ensures: item.credit = 0
+    ensures: item.remaining = outstanding - received
+}
+rule ExcessReceipt {
+    when: ExcessReceipt(received, outstanding)
+    requires: outstanding >= 0
+    requires: received > outstanding
+    ensures: item.received = received
+    ensures: item.outstanding = outstanding
+    ensures: item.applied = outstanding
+    ensures: item.credit = received - outstanding
+    ensures: item.remaining = 0
+}
+invariant FundsPreserved { item.applied + item.credit = item.received }
+invariant DebtPreserved { item.applied + item.remaining = item.outstanding }
+invariant NoOverAllocation { item.applied <= item.outstanding }
+surface ReceiptAllocation {
+    facing view: Allocation
+    exposes:
+        view.received
+        view.outstanding
+        view.applied
+        view.credit
+        view.remaining
+    provides:
+        PartialReceipt(received: Integer, outstanding: Integer)
+        ExcessReceipt(received: Integer, outstanding: Integer)
+}
