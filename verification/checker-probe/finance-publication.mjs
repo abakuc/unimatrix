@@ -5,7 +5,11 @@ import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 export const filenames=['LEAN-LICENSE','LICENSE','README.md','Finance.lean','Ledger.lean','finance-allocation.bundle','request.json','allocation.allium','allocation.initial.json'].sort();
 const hash=b=>createHash('sha256').update(b).digest('hex');
-import {admit} from './convergence-publication.mjs';
+export function admitFinance(context,proof,manifest){
+ if(context.repo!=='abakuc/unimatrix'||context.ref!=='refs/heads/main'||context.actor!=='85080'||!/^[a-f0-9]{40}$/.test(context.source))throw Error('authority');
+ if(proof.candidate!==context.source||proof.control!=='805fdc6fa26f3fc0941513c1dc07cfafdf3b2b77'||proof.evaluator!=='f01cced84a206cb1085411bfb3b7c5b16690be53'||proof.prepare_step_outcome!=='success'||proof.gate_step_outcome!=='success'||proof.model_error!==null||proof.model_result_status!=='checked'||proof.model_count!==JSON.parse(manifest).length||proof.model_count<28||proof.receipt?.coordinator_sha256!=='sha256:ab6d4fe8c6ad99debcc1411aca3bd6f4a0aad9f40a249f07fedced94a7c7f500'||proof.receipt?.status!=='checked'||proof.receipt?.cleanup!=='confirmed'||proof.receipt?.network!=='none'||proof.receipt?.source_commits?.unimatrix!==context.source||proof.receipt?.evaluator_sha256!=='sha256:01052514a188b5915c64f06ef776d47fcd68217c8c3ae872bdf9999ff2f8f126'||proof.receipt?.required_manifest_sha256!=='sha256:4f9fef44e63b2b1734e1f0a6881ef77c3fdf0e244efd5d22d72404eef90611e8'||proof.receipt?.manifest_sha256!=='sha256:'+hash(manifest))throw Error('qualified exact source');
+}
+
 export function inventory(bytes,source,names){
  const v=JSON.parse(bytes);
  if(v.schema!=='unimatrix.public-knowledge-example.v1'||v.source!==source||!/^umx:1:package:sha256:[a-f0-9]{64}$/.test(v.package)||JSON.stringify(names.slice().sort())!==JSON.stringify([...filenames,'inventory.json'].sort())||!Array.isArray(v.assets)||JSON.stringify(v.assets.map(a=>a.name))!==JSON.stringify(filenames)||v.assets.some(a=>!Number.isSafeInteger(a.size)||a.size<0||a.size>16777216||!/^[a-f0-9]{64}$/.test(a.sha256)))throw Error('public disclosure allowlist');
@@ -14,7 +18,7 @@ export function inventory(bytes,source,names){
 function command(args){const r=spawnSync('gh',args,{encoding:'utf8',maxBuffer:2*1024*1024,timeout:120000});if(r.status!==0)throw Error('GitHub operation failed: '+r.stderr);return r.stdout;}
 async function main(){
  const source=process.env.GITHUB_SHA,repo=process.env.GITHUB_REPOSITORY;
- admit({source,repo,ref:process.env.GITHUB_REF,actor:process.env.GITHUB_ACTOR_ID},JSON.parse(process.env.PROTECTED_RECEIPT),readFileSync('proofs/local-verification-manifest.json'));
+ admitFinance({source,repo,ref:process.env.GITHUB_REF,actor:process.env.GITHUB_ACTOR_ID},JSON.parse(process.env.PROTECTED_RECEIPT),readFileSync('proofs/local-verification-manifest.json'));
  // Original protected receipt provenance is the inspecting owner's explicit assumption.
  const api=p=>JSON.parse(command(['api',p]));
  const runs=api(`repos/${repo}/actions/runs?head_sha=${source}&per_page=100`).workflow_runs;
