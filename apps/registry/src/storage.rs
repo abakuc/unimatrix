@@ -417,6 +417,11 @@ impl Store {
         self.replace_registration_file("registration-policy.json", &policy.canonical()?)
     }
     fn replace_registration_file(&self, name: &str, bytes: &[u8]) -> Result<(), Error> {
+        let target = self.root.join(name);
+        if fs::symlink_metadata(&target).is_ok() {
+            let file = open(&target)?;
+            drop(file);
+        }
         let pending = self.root.join(format!("{name}.pending"));
         // A prior interrupted write is never treated as committed. Validate before removing it.
         if fs::symlink_metadata(&pending).is_ok() {

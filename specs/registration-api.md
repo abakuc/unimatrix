@@ -83,3 +83,10 @@ replays, verify its bundle integrity offline, then register, query, correct and 
 through the Go SDK against the real local registry on a GitHub runner. This is a
 same-operator integration demonstration; its model proof is the separate protected
 Bend result. No fixture review or registration authorises public publication.
+
+The first identity profile uses signing keys as owners, not tenant/account IDs.
+Removing a key revokes future access; adding a replacement key does not inherit
+old ownership. Reviewer access and operator retention remain available. Account
+linking and ownership transfer require a separately qualified managed adapter.
+A validated private stale .pending snapshot may be discarded on retry; it is
+never promoted as committed state. Committed records remain authoritative.

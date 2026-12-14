@@ -853,7 +853,7 @@ mod tests {
         .unwrap();
         let bytes = state.canonical().unwrap();
         let mut doc: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-        doc["records"][0]["published"] = true;
+        doc["records"][0]["published"] = serde_json::Value::Bool(true);
         assert!(State::parse(&serde_json::to_vec(&doc).unwrap()).is_err());
         doc = serde_json::from_slice(&bytes).unwrap();
         let first = doc["records"][0].clone();

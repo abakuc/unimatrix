@@ -116,6 +116,13 @@ func SignRegistration(request RegistrationRequest, key ed25519.PrivateKey) (Sign
 			return SignedRegistration{}, ErrRegistration
 		}
 	}
+	if a.Proposal != nil {
+		p := *a.Proposal
+		if p.ProjectReferences == nil {
+			p.ProjectReferences = []string{}
+		}
+		request.Action.Proposal = &p
+	}
 	payload, err := json.Marshal(request)
 	if err != nil {
 		return SignedRegistration{}, ErrRegistration
