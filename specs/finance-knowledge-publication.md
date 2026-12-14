@@ -26,3 +26,8 @@ former mandatory-manifest digest, changed candidate, reduced model count, enable
 network and unknown cleanup. A newly qualified exact-main receipt is required before
 retrying publication. The finite model inputs and evaluator are unchanged; actual
 GitHub authority/provenance and adapter execution remain implementation obligations.
+
+All publication prerequisites are scheduled for checker-probe adapter changes as
+well as knowledge source changes. This preserves exact-source qualification after
+a publication-controller fix; it does not substitute older or manual-run evidence
+for the required main-push runs.
