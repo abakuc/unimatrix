@@ -84,3 +84,21 @@ Existing Allium report-provenance and implementation-binding obligations remain
 unchanged. Conformance negative controls cover substituted producer/run/attempt,
 stale heads, missing steps, cancelled runs and overclaimed implementation scope.
 Remote producer execution and live reporting remain separate rig evidence.
+
+## Public registration form
+
+The issue form is a public intake document, not an execution or admission API.
+Classify submission purpose separately from evidence method and GitHub work status.
+Support new packages, forks/extensions, project-run references and corrections.
+Collect an immutable package or existing entry, source/statement links, assumptions,
+reproduction instructions and knowledge licensing. Parent/predecessor and public
+run details are conditional guidance; GitHub does not dynamically require them.
+Maintainers must check completeness and contradictory self-reported classifications.
+
+Default kind:knowledge and state:triage labels organise intake only. Neither labels,
+checkboxes, issue status nor a submitted claim grants disclosure, execution or
+publication authority. Preserve third-party licences; do not imply submitted
+knowledge inherits Unimatrix's MIT licence. Explain the immediate public issue
+boundary and direct security findings to private reporting. No workflow consumes
+these fields to run code or automatically register an entry. Existing Allium/Bend
+inputs and protocol gates are unchanged; this change is presentation/documentation.
