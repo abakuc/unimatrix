@@ -20,7 +20,7 @@ import (
 
 type Proof struct {
 	Slug, Name, Package, Source, Assets, Licence, Implementation string
-	Bundle string `json:"bundle"`
+	Bundle                                                       string `json:"bundle"`
 	Inventory                                                    string `json:"inventory_sha256"`
 	Assumptions                                                  []string
 }
@@ -85,8 +85,12 @@ func selectProof(b []byte, slug string) (Proof, error) {
 	if c.Schema != "unimatrix.catalogue.v1" || n != 1 || !regexp.MustCompile(`^umx:1:package:sha256:[a-f0-9]{64}$`).MatchString(p.Package) || !regexp.MustCompile(`^[a-f0-9]{64}$`).MatchString(p.Inventory) || !regexp.MustCompile(`^https://github\.com/abakuc/unimatrix/releases/download/[a-zA-Z0-9.-]+/$`).MatchString(p.Assets) || p.Licence == "" || len(p.Assumptions) == 0 || p.Implementation != "not_evaluated" {
 		return p, fmt.Errorf("unknown, ambiguous or invalid catalogue proof")
 	}
-	if p.Bundle == "" { p.Bundle = "convergence.bundle" }
-	if !regexp.MustCompile(`^[a-z][a-z0-9-]{0,63}\.bundle$`).MatchString(p.Bundle) { return p, fmt.Errorf("invalid bundle filename") }
+	if p.Bundle == "" {
+		p.Bundle = "convergence.bundle"
+	}
+	if !regexp.MustCompile(`^[a-z][a-z0-9-]{0,63}\.bundle$`).MatchString(p.Bundle) {
+		return p, fmt.Errorf("invalid bundle filename")
+	}
 	return p, nil
 }
 func admitReport(b []byte, expected map[string]string) (Report, error) {
