@@ -218,3 +218,9 @@ explicit negative controls; their Allium companion is parser/type checked only.
 No finite admission contract, guard, evaluator or implementation-refinement claim
 changes. Exact native replay, cleanup and input bindings are hosted obligations;
 source compilation or package integrity alone is not mathematical reproduction.
+
+Finance knowledge publication selects the current protected docs controller and its
+mandatory registration-model manifest, preserving the historical snapshot adapter.
+Existing finite publication/admission models and negative guards are unchanged.
+Exact-source receipts and publication adapter mutation controls are separate evidence;
+updating a pin never converts the failed historical publication into a passing run.
