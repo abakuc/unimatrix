@@ -13,6 +13,46 @@ use unimatrix_core::{
 };
 
 pub const MAX_INPUT: usize = 24 * 1024 * 1024;
+
+/// Trusted managed-gateway adapter, not a public authentication or verification API.
+/// The gateway must derive actor facts, enforce input limits, and atomically persist
+/// returned state. A caller running this pure function has no service authority.
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
+pub fn managed_registration(input: &[u8]) -> String {
+    use unimatrix_attestation::registration::{Action, ManagedActor, ManagedState};
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Call {
+        tenant: String,
+        actor: ManagedActor,
+        now: u64,
+        state: String,
+        action: Option<Action>,
+    }
+    fn call(input: &[u8]) -> Result<Value, &'static str> {
+        if input.len() > MAX_INPUT {
+            return Err("registration_limit");
+        }
+        let c: Call = serde_json::from_slice(input).map_err(|_| "invalid_registration_request")?;
+        let mut state = ManagedState::parse(&c.tenant, c.state.as_bytes()).map_err(|e| e.code())?;
+        let listing = c.action.is_none();
+        let views = state
+            .execute(&c.actor, c.action, c.now)
+            .map_err(|e| e.code())?;
+        let views = if listing {
+            Value::Array(views.iter().map(|v| json!({"id":v.id,"name":v.proposal.name,"submitter":v.submitter,"status":v.status,"review_sequence":v.review_sequence,"successor":v.successor})).collect())
+        } else {
+            serde_json::to_value(views).map_err(|_| "invalid_registration")?
+        };
+        Ok(
+            json!({"state":String::from_utf8(state.canonical().map_err(|e| e.code())?).map_err(|_| "invalid_registration")?,"views":views,"provenance":"managed_identity_gateway","mathematical":"not_evaluated","publication":"not_performed"}),
+        )
+    }
+    match call(input) {
+        Ok(result) => json!({"ok":true,"result":result}).to_string(),
+        Err(code) => json!({"ok":false,"error":code}).to_string(),
+    }
+}
 #[derive(Deserialize)]
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
 enum Request {
