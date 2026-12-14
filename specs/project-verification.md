@@ -102,3 +102,10 @@ knowledge inherits Unimatrix's MIT licence. Explain the immediate public issue
 boundary and direct security findings to private reporting. No workflow consumes
 these fields to run code or automatically register an entry. Existing Allium/Bend
 inputs and protocol gates are unchanged; this change is presentation/documentation.
+
+Catalogue entries may name an explicit `bundle` basename ending in `.bundle`, with
+only lowercase ASCII letters, digits and hyphens. Legacy entries default to
+`convergence.bundle`. The selected bundle must still occur exactly once in the
+source/package-bound, digest-pinned inventory and pass the same byte/hash checks.
+Absolute paths, traversal, URLs and request-file substitution are refused. This
+makes new knowledge packages consumable without changing mathematical admission.

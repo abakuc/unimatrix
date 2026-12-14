@@ -20,6 +20,7 @@ import (
 
 type Proof struct {
 	Slug, Name, Package, Source, Assets, Licence, Implementation string
+	Bundle string `json:"bundle"`
 	Inventory                                                    string `json:"inventory_sha256"`
 	Assumptions                                                  []string
 }
@@ -84,6 +85,8 @@ func selectProof(b []byte, slug string) (Proof, error) {
 	if c.Schema != "unimatrix.catalogue.v1" || n != 1 || !regexp.MustCompile(`^umx:1:package:sha256:[a-f0-9]{64}$`).MatchString(p.Package) || !regexp.MustCompile(`^[a-f0-9]{64}$`).MatchString(p.Inventory) || !regexp.MustCompile(`^https://github\.com/abakuc/unimatrix/releases/download/[a-zA-Z0-9.-]+/$`).MatchString(p.Assets) || p.Licence == "" || len(p.Assumptions) == 0 || p.Implementation != "not_evaluated" {
 		return p, fmt.Errorf("unknown, ambiguous or invalid catalogue proof")
 	}
+	if p.Bundle == "" { p.Bundle = "convergence.bundle" }
+	if !regexp.MustCompile(`^[a-z][a-z0-9-]{0,63}\.bundle$`).MatchString(p.Bundle) { return p, fmt.Errorf("invalid bundle filename") }
 	return p, nil
 }
 func admitReport(b []byte, expected map[string]string) (Report, error) {
@@ -170,7 +173,7 @@ func main() {
 	inv, e := inventory(ib, p)
 	must(e)
 	write(filepath.Join(output, "knowledge-inventory.json"), ib)
-	for _, name := range []string{"convergence.bundle", "request.json"} {
+	for _, name := range []string{p.Bundle, "request.json"} {
 		var a Asset
 		n := 0
 		for _, x := range inv.Assets {
@@ -194,7 +197,7 @@ func main() {
 		panic("request binding")
 	}
 	sandbox := filepath.Join(work, "bwrap-build/bwrap")
-	raw := command(workspace, cli, "verify-lean", "--offline", filepath.Join(work, "convergence.bundle"), "--request", filepath.Join(work, "request.json"), "--installation", filepath.Join(work, "lean-4.36.0-linux"), "--sandbox", sandbox, "--sandbox-sha256", hash(read(sandbox)), "--evidence-directory", filepath.Join(output, "execution"))
+	raw := command(workspace, cli, "verify-lean", "--offline", filepath.Join(work, p.Bundle), "--request", filepath.Join(work, "request.json"), "--installation", filepath.Join(work, "lean-4.36.0-linux"), "--sandbox", sandbox, "--sandbox-sha256", hash(read(sandbox)), "--evidence-directory", filepath.Join(output, "execution"))
 	report, e := admitReport(raw, request)
 	must(e)
 	retained := read(filepath.Join(output, "execution/result.json"))
