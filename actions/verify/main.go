@@ -81,7 +81,7 @@ func selectProof(b []byte, slug string) (Proof, error) {
 			n++
 		}
 	}
-	if c.Schema != "unimatrix.catalogue.v1" || n != 1 || !regexp.MustCompile(`^umx:1:package:sha256:[a-f0-9]{64}$`).MatchString(p.Package) || !regexp.MustCompile(`^[a-f0-9]{64}$`).MatchString(p.Inventory) || !regexp.MustCompile(`^https://github.com/abakuc/unimatrix/releases/download/[a-zA-Z0-9.-]+/$`).MatchString(p.Assets) || p.Licence == "" || len(p.Assumptions) == 0 || p.Implementation != "not_evaluated" {
+	if c.Schema != "unimatrix.catalogue.v1" || n != 1 || !regexp.MustCompile(`^umx:1:package:sha256:[a-f0-9]{64}$`).MatchString(p.Package) || !regexp.MustCompile(`^[a-f0-9]{64}$`).MatchString(p.Inventory) || !regexp.MustCompile(`^https://github\.com/abakuc/unimatrix/releases/download/[a-zA-Z0-9.-]+/$`).MatchString(p.Assets) || p.Licence == "" || len(p.Assumptions) == 0 || p.Implementation != "not_evaluated" {
 		return p, fmt.Errorf("unknown, ambiguous or invalid catalogue proof")
 	}
 	return p, nil

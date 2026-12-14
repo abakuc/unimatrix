@@ -41,7 +41,11 @@ func TestCatalogueBindings(t *testing.T) {
 	if _, e := selectProof(encode(c), p.Slug); e == nil {
 		t.Fatal("duplicate")
 	}
-	for _, bad := range []Proof{{Slug: p.Slug}, func() Proof { v := p; v.Assets = "https://internal.invalid/"; return v }(), func() Proof { v := p; v.Licence = ""; return v }(), func() Proof { v := p; v.Assumptions = nil; return v }()} {
+	for _, bad := range []Proof{{Slug: p.Slug}, func() Proof {
+		v := p
+		v.Assets = "https://githubXcom/abakuc/unimatrix/releases/download/fake/"
+		return v
+	}(), func() Proof { v := p; v.Licence = ""; return v }(), func() Proof { v := p; v.Assumptions = nil; return v }()} {
 		c["proofs"] = []Proof{bad}
 		if _, e := selectProof(encode(c), p.Slug); e == nil {
 			t.Fatal("invalid catalogue")
