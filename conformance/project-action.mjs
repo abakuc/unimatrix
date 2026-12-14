@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const yml=readFileSync('actions/verify/action.yml','utf8');
+assert.match(yml,/retention-days: 30/);
+assert.doesNotMatch(yml,/repository_dispatch|workflow_dispatch|secrets\./);
+assert.match(yml,/go build/);
+const report=readFileSync('actions/report/action.yml','utf8');
+assert.doesNotMatch(report,/actions\/checkout|download-artifact|actions\/cache/);
+assert.match(report,/UMX_REPORT_TOKEN/);
+const example=readFileSync('actions/verify/README.md','utf8');
+assert.doesNotMatch(example,/on: \[push, pull_request/);
+assert.match(example,/cancel-in-progress:/);
+console.log('UNIMATRIX_PROJECT_ACTION_CONTROLS '+JSON.stringify({source:process.env.GITHUB_SHA,status:'passed',scope:'workflow ownership controls; Go refusal tests run separately'}));

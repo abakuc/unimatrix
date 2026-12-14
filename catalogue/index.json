@@ -1,0 +1,21 @@
+{
+  "schema": "unimatrix.catalogue.v1",
+  "proofs": [{
+    "slug": "snapshot-convergence",
+    "name": "Conditional snapshot convergence",
+    "summary": "Version monotonicity and convergence after delivery of the current snapshot, under explicit consistency and version bounds.",
+    "tags": ["snapshots", "convergence", "event delivery", "distributed systems"],
+    "package": "umx:1:package:sha256:8f1fb9f44b46f874800920faf9d7b81ace375c1e44e4a7f6b745490ad869b8ca",
+    "source": "9c74a25fb18d9e8bbbb6ac4471687e018f8713f5",
+    "release": "https://github.com/abakuc/unimatrix/releases/tag/knowledge-snapshot-convergence-v0.1.0",
+    "assets": "https://github.com/abakuc/unimatrix/releases/download/knowledge-snapshot-convergence-v0.1.0/",
+    "inventory_sha256": "8660b25f6ba337a41c2a7ebcb86576849afdcffc1f6ee8e43e54d10f40b688dd",
+    "licence": "MIT AND Apache-2.0",
+    "attribution": "Original example: Abakuc, MIT. Exported Lean/Std definitions retain Apache-2.0 attribution.",
+    "assumptions": ["The current snapshot is delivered or rehydrated", "Initial and subsequent versions do not exceed the current version", "Equal current versions carry equal snapshots"],
+    "theorems": ["apply_monotone", "current_stable", "dropped_final_counterexample", "equal_version_conflict_counterexample", "future_version_counterexample", "rehydration_converges", "replay_current", "replay_monotone"],
+    "qualification": "https://github.com/abakuc/unimatrix/actions/runs/49178594157",
+    "implementation": "not_evaluated",
+    "consumers": []
+  }]
+}

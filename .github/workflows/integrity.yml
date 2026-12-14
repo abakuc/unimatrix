@@ -50,6 +50,9 @@ jobs:
           systemd-analyze verify evidence/unimatrix-registry.service 2>&1 | tee evidence/registry-unit.log
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u runner -- env GITHUB_SHA="$1" node conformance/registry.mjs' -- "$GITHUB_SHA" 2>&1 | tee evidence/registry.log
           node conformance/convergence-publication.mjs 2>&1 | tee evidence/convergence-publication.log
+          GOTOOLCHAIN=local GOWORK=off go -C actions/verify test -count=1 -v ./... 2>&1 | tee evidence/project-action-go.log
+          GOTOOLCHAIN=local GOWORK=off go -C actions/report test -count=1 -v ./... 2>&1 | tee evidence/project-report-go.log
+          node conformance/project-action.mjs 2>&1 | tee evidence/project-action.log
           node conformance/signatures.mjs 2>&1 | tee evidence/signatures.log
           node conformance/policy.mjs 2>&1 | tee evidence/policy.log
           node conformance/conflicts.mjs 2>&1 | tee evidence/conflicts.log

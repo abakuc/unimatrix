@@ -1,0 +1,19 @@
+name: Register public proof knowledge
+description: Propose a reusable proof or a public project verification reference for catalogue review.
+title: 'Catalogue: '
+body:
+  - type: markdown
+    attributes:
+      value: 'Submit only information you are authorised to publish. Keep private code, logs and identifiers out of this public issue. Registration does not independently verify a claim.'
+  - type: textarea
+    id: package
+    attributes:
+      label: Immutable package and reproduction instructions
+      description: Include the package identity, public download, formal statement, assumptions and licence attribution.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Public verification references
+      description: Optional project run URLs, exact subject revisions and artifact expiry. Do not paste raw private evidence.
