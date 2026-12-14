@@ -352,7 +352,7 @@ impl Policy {
 #[serde(untagged)]
 enum Credential {
     Signed(Packet),
-    Managed(ManagedPacket),
+    Managed(Box<ManagedPacket>),
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -494,10 +494,10 @@ impl ManagedState {
         };
         request.validate()?;
         let route = request.action.route();
-        let packet = Credential::Managed(ManagedPacket {
+        let packet = Credential::Managed(Box::new(ManagedPacket {
             managed_owner: owner.clone(),
             request: request.clone(),
-        });
+        }));
         let reviewers = if reviewer { vec![owner] } else { vec![] };
         Ok(vec![self.state.apply_authorised(
             request, packet, &registry, &route, &reviewers,
