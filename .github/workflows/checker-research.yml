@@ -14,6 +14,7 @@ on:
       - 'rust-toolchain.toml'
       - 'examples/ledger/**'
       - 'knowledge/snapshot-convergence/**'
+      - 'knowledge/finance-allocation/**'
       - '.github/workflows/checker-research.yml'
       - 'verification/checker-probe/**'
       - '.github/workflows/release-candidate.yml'
