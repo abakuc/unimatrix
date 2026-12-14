@@ -42,3 +42,30 @@ licence/assumptions, received/cached/inconclusive reports and unconfirmed cleanu
 A real consuming-repository run is required before claiming the project-owned path
 works. Workflow/unit tests do not establish GitHub billing, real-world operator
 independence, formal application correspondence or long-term artifact availability.
+
+## CI presentation and scheduling
+
+Integrate proof replay into existing CI after its single application test execution.
+Use PR updates plus default-branch pushes, not pushes to an open PR branch as well.
+Cancel obsolete PR runs, preserving default-branch qualification. Keep existing
+formatting, vet and race requirements. Do not cache a replay as a fresh execution.
+
+The run summary distinguishes test pass events from output events and package
+completion. Include commit, proof identity, assumptions, retention and separate
+specification/implementation not-evaluated dimensions. JSONL stays raw evidence.
+
+A separately privileged default-branch workflow may project authenticated GitHub
+run/job observations to one bot-owned PR comment and an explicitly selected issue.
+It executes no candidate code, downloads no artifacts and restores no candidate
+caches. Bind producer repository, workflow path, run ID, attempt and terminal state;
+only update current open PR heads or the current default-branch commit. Unknown
+associations have no publication target. Never infer a target from report content.
+Labels display configured-check status and never grant approval or mathematical
+truth. Preserve unrelated labels and original run history. Partial/cancelled runs
+are inconclusive; CI failure is not proof invalidity. The projection is explicitly
+project-reported, not an independent checker or an acceptance policy.
+
+Existing Allium report-provenance and implementation-binding obligations remain
+unchanged. Conformance negative controls cover substituted producer/run/attempt,
+stale heads, missing steps, cancelled runs and overclaimed implementation scope.
+Remote producer execution and live reporting remain separate rig evidence.

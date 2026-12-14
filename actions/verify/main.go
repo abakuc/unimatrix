@@ -238,7 +238,7 @@ func main() {
 		if packages == 0 {
 			panic("missing test observation")
 		}
-		empirical = map[string]any{"classification": "caller_supplied_test_report", "sha256": hash(b), "passed_cases": count, "independently_reproduced": false}
+		empirical = map[string]any{"classification": "caller_supplied_test_report", "sha256": hash(b), "passed_cases": count, "passed_packages": packages, "independently_reproduced": false}
 	}
 	registration := map[string]any{"schema": "unimatrix.project-verification-reference.v1", "proof": p.Package, "proof_slug": p.Slug, "subject": subjectID, "repository": repo, "commit": source, "run": "https://github.com/" + repo + "/actions/runs/" + run, "attempt": attempt, "mathematical": "project_reported_pass", "implementation": "not_evaluated", "specification": "not_evaluated", "empirical": empirical, "report_sha256": hash(raw), "execution_id": report.ExecutionID, "cleanup": report.Cleanup, "cached": false, "independent_operator_verification": false, "publication": "requires_explicit_review", "evidence_retention_days": 30}
 	registrationPath := filepath.Join(output, "registration.json")
@@ -251,8 +251,12 @@ func main() {
 	must(f.Close())
 	f, e = os.OpenFile(os.Getenv("GITHUB_STEP_SUMMARY"), os.O_APPEND|os.O_WRONLY, 0600)
 	must(e)
-	_, e = fmt.Fprintf(f, "## Unimatrix: %s\n\nProof replay: passed. Implementation correctness: not evaluated.\n\nEvidence belongs to **%s**, run %s. Registration requires explicit disclosure review.\n\nPackage: `%s`\n\n", p.Name, repo, run, p.Package)
+	_, e = fmt.Fprintf(f, "## Unimatrix: %s\n\n| Dimension | Result |\n| --- | --- |\n| Mathematical proof replay | Passed; freshly performed, not cached |\n| Specification mapping | Not evaluated |\n| Application correctness / refinement | Not evaluated |\n\nCommit: `%s`\n\nEvidence belongs to **%s**, [run %s](https://github.com/%s/actions/runs/%s). Artifacts expire after 30 days. Registration requires explicit disclosure review.\n\nPackage: `%s`\n\n", p.Name, source, repo, run, repo, run, p.Package)
 	must(e)
+	if empirical["classification"] == "caller_supplied_test_report" {
+		_, e = fmt.Fprintf(f, "Application test observations: **%v passed test cases across %v packages**. Caller-supplied Go test events; not independent reproduction or formal implementation verification. Output events are not additional tests.\n\n", empirical["passed_cases"], empirical["passed_packages"])
+		must(e)
+	}
 	for _, a := range p.Assumptions {
 		_, e = fmt.Fprintf(f, "- %s\n", a)
 		must(e)

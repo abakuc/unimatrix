@@ -184,3 +184,8 @@ under specs/project-verification.md. Existing local-verification, report-provena
 implementation-binding and publication model inputs remain unchanged. Action tests
 and consuming-repository execution are implementation/rig evidence, not new formal
 Rust refinement or proof that a project implements a catalogue theorem.
+
+CI report projection and trigger consolidation preserve the same finite model
+inputs. GitHub metadata, comment ownership and current-head observations remain
+adapter assumptions. Negative reporting controls and live consuming-repository
+execution qualify presentation and scheduling, not formal application refinement.

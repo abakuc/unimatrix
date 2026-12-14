@@ -1,0 +1,32 @@
+name: Report project-owned verification
+description: Project-reported CI summary from GitHub metadata; never executes candidate code or downloads artifacts.
+inputs:
+  token:
+    description: Repository-scoped reporting token
+    required: true
+  workflow-path:
+    description: Expected producer workflow path
+    default: .github/workflows/ci.yml
+  tracking-issue:
+    description: Optional existing issue for default-branch results
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+      with:
+        go-version: '1.27.4'
+        cache: false
+    - name: Update scoped verification report
+      shell: bash
+      env:
+        UMX_REPORT_TOKEN: ${{ inputs.token }}
+        UMX_REPORT_WORKFLOW: ${{ inputs.workflow-path }}
+        UMX_REPORT_ISSUE: ${{ inputs.tracking-issue }}
+        UMX_REPORT_ACTION: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        binary=$(mktemp "$RUNNER_TEMP/unimatrix-report.XXXXXXXX")
+        trap 'rm -f "$binary"' EXIT
+        GOTOOLCHAIN=local GO111MODULE=off go build -o "$binary" "$UMX_REPORT_ACTION/main.go"
+        "$binary"
