@@ -357,6 +357,15 @@ struct Record {
 pub struct State {
     records: Vec<Record>,
 }
+#[derive(Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum RegistrationStatus {
+    Pending,
+    NeedsChanges,
+    Declined,
+    ReadyForCatalogueReview,
+    Superseded,
+}
 #[derive(Serialize)]
 pub struct View {
     pub schema: &'static str,
@@ -365,7 +374,7 @@ pub struct View {
     pub proposal: Proposal,
     pub predecessor: Option<RegistrationId>,
     pub successor: Option<RegistrationId>,
-    pub status: String,
+    pub status: RegistrationStatus,
     pub review_sequence: usize,
     pub reviews: Vec<ReviewView>,
     pub mathematical: &'static str,
@@ -476,15 +485,16 @@ impl State {
         let (id, predecessor, proposal) = submitted(record)?;
         let successor = self.successor(&id)?;
         let mut reviews = vec![];
-        let mut status = "pending".to_string();
+        let mut status = RegistrationStatus::Pending;
         for packet in &record.reviews {
             if let Action::Review { decision, note, .. } = packet.checked()?.action {
                 status = match decision {
-                    ReviewDecision::NeedsChanges => "needs_changes",
-                    ReviewDecision::Declined => "declined",
-                    ReviewDecision::ReadyForCatalogueReview => "ready_for_catalogue_review",
-                }
-                .into();
+                    ReviewDecision::NeedsChanges => RegistrationStatus::NeedsChanges,
+                    ReviewDecision::Declined => RegistrationStatus::Declined,
+                    ReviewDecision::ReadyForCatalogueReview => {
+                        RegistrationStatus::ReadyForCatalogueReview
+                    }
+                };
                 reviews.push(ReviewView {
                     reviewer: packet.key.clone(),
                     decision,
@@ -494,7 +504,7 @@ impl State {
             }
         }
         if successor.is_some() {
-            status = "superseded".into();
+            status = RegistrationStatus::Superseded;
         }
         Ok(View {
             schema: "unimatrix.registration-view.v1",
@@ -663,7 +673,7 @@ mod tests {
         );
         let first = run(&mut state, submit.clone()).unwrap();
         let bytes = state.canonical().unwrap();
-        assert_eq!(first.status, "pending");
+        assert_eq!(first.status, RegistrationStatus::Pending);
         assert_eq!(first.publication, "not_performed");
         assert_eq!(first.mathematical, "not_evaluated");
         assert_eq!(run(&mut state, submit).unwrap().id, first.id);
@@ -717,7 +727,7 @@ mod tests {
         );
         let second = run(&mut state, revise.clone()).unwrap();
         assert_ne!(first.id, second.id);
-        assert_eq!(second.status, "pending");
+        assert_eq!(second.status, RegistrationStatus::Pending);
         assert_eq!(second.review_sequence, 0);
         assert_eq!(run(&mut state, revise).unwrap().id, second.id);
         assert_eq!(
@@ -732,7 +742,7 @@ mod tests {
             )
             .unwrap()
             .status,
-            "superseded"
+            RegistrationStatus::Superseded
         );
         assert!(
             run(
@@ -754,7 +764,7 @@ mod tests {
             run(&mut restored, packet(Action::Query { id: second.id }, 1))
                 .unwrap()
                 .status,
-            "pending"
+            RegistrationStatus::Pending
         );
     }
     #[test]

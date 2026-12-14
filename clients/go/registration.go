@@ -112,6 +112,33 @@ func SignRegistration(request RegistrationRequest, key ed25519.PrivateKey) (Sign
 		return SignedRegistration{}, ErrRegistration
 	}
 	if a.Proposal != nil {
+		p := a.Proposal
+		if len(p.Sources) > 16 || len(p.ProjectReferences) > 16 || len(p.EvidenceMethods) > 7 {
+			return SignedRegistration{}, ErrLimit
+		}
+		for _, field := range []struct {
+			text  string
+			limit int
+		}{{p.Name, 160}, {p.Purpose, 2048}, {p.Assumptions, 4096}, {p.Reproduction, 4096}, {p.Licence, 1024}, {p.Attribution, 2048}} {
+			if len(field.text) > field.limit {
+				return SignedRegistration{}, ErrLimit
+			}
+		}
+		for _, reference := range append(append([]string{}, p.Sources...), p.ProjectReferences...) {
+			if len(reference) > 2048 {
+				return SignedRegistration{}, ErrLimit
+			}
+		}
+		for _, method := range p.EvidenceMethods {
+			if len(method) > 32 {
+				return SignedRegistration{}, ErrLimit
+			}
+		}
+	}
+	if len(request.Registry) > 128 || len(a.Note) > 2048 || len(a.Decision) > 64 {
+		return SignedRegistration{}, ErrLimit
+	}
+	if a.Proposal != nil {
 		if _, err := ParsePackageID(a.Proposal.Package); err != nil || !a.Proposal.DisclosureAuthorised {
 			return SignedRegistration{}, ErrRegistration
 		}
@@ -238,6 +265,9 @@ func (c *Client) SendRegistration(ctx context.Context, origin string, signed Sig
 	if response.Header.Get("Content-Type") != "application/json" {
 		return out, ErrRepresentation
 	}
+	if !uniqueJSON(body) {
+		return RegistrationView{}, ErrRepresentation
+	}
 	decoder := json.NewDecoder(bytes.NewReader(body))
 	decoder.DisallowUnknownFields()
 	if decoder.Decode(&out) != nil || decoder.Decode(new(any)) != io.EOF || out.Schema != "unimatrix.registration-view.v1" || out.Mathematical != "not_evaluated" || out.Publication != "not_performed" || out.ReviewSequence != uint64(len(out.Reviews)) {
@@ -314,4 +344,58 @@ func (c *Client) FetchRegistrationSchema(ctx context.Context, origin string) (js
 		return nil, ErrRepresentation
 	}
 	return data, nil
+}
+
+// Reject ambiguous duplicate keys before decoding a remotely supplied status record.
+func uniqueJSON(data []byte) bool {
+	d := json.NewDecoder(bytes.NewReader(data))
+	var value func(int) bool
+	value = func(depth int) bool {
+		if depth > 32 {
+			return false
+		}
+		t, err := d.Token()
+		if err != nil {
+			return false
+		}
+		delim, ok := t.(json.Delim)
+		if !ok {
+			return true
+		}
+		switch delim {
+		case '{':
+			seen := map[string]bool{}
+			for d.More() {
+				k, err := d.Token()
+				if err != nil {
+					return false
+				}
+				key, ok := k.(string)
+				if !ok || seen[key] {
+					return false
+				}
+				seen[key] = true
+				if !value(depth + 1) {
+					return false
+				}
+			}
+			close, err := d.Token()
+			return err == nil && close == json.Delim('}')
+		case '[':
+			for d.More() {
+				if !value(depth + 1) {
+					return false
+				}
+			}
+			close, err := d.Token()
+			return err == nil && close == json.Delim(']')
+		default:
+			return false
+		}
+	}
+	if !value(0) {
+		return false
+	}
+	_, err := d.Token()
+	return err == io.EOF
 }

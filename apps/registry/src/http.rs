@@ -141,8 +141,18 @@ async fn registration(
     State(state): State<App>,
     uri: axum::http::Uri,
     headers: HeaderMap,
-    body: Bytes,
+    body: Result<Bytes, axum::extract::rejection::BytesRejection>,
 ) -> Response {
+    let body = match body {
+        Ok(body) => body,
+        Err(error) => {
+            return (
+                error.status(),
+                axum::Json(serde_json::json!({"error":"registration_limit"})),
+            )
+                .into_response();
+        }
+    };
     let mut response = if headers
         .get(header::CONTENT_TYPE)
         .and_then(|v| v.to_str().ok())

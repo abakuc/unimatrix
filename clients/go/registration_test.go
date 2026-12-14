@@ -88,3 +88,14 @@ func TestRegistrationSigningHasNoImplicitSubmission(t *testing.T) {
 		t.Fatal("empty signing request accepted")
 	}
 }
+
+func TestRegistrationRejectsAmbiguousJSON(t *testing.T) {
+	for _, raw := range []string{`{"id":"a","id":"b"}`, `{"nested":{"state":1,"state":2}}`, `{} {}`} {
+		if uniqueJSON([]byte(raw)) {
+			t.Fatal("ambiguous response accepted")
+		}
+	}
+	if !uniqueJSON([]byte(`{"id":"a","reviews":[]}`)) {
+		t.Fatal("valid response refused")
+	}
+}
