@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {select,admitReport,inspectInventory} from '../actions/verify/run.mjs';
+const catalogue=JSON.parse(readFileSync('catalogue/index.json')),p=select(catalogue,'snapshot-convergence');
+assert.equal(p.implementation,'not_evaluated');
+assert.throws(()=>select(catalogue,'missing'));
+assert.throws(()=>select({...catalogue,proofs:[p,p]},p.slug));
+for(const mutation of [{licence:''},{assumptions:[]},{package:'sha1:bad'},{assets:'https://internal.invalid/'},{implementation:'verified'}])assert.throws(()=>select({...catalogue,proofs:[{...p,...mutation}]},p.slug));
+assert.throws(()=>inspectInventory(Buffer.from('{}'),p));
+const request={package:p.package},valid={outcome:'accepted',execution:'performed',cached:false,cleanup:'confirmed',quiescence_before_cleanup:true,expected:request,results:{mathematical:'passed',implementation:'not_evaluated',specification:'not_evaluated'}};
+admitReport(valid,request);
+for(const patch of [{outcome:'checker_nonacceptance'},{execution:'received'},{cached:true},{cleanup:'unknown'},{quiescence_before_cleanup:false},{expected:{package:'wrong'}},{results:{mathematical:'passed',implementation:'passed',specification:'not_evaluated'}}])assert.throws(()=>admitReport({...valid,...patch},request));
+const yml=readFileSync('actions/verify/action.yml','utf8');assert.match(yml,/retention-days: 30/);assert.doesNotMatch(yml,/repository_dispatch|workflow_dispatch|secrets\./);
+console.log('UNIMATRIX_PROJECT_ACTION_CONTROLS '+JSON.stringify({source:process.env.GITHUB_SHA,status:'passed',scope:'adapter refusal controls; not project or operator qualification'}));
