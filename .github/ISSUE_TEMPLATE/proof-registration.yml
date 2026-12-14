@@ -1,19 +1,154 @@
-name: Register public proof knowledge
-description: Propose a reusable proof or a public project verification reference for catalogue review.
-title: 'Catalogue: '
+name: Register reusable proof knowledge
+description: Help others discover a proof, reuse an extension, or inspect a public verification run.
+title: '[Catalogue] '
+labels: ['kind:knowledge', 'state:triage']
 body:
   - type: markdown
     attributes:
-      value: 'Submit only information you are authorised to publish. Keep private code, logs and identifiers out of this public issue. Registration does not independently verify a claim.'
+      value: |
+        ## Share knowledge others can inspect and reuse
+        Use this form to propose an addition or correction to the [Unimatrix knowledge catalogue](https://abakuc.com/proofs/).
+        A useful submission tells readers **what is established, under which assumptions, and how to check it themselves**.
+
+        **What happens next:** maintainers review the references, attribution, disclosure and claim wording, then propose a catalogue change. Creating this issue does **not** publish a catalogue entry, run a verifier, approve disclosure or certify an application.
+
+        **Before you begin:** have the package ID or existing catalogue entry, public source/download links, and reproduction instructions ready. For a project-run reference, also have the exact subject revision and run URL.
+
+        > This issue is public immediately. Include only material you are authorised to disclose. Keep private code, logs, repository names, sensitive identifiers and credentials out of every field and attachment. Report vulnerabilities through [private security reporting](https://github.com/abakuc/unimatrix/security/advisories/new), not this form.
+
+        Give the issue a descriptive title, for example **[Catalogue] Snapshot convergence — new proof package**. The status menu beside the title tracks work; it does not describe proof validity. Leave the initial status unchanged for triage.
+  - type: dropdown
+    id: submission_kind
+    attributes:
+      label: What would you like to register?
+      description: Choose the purpose of this submission. A fork has its own immutable identity; a project run references an existing proof.
+      options:
+        - New reusable proof package
+        - Fork or extension of an existing package
+        - Public project verification reference
+        - Correction or successor to a catalogue entry
+    validations:
+      required: true
+  - type: input
+    id: knowledge_name
+    attributes:
+      label: Proof or knowledge name
+      description: Use a short name that describes the invariant or behaviour, rather than a verification verdict.
+      placeholder: 'Snapshot convergence after event replay'
+    validations:
+      required: true
   - type: textarea
+    id: purpose
+    attributes:
+      label: What does this knowledge establish, and who can reuse it?
+      description: Explain the concrete guarantee and a useful application. For corrections, identify the inaccurate claim and proposed replacement.
+      placeholder: 'The model shows that ... when ... . It may help projects that ... . It does not establish ... .'
+    validations:
+      required: true
+  - type: input
     id: package
     attributes:
-      label: Immutable package and reproduction instructions
-      description: Include the package identity, public download, formal statement, assumptions and licence attribution.
+      label: Immutable package ID or existing catalogue entry
+      description: Paste the full typed package ID. For a reference or correction, an existing catalogue/package URL is also acceptable. This is a reference, not validation of its contents.
+      placeholder: 'umx:1:package:sha256:<64 hexadecimal characters> or public catalogue entry URL'
+    validations:
+      required: true
+  - type: input
+    id: parent
+    attributes:
+      label: Parent or superseded package (if applicable)
+      description: For a fork or correction, identify the immutable parent/predecessor. Explain any changed assumptions below. Leave blank for an original contribution.
+      placeholder: 'Parent package ID or predecessor entry URL'
+  - type: textarea
+    id: public_sources
+    attributes:
+      label: Public package, statement and source links
+      description: Link to a pinned release/download and exact source revision, including the theorem and specification where available. For an existing entry, link to its package page. Do not attach private artifacts.
+      placeholder: |
+        Package download or existing entry:
+        Formal statement / theorem:
+        Proof source (exact revision):
+        Allium specification or behavioural requirements, if available:
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence_kind
+    attributes:
+      label: What kind of evidence are you submitting?
+      description: Select the methods actually performed. These are contributor descriptions, not Unimatrix verification results. Explain their scope below; select only the final option if nothing has been checked.
+      multiple: true
+      options:
+        - Package integrity checking
+        - Finite model checking (Allium / Bend)
+        - Mathematical theorem checking (Lean or another named checker)
+        - Implementation conformance tests
+        - Implementation proof or formal refinement
+        - Integration or isolated execution evidence
+        - No verification performed / catalogue metadata correction only
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Assumptions, checked properties and limitations
+      description: Name the exact statements checked, required assumptions and toolchain. Separate model guarantees from implementation claims. A valid proof does not automatically establish correctness of a consuming application.
+      placeholder: |
+        Checked statements and checker/toolchain:
+        Required assumptions or axioms:
+        Applicable implementation/subject, if evaluated:
+        Not evaluated or known limitations:
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How can someone reproduce the check?
+      description: Give exact commands, tool versions, expected result and public dependency references. Say whether all artifacts are available offline. For metadata-only corrections, state that no new check was performed.
+      placeholder: |
+        Prerequisites and pinned tool versions:
+        Download and verification commands:
+        Expected result:
+        Offline requirements or unavailable dependencies:
+    validations:
+      required: true
+  - type: textarea
+    id: licence
+    attributes:
+      label: Knowledge licence and attribution
+      description: Identify the package's SPDX expression, copyright holders and upstream sources. Unimatrix's MIT software licence does not relicense submitted knowledge. For an existing entry, link to its licence record; do not assume public access permits redistribution.
+      placeholder: |
+        SPDX licence expression:
+        Copyright / contributor attribution:
+        Upstream packages and their licences:
+        Public licence record or redistribution conditions:
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: Public verification references
-      description: Optional project run URLs, exact subject revisions and artifact expiry. Do not paste raw private evidence.
+      label: Public verification runs and exact subjects (if applicable)
+      description: Required context for a project-run reference; optional for a new package. Link to the producer's run and artifacts rather than copying logs. Identify who ran it and whether it was a fresh execution or a cached/received report. Leave blank when not applicable.
+      placeholder: |
+        Public repository and exact source commit / artifact digest:
+        Workflow run URL:
+        Operator and execution environment:
+        Fresh execution, cached result or received report:
+        Result and relevant verification dimensions:
+        Artifact link, expiry and preservation arrangements:
+  - type: checkboxes
+    id: disclosure
+    attributes:
+      label: Before submitting
+      description: These acknowledgements record your submission intent; they are not maintainer approval or proof of publication rights.
+      options:
+        - label: I am authorised to disclose everything included in this public issue and its attachments, and have excluded private or sensitive material.
+          required: true
+        - label: I have identified the knowledge's licence and preserved applicable upstream attribution; I am not asking Unimatrix to relicense it.
+          required: true
+        - label: I understand that registration, issue status and labels do not establish proof validity, application correctness or publication approval.
+          required: true
+  - type: markdown
+    attributes:
+      value: |
+        ### After submission
+        The issue starts with **kind:knowledge** and **state:triage**. Maintainers may request missing information, identify a duplicate, or propose a reviewed catalogue change. No label triggers automatic proof execution or publication. Keep original reports with their producing project; retain a portable package if long-term reproduction matters.
