@@ -58,3 +58,25 @@ For local or non-GitHub CI, use the standalone Rust CLI and the proof package's
 reproduction instructions. To fork knowledge, download and verify the original,
 then use `unimatrix fork --offline BUNDLE --expect PACKAGE_ID --name NAME --output NEW_BUNDLE`.
 This creates a new identity and preserves the parent; it does not prove an extension.
+
+## Enterprise adoption and permissions
+
+An external action is executable third-party software. A full commit pin prevents
+moving-tag substitution; it does not certify safe behavior or eliminate dependency
+and runner risks. Review this source, its pinned nested actions, signed release
+bootstrap and downloaded toolchains under your organisation's supplier policy.
+The current convenience action uses sudo and outbound access during setup. Run it
+on an ephemeral isolated runner without deployment credentials, signing keys or
+access to unrelated internal systems. A read-only GitHub token does not prevent
+job code from reading the checked-out source or using the runner's network.
+
+Companies can mirror reviewed action sources internally, prepare approved pinned
+toolchains, or invoke the standalone CLI in their own CI. Offline verification
+needs the complete bundle and approved local tools; no Abakuc API is required.
+An internally managed image is an integration option, not a supplied qualified
+enterprise image. There is no automatic source/evidence upload to Abakuc.
+
+The optional [reporting action](../report/README.md) has narrowly scoped write
+permissions in a separate trusted workflow. Omit it if repository policy forbids
+bot comments or labels; the read-only verification job still provides its summary
+and artifacts. Public catalogue registration remains a separate reviewed operation.
