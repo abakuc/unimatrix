@@ -33,3 +33,12 @@ received reports must never be presented as locally reproduced mathematics.
 
 Source licence: MIT. Exported Lean/Std definitions retain Apache-2.0 attribution;
 portable package licensing remains MIT AND Apache-2.0. Retain both notices.
+
+Hosted native qualification on source 2c3fd89e2ed0ec62c1c2d8ac1d56abc8b59cb6fc
+passed in https://github.com/abakuc/unimatrix/actions/runs/49365964310, including
+incomplete, unapproved-axiom, weakened-statement and wrong-package controls. The
+candidate identity is frozen as
+`umx:1:package:sha256:ff1fc9c9251842c5ee0f0c0cb65b9dba9bc11cb5fbd5826f836ab3ef9b61399e`.
+Publication remains pending exact-main qualification and the existing protected-source
+owner gate. `publish_finance` has a separate explicit generic source/licence allowlist;
+it cannot publish arbitrary runner artifacts or private consumer data.

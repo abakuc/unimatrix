@@ -24,6 +24,10 @@ on:
         type: boolean
         default: false
         description: Publish the qualified generic knowledge allowlist
+      publish_finance:
+        type: boolean
+        default: false
+        description: Publish the qualified generic finance knowledge allowlist
       protected_receipt:
         type: string
         required: false
@@ -117,6 +121,7 @@ jobs:
           BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
         run: |
           "$RUNNER_TEMP/allium/allium" check knowledge/finance-allocation/allocation.allium
+          node --test verification/checker-probe/finance-publication.test.mjs
           node verification/checker-probe/finance-allocation.mjs
       - name: Retain allowlisted candidate finance knowledge
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -199,3 +204,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PROTECTED_RECEIPT: ${{ inputs.protected_receipt }}
         run: node verification/checker-probe/convergence-publication.mjs
+
+  publish-finance:
+    needs: probe
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_finance && github.ref == 'refs/heads/main' && github.actor_id == '85080'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: portable-finance-${{ github.sha }}-${{ github.run_attempt }}
+          path: public-knowledge
+      - name: Publish only qualified generic knowledge assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROTECTED_RECEIPT: ${{ inputs.protected_receipt }}
+        run: node verification/checker-probe/finance-publication.mjs
