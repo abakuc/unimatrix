@@ -30,3 +30,13 @@ submits, queries, corrects or reviews a private discovery proposal.
 publish packages or verify proofs. Signed requests retain exact bytes for retries;
 remote review results remain remote claims. See [registration API](../../docs/registration-api.md)
 for policy setup, schema, authority boundaries and a complete calling example.
+
+Managed accounts use the separate `ManagedRegistration(ctx, origin, token, action)`
+API (`nil` action lists visible records) and `ManagedRegistrationSchema`. Supply an
+explicit resource token admitted by the operator's installed scopes and grants.
+The gateway authenticates the account and workspace; these records are not user
+signatures. `RegistrationAction` selects submit/query/revise/review, retaining exact
+IDs and review sequences. The transport does not refresh tokens, retry mutations,
+follow redirects or infer rights. Hosted deployment is recorded by its own release,
+not by the existence of this SDK method. Self-hosted signed registration remains
+available independently of accounts and managed infrastructure.
