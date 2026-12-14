@@ -1,6 +1,6 @@
 // Compare the deliberately simple quoted-path YAML profile; no workflow execution.
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
-const common=['crates/**','clients/go/**','apps/**','Cargo.*','verification/release/**','specs/release-delivery.md','.github/workflows/**'];
+const common=['crates/**','clients/go/**','apps/**','Cargo.*','verification/release/**','specs/release-delivery.md','.github/workflows/**','knowledge/snapshot-convergence/**'];
 const names=['release-candidate','checker-research','portable','fuzz','candidate-sbom'];
 function paths(text){
  const block=text.split('  push:\n')[1]?.split('  workflow_dispatch:')[0];

@@ -29,7 +29,7 @@ async function main(){
  const dir='public-knowledge',names=readdirSync(dir),v=inventory(readFileSync(dir+'/inventory.json'),source,names);
  for(const name of names){const st=lstatSync(dir+'/'+name);if(!st.isFile()||st.nlink!==1||st.size>16777216)throw Error('unsafe public asset');}
  for(const a of v.assets){const b=readFileSync(dir+'/'+a.name);if(b.length!==a.size||hash(b)!==a.sha256)throw Error('asset changed');}
- for(const name of ['Snapshot.lean','snapshot.allium','snapshot.initial.json','README.md'])if(!readFileSync(dir+'/'+name).equals(readFileSync('examples/convergence/'+name)))throw Error('public source changed');
+ for(const name of ['Snapshot.lean','snapshot.allium','snapshot.initial.json','README.md'])if(!readFileSync(dir+'/'+name).equals(readFileSync('knowledge/snapshot-convergence/'+name)))throw Error('public source changed');
  if(!readFileSync(dir+'/LICENSE').equals(readFileSync('LICENSE'))||!readFileSync(dir+'/LEAN-LICENSE').equals(readFileSync('verification/checker-probe/LEAN-LICENSE')))throw Error('licence changed');
  if(JSON.parse(readFileSync(dir+'/request.json')).package!==v.package)throw Error('request subject mismatch');
  const tag='knowledge-snapshot-convergence-v0.1.0';

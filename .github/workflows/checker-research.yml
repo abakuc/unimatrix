@@ -13,7 +13,7 @@ on:
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
       - 'examples/ledger/**'
-      - 'examples/convergence/**'
+      - 'knowledge/snapshot-convergence/**'
       - '.github/workflows/checker-research.yml'
       - 'verification/checker-probe/**'
       - '.github/workflows/release-candidate.yml'
@@ -115,7 +115,7 @@ jobs:
           LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
           BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
         run: |
-          "$RUNNER_TEMP/allium/allium" check examples/convergence/snapshot.allium
+          "$RUNNER_TEMP/allium/allium" check knowledge/snapshot-convergence/snapshot.allium
           node verification/checker-probe/convergence.mjs
       - name: Retain allowlisted public convergence knowledge
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
