@@ -347,11 +347,169 @@ impl Policy {
         Ok(request)
     }
 }
+// Internal credentials preserve the distinct trust profiles while sharing one reducer.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+enum Credential {
+    Signed(Packet),
+    Managed(Box<ManagedPacket>),
+}
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ManagedPacket {
+    managed_owner: String,
+    request: Request,
+}
+impl Credential {
+    fn is_managed(&self) -> bool {
+        matches!(self, Self::Managed(_))
+    }
+    fn key(&self) -> &str {
+        match self {
+            Self::Signed(p) => &p.key,
+            Self::Managed(p) => &p.managed_owner,
+        }
+    }
+    fn checked(&self) -> Result<Request, Error> {
+        match self {
+            Self::Signed(p) => p.checked(),
+            Self::Managed(p) => {
+                managed_identifier(
+                    p.managed_owner
+                        .strip_prefix("managed-user:")
+                        .ok_or(Error("invalid_managed_actor"))?,
+                )?;
+                p.request.validate()?;
+                Ok(p.request.clone())
+            }
+        }
+    }
+    fn identity(&self) -> Result<String, Error> {
+        match self {
+            Self::Signed(p) => p.identity(),
+            Self::Managed(_) => Ok(digest(
+                b"unimatrix.managed-registration-request.v1\0",
+                &encode(&(self.key(), self.checked()?))?,
+            )),
+        }
+    }
+}
+fn managed_identifier(value: &str) -> Result<(), Error> {
+    if value.is_empty()
+        || value.len() > 80
+        || !value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    {
+        return Err(Error("invalid_managed_actor"));
+    }
+    Ok(())
+}
+fn managed_registry(tenant: &str) -> Result<String, Error> {
+    managed_identifier(tenant)?;
+    Ok(format!(
+        "registry:{}",
+        digest(b"unimatrix.managed-tenant.v1\0", tenant.as_bytes())
+    ))
+}
+#[derive(Clone, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ManagedRole {
+    Member,
+    Admin,
+    Owner,
+}
+/// Facts supplied only by a trusted gateway after current identity/membership checks.
+/// Deserialising this type does not authenticate a public caller.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ManagedActor {
+    pub tenant: String,
+    pub user: String,
+    pub role: ManagedRole,
+    pub expires: u64,
+}
+pub struct ManagedState {
+    tenant: String,
+    state: State,
+}
+impl ManagedState {
+    pub fn parse(tenant: &str, bytes: &[u8]) -> Result<Self, Error> {
+        let registry = managed_registry(tenant)?;
+        let state = State::parse_profile(bytes, true)?;
+        if state.records.iter().any(|r| {
+            r.submission
+                .checked()
+                .map_or(true, |s| s.registry != registry)
+        }) {
+            return Err(Error("registration_binding_mismatch"));
+        }
+        Ok(Self {
+            tenant: tenant.into(),
+            state,
+        })
+    }
+    pub fn canonical(&self) -> Result<Vec<u8>, Error> {
+        self.state.canonical()
+    }
+    pub fn execute(
+        &mut self,
+        actor: &ManagedActor,
+        action: Option<Action>,
+        now: u64,
+    ) -> Result<Vec<View>, Error> {
+        managed_identifier(&actor.user)?;
+        if actor.tenant != self.tenant
+            || actor
+                .expires
+                .checked_sub(now)
+                .is_none_or(|n| n == 0 || n > 60000)
+        {
+            return Err(Error("registration_unauthorised"));
+        }
+        let owner = format!("managed-user:{}", actor.user);
+        let reviewer = matches!(actor.role, ManagedRole::Admin | ManagedRole::Owner);
+        let Some(action) = action else {
+            return self
+                .state
+                .records
+                .iter()
+                .enumerate()
+                .filter(|(_, r)| reviewer || r.submission.key() == owner)
+                .map(|(i, _)| self.state.view(i))
+                .collect();
+        };
+        if matches!(action, Action::Review { .. }) && !reviewer {
+            return Err(Error("registration_unauthorised"));
+        }
+        let registry = managed_registry(&self.tenant)?;
+        // These fixed structural bounds are not authentication timestamps. Authority
+        // uses the current gateway actor above; records make no signature claim.
+        let request = Request {
+            schema: "unimatrix.registration-request.v1".into(),
+            registry: registry.clone(),
+            valid_from: 0,
+            valid_until: 600,
+            action,
+        };
+        request.validate()?;
+        let route = request.action.route();
+        let packet = Credential::Managed(Box::new(ManagedPacket {
+            managed_owner: owner.clone(),
+            request: request.clone(),
+        }));
+        let reviewers = if reviewer { vec![owner] } else { vec![] };
+        Ok(vec![self.state.apply_authorised(
+            request, packet, &registry, &route, &reviewers,
+        )?])
+    }
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Record {
-    submission: Packet,
-    reviews: Vec<Packet>,
+    submission: Credential,
+    reviews: Vec<Credential>,
 }
 #[derive(Default, Serialize)]
 pub struct State {
@@ -396,7 +554,7 @@ fn submitted(record: &Record) -> Result<(RegistrationId, Option<RegistrationId>,
     };
     let bytes = encode(&(
         request.registry,
-        record.submission.key.as_str(),
+        record.submission.key(),
         &parent,
         &proposal,
     ))?;
@@ -413,6 +571,9 @@ struct StateDocument {
 }
 impl State {
     pub fn parse(bytes: &[u8]) -> Result<Self, Error> {
+        Self::parse_profile(bytes, false)
+    }
+    fn parse_profile(bytes: &[u8], managed: bool) -> Result<Self, Error> {
         if bytes.len() > MAX_STATE {
             return Err(Error("registration_quota"));
         }
@@ -427,6 +588,11 @@ impl State {
         let mut ids = BTreeSet::new();
         let mut parents = BTreeSet::new();
         for record in &state.records {
+            if record.submission.is_managed() != managed
+                || record.reviews.iter().any(|p| p.is_managed() != managed)
+            {
+                return Err(Error("registration_profile_mismatch"));
+            }
             let (id, parent, _) = submitted(record)?;
             if !ids.insert(id.clone()) || record.reviews.len() > 16 {
                 return Err(Error("invalid_registration_state"));
@@ -440,7 +606,7 @@ impl State {
                 if !ids.contains(&parent)
                     || parent == id
                     || !parents.insert(parent)
-                    || owner.submission.key != record.submission.key
+                    || owner.submission.key() != record.submission.key()
                 {
                     return Err(Error("invalid_registration_state"));
                 }
@@ -457,7 +623,7 @@ impl State {
                         ..
                     } if subject == id
                         && expected_sequence == i
-                        && packet.key != record.submission.key => {}
+                        && packet.key() != record.submission.key() => {}
                     _ => return Err(Error("invalid_registration_state")),
                 }
             }
@@ -496,7 +662,7 @@ impl State {
                     }
                 };
                 reviews.push(ReviewView {
-                    reviewer: packet.key.clone(),
+                    reviewer: packet.key().to_string(),
                     decision,
                     note,
                     request_id: packet.identity()?,
@@ -509,7 +675,7 @@ impl State {
         Ok(View {
             schema: "unimatrix.registration-view.v1",
             id,
-            submitter: record.submission.key.clone(),
+            submitter: record.submission.key().to_string(),
             proposal,
             predecessor,
             successor,
@@ -529,8 +695,24 @@ impl State {
         now: u64,
     ) -> Result<View, Error> {
         let request = policy.authorise(&packet, now)?;
+        self.apply_authorised(
+            request,
+            Credential::Signed(packet),
+            policy.registry(),
+            route,
+            &policy.reviewers,
+        )
+    }
+    fn apply_authorised(
+        &mut self,
+        request: Request,
+        packet: Credential,
+        registry: &str,
+        route: &str,
+        reviewers: &[String],
+    ) -> Result<View, Error> {
         for record in &self.records {
-            if record.submission.checked()?.registry != policy.registry() {
+            if record.submission.checked()?.registry != registry {
                 return Err(Error("invalid_registration_state"));
             }
         }
@@ -557,7 +739,7 @@ impl State {
                         .iter()
                         .find(|r| submitted(r).is_ok_and(|s| s.0 == parent))
                         .ok_or(Error("registration_unauthorised"))?;
-                    if original.submission.key != packet.key {
+                    if original.submission.key() != packet.key() {
                         return Err(Error("registration_unauthorised"));
                     }
                     if self.successor(&parent)?.is_some() {
@@ -581,14 +763,16 @@ impl State {
                     .position(|r| submitted(r).is_ok_and(|s| &s.0 == id))
                     .ok_or(Error("registration_unauthorised"))?;
                 let record = &self.records[index];
-                if packet.key != record.submission.key && !policy.reviewers.contains(&packet.key) {
+                if packet.key() != record.submission.key()
+                    && !reviewers.iter().any(|key| key == packet.key())
+                {
                     return Err(Error("registration_unauthorised"));
                 }
                 if let Action::Review {
                     expected_sequence, ..
                 } = &request.action
                 {
-                    if packet.key == record.submission.key {
+                    if packet.key() == record.submission.key() {
                         return Err(Error("registration_unauthorised"));
                     }
                     let identity = packet.identity()?;
@@ -661,6 +845,102 @@ mod tests {
     fn run(state: &mut State, packet: Packet) -> Result<View, Error> {
         let route = packet.checked()?.action.route();
         state.apply(&policy(), packet, &route, 20)
+    }
+    #[test]
+    fn managed_gateway_reuses_lifecycle_without_claiming_user_signatures() {
+        let mut state = ManagedState::parse("tenant-a", br#"{"records":[]}"#).unwrap();
+        let mut actor = ManagedActor {
+            tenant: "tenant-a".into(),
+            user: "alice".into(),
+            role: ManagedRole::Member,
+            expires: 100,
+        };
+        let first = state
+            .execute(
+                &actor,
+                Some(Action::Submit {
+                    proposal: proposal(),
+                }),
+                20,
+            )
+            .unwrap()
+            .remove(0);
+        assert_eq!(first.submitter, "managed-user:alice");
+        assert_eq!(first.mathematical, "not_evaluated");
+        assert!(State::parse(&state.canonical().unwrap()).is_err());
+        assert!(ManagedState::parse("tenant-b", &state.canonical().unwrap()).is_err());
+        actor.user = "bob".into();
+        assert!(state.execute(&actor, None, 20).unwrap().is_empty());
+        assert!(
+            state
+                .execute(
+                    &actor,
+                    Some(Action::Query {
+                        id: first.id.clone()
+                    }),
+                    20
+                )
+                .is_err()
+        );
+        let review = Action::Review {
+            id: first.id.clone(),
+            expected_sequence: 0,
+            decision: ReviewDecision::ReadyForCatalogueReview,
+            note: "Exact workspace review, not publication".into(),
+        };
+        assert!(state.execute(&actor, Some(review.clone()), 20).is_err());
+        actor.role = ManagedRole::Admin;
+        assert_eq!(
+            state.execute(&actor, Some(review.clone()), 20).unwrap()[0].review_sequence,
+            1
+        );
+        assert_eq!(
+            state.execute(&actor, Some(review), 20).unwrap()[0].review_sequence,
+            1
+        );
+        actor.user = "alice".into();
+        assert!(
+            state
+                .execute(
+                    &actor,
+                    Some(Action::Review {
+                        id: first.id.clone(),
+                        expected_sequence: 1,
+                        decision: ReviewDecision::Declined,
+                        note: "self review".into()
+                    }),
+                    20
+                )
+                .is_err()
+        );
+        let next = state
+            .execute(
+                &actor,
+                Some(Action::Revise {
+                    id: first.id,
+                    proposal: proposal(),
+                }),
+                20,
+            )
+            .unwrap()
+            .remove(0);
+        assert_eq!(next.status, RegistrationStatus::Pending);
+        assert_eq!(next.review_sequence, 0);
+        let mut restored = ManagedState::parse("tenant-a", &state.canonical().unwrap()).unwrap();
+        assert_eq!(restored.execute(&actor, None, 20).unwrap().len(), 2);
+        assert!(restored.execute(&actor, None, 100).is_err());
+        let mut signed = State::default();
+        run(
+            &mut signed,
+            packet(
+                Action::Submit {
+                    proposal: proposal(),
+                },
+                1,
+            ),
+        )
+        .unwrap();
+        assert!(ManagedState::parse("tenant-a", &signed.canonical().unwrap()).is_err());
     }
     #[test]
     fn lifecycle_private_retry_revision_and_review_binding() {

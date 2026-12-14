@@ -204,3 +204,9 @@ unchanged field bound; revised projections do not change evaluator capacity.
 Finite proofs establish only those abstract implications. Rust/Go/HTTP controls
 and the freshly replayed convergence-package registration are separate evidence;
 none is implementation refinement or publication approval.
+
+Managed registration reuses the same admission/review/visibility models, eleven
+negative controls and lifecycle reducer. Gateway identity/membership facts remain
+adapter assumptions. Managed records explicitly do not claim user signatures;
+profile separation, tenant isolation, storage and native/Wasm equivalence are
+implementation/rig obligations under specs/managed-registration.md.
