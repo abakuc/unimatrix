@@ -18,9 +18,8 @@ theorem receipt_preserves_funds (received outstanding : Nat) :
     (allocateReceipt received outstanding).applied +
       (allocateReceipt received outstanding).remaining = outstanding := by
   simp only [allocateReceipt]
-  have hReceived := Nat.min_le_left received outstanding
-  have hOutstanding := Nat.min_le_right received outstanding
-  omega
+  exact ⟨Nat.add_sub_of_le (Nat.min_le_left received outstanding),
+    Nat.add_sub_of_le (Nat.min_le_right received outstanding)⟩
 
 theorem receipt_never_overallocates (received outstanding : Nat) :
     (allocateReceipt received outstanding).applied ≤ received ∧
@@ -41,7 +40,10 @@ theorem accepted_reservation_preserves_limit (limit spent held requested result 
   split at accepted
   next admissible =>
     simp only [Option.some.injEq] at accepted
-    constructor <;> omega
+    constructor
+    · exact accepted.symm
+    · rw [← accepted]
+      simpa only [Nat.add_assoc] using admissible
   next => simp_all
 
 theorem release_preserves_exposure (held released : Nat) (valid : released ≤ held) :
