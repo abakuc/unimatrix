@@ -117,6 +117,14 @@ jobs:
         run: |
           "$RUNNER_TEMP/allium/allium" check knowledge/snapshot-convergence/snapshot.allium
           node verification/checker-probe/convergence.mjs
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Dogfood private registration with the freshly qualified proof package
+        run: |
+          cargo build --release --locked -p unimatrix-registry
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u runner -- env REGISTRATION_DOGFOOD=1 UNIMATRIX_ROOT="$1" GITHUB_SHA="$2" GOTOOLCHAIN=local GOPROXY=off "$3" -C clients/go run ./integration/registration' -- "$PWD" "$GITHUB_SHA" "$(command -v go)"
       - name: Retain allowlisted public convergence knowledge
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

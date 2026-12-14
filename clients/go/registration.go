@@ -14,6 +14,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"reflect"
 	"strings"
 )
 
@@ -73,6 +74,7 @@ type RegistrationRequest struct {
 type SignedRegistration struct {
 	packet []byte
 	route  string
+	intent []byte
 }
 
 func (s SignedRegistration) Bytes() []byte { return append([]byte(nil), s.packet...) }
@@ -136,7 +138,7 @@ func SignRegistration(request RegistrationRequest, key ed25519.PrivateKey) (Sign
 	if err != nil || len(packet) > MaxRegistration {
 		return SignedRegistration{}, ErrLimit
 	}
-	return SignedRegistration{packet: packet, route: route}, nil
+	return SignedRegistration{packet: packet, route: route, intent: append([]byte(nil), payload...)}, nil
 }
 
 type RegistrationReview struct {
@@ -241,6 +243,28 @@ func (c *Client) SendRegistration(ctx context.Context, origin string, signed Sig
 	case "pending", "needs_changes", "declined", "ready_for_catalogue_review", "superseded":
 	default:
 		return RegistrationView{}, ErrRepresentation
+	}
+	var intended RegistrationRequest
+	if json.Unmarshal(signed.intent, &intended) != nil {
+		return RegistrationView{}, ErrRepresentation
+	}
+	if intended.Action.Operation == "query" || intended.Action.Operation == "review" {
+		if out.ID != intended.Action.ID {
+			return RegistrationView{}, ErrRepresentation
+		}
+	} else {
+		var envelope struct {
+			Key string `json:"key"`
+		}
+		if json.Unmarshal(signed.packet, &envelope) != nil || out.Submitter != envelope.Key || !reflect.DeepEqual(&out.Proposal, intended.Action.Proposal) {
+			return RegistrationView{}, ErrRepresentation
+		}
+		if intended.Action.Operation == "submit" && out.Predecessor != nil {
+			return RegistrationView{}, ErrRepresentation
+		}
+		if intended.Action.Operation == "revise" && (out.Predecessor == nil || *out.Predecessor != intended.Action.ID) {
+			return RegistrationView{}, ErrRepresentation
+		}
 	}
 	return out, nil
 }

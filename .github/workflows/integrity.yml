@@ -49,6 +49,7 @@ jobs:
           python3 -c 'from pathlib import Path; p=Path("deployments/native/unimatrix-registry.service"); Path("evidence/unimatrix-registry.service").write_text(p.read_text().replace("/usr/local/lib/unimatrix/unimatrix-registry",str(Path("target/release/unimatrix-registry").resolve())))'
           systemd-analyze verify evidence/unimatrix-registry.service 2>&1 | tee evidence/registry-unit.log
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u runner -- env GITHUB_SHA="$1" node conformance/registry.mjs' -- "$GITHUB_SHA" 2>&1 | tee evidence/registry.log
+          sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u runner -- env UNIMATRIX_ROOT="$1" GITHUB_SHA="$2" GOTOOLCHAIN=local GOPROXY=off "$3" -C clients/go run ./integration/registration' -- "$PWD" "$GITHUB_SHA" "$(command -v go)" 2>&1 | tee evidence/registration.log
           node conformance/convergence-publication.mjs 2>&1 | tee evidence/convergence-publication.log
           node conformance/knowledge-sources.mjs 2>&1 | tee evidence/knowledge-sources.log
           GOTOOLCHAIN=local GOWORK=off go -C actions/verify test -count=1 -v ./... 2>&1 | tee evidence/project-action-go.log

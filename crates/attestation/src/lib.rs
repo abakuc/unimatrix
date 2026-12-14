@@ -12,8 +12,8 @@ use unimatrix_core::ExpectedCheckInputs;
 pub mod checkpoint;
 pub mod conflicts;
 pub mod policy;
-pub mod registration;
 pub mod publication;
+pub mod registration;
 pub mod release;
 pub mod witness;
 

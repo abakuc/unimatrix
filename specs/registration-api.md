@@ -78,8 +78,8 @@ must cover wrong key/role/registry/operation/ID, expired and revoked requests,
 private reads, immutable correction, stale/concurrent review, retries, restart,
 quota, malformed/duplicate JSON, no public discovery and publication separation.
 
-Dogfood by packaging the new public model inputs with the existing CLI, verifying
-bundle integrity offline, then registering, querying, correcting and reviewing it
+Dogfood with the freshly packaged snapshot-convergence proof after two native
+replays, verify its bundle integrity offline, then register, query, correct and review it
 through the Go SDK against the real local registry on a GitHub runner. This is a
 same-operator integration demonstration; its model proof is the separate protected
 Bend result. No fixture review or registration authorises public publication.
