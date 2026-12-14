@@ -859,5 +859,116 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-registration-admission",
+    "repo": "unimatrix",
+    "source": "specs/allium/registration-admission.allium",
+    "initial": "specs/allium/registration-admission.initial.json",
+    "source_sha256": "sha256:e19204eab0c00bc7318089371bb97dc1720eec57a341d81b3287e44bd64112a6",
+    "initial_sha256": "sha256:479864d13e9dca02a9d23371810ecc8487f675a1a55f6971defd370c85be770b",
+    "required_yes": {
+      "Submit": [
+        "authority",
+        "binding",
+        "rights",
+        "valid"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Submit",
+        "remove": "    requires: authority = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Submit",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Submit",
+        "remove": "    requires: rights = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Submit",
+        "remove": "    requires: valid = yes\n",
+        "bend_rejects": true
+      }
+    ]
+  },
+  {
+    "name": "unimatrix-registration-review",
+    "repo": "unimatrix",
+    "source": "specs/allium/registration-review.allium",
+    "initial": "specs/allium/registration-review.initial.json",
+    "source_sha256": "sha256:273187c5fe0e6e655f7f688cf2d4782896bbaaa451efdedc5f98e77762e7a415",
+    "initial_sha256": "sha256:a19478e18e8b3be2a23c65583d215ed080ab2b1b55bb48e0933cbc00763c30fb",
+    "required_yes": {
+      "Review": [
+        "reviewer",
+        "binding",
+        "current",
+        "separate"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Review",
+        "remove": "    requires: reviewer = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Review",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Review",
+        "remove": "    requires: current = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Review",
+        "remove": "    requires: separate = yes\n",
+        "bend_rejects": true
+      }
+    ]
+  },
+  {
+    "name": "unimatrix-registration-visibility",
+    "repo": "unimatrix",
+    "source": "specs/allium/registration-visibility.allium",
+    "initial": "specs/allium/registration-visibility.initial.json",
+    "source_sha256": "sha256:8d943e89192b9da289141107e2727a34a9a436157a703699ef3f32675cc99ef4",
+    "initial_sha256": "sha256:bb620571614110f882ef5bd9602f9362fa56d38df9b5035587e49f49cc00be85",
+    "required_yes": {
+      "Read": [
+        "authority",
+        "binding",
+        "owner_or_reviewer"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Read",
+        "remove": "    requires: authority = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Read",
+        "remove": "    requires: binding = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Read",
+        "remove": "    requires: owner_or_reviewer = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

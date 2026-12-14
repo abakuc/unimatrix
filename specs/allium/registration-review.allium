@@ -1,0 +1,57 @@
+-- allium: 3
+-- Authentication, bindings and current state are runtime adapter obligations.
+enum Flag { no | yes }
+entity RegistrationReview {
+    reviewer: Flag
+    binding: Flag
+    current: Flag
+    separate: Flag
+    admitted: Flag
+    published: Flag
+    mathematical: Flag
+}
+given { item: RegistrationReview }
+rule Review {
+    when: Review(reviewer, binding, current, separate)
+    requires: reviewer = yes
+    requires: binding = yes
+    requires: current = yes
+    requires: separate = yes
+    ensures: item.reviewer = reviewer
+    ensures: item.binding = binding
+    ensures: item.current = current
+    ensures: item.separate = separate
+    ensures: item.admitted = yes
+    ensures: item.published = no
+    ensures: item.mathematical = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.reviewer = no
+    ensures: item.binding = no
+    ensures: item.current = no
+    ensures: item.separate = no
+    ensures: item.admitted = no
+    ensures: item.published = no
+    ensures: item.mathematical = no
+}
+invariant AdmissionNeedsReviewer { item.admitted = no or item.reviewer = yes }
+invariant AdmissionNeedsBinding { item.admitted = no or item.binding = yes }
+invariant AdmissionNeedsCurrent { item.admitted = no or item.current = yes }
+invariant AdmissionNeedsSeparate { item.admitted = no or item.separate = yes }
+invariant DoesNotPublish { item.published = no }
+invariant DoesNotVerify { item.mathematical = no }
+surface RegistrationReviewSurface {
+    facing view: RegistrationReview
+    exposes:
+        view.reviewer
+        view.binding
+        view.current
+        view.separate
+        view.admitted
+        view.published
+        view.mathematical
+    provides:
+        Review(reviewer: Flag, binding: Flag, current: Flag, separate: Flag)
+        Reset()
+}

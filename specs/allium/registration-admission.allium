@@ -1,0 +1,57 @@
+-- allium: 3
+-- Authentication, bindings and current state are runtime adapter obligations.
+enum Flag { no | yes }
+entity RegistrationAdmission {
+    authority: Flag
+    binding: Flag
+    rights: Flag
+    valid: Flag
+    admitted: Flag
+    published: Flag
+    mathematical: Flag
+}
+given { item: RegistrationAdmission }
+rule Submit {
+    when: Submit(authority, binding, rights, valid)
+    requires: authority = yes
+    requires: binding = yes
+    requires: rights = yes
+    requires: valid = yes
+    ensures: item.authority = authority
+    ensures: item.binding = binding
+    ensures: item.rights = rights
+    ensures: item.valid = valid
+    ensures: item.admitted = yes
+    ensures: item.published = no
+    ensures: item.mathematical = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.authority = no
+    ensures: item.binding = no
+    ensures: item.rights = no
+    ensures: item.valid = no
+    ensures: item.admitted = no
+    ensures: item.published = no
+    ensures: item.mathematical = no
+}
+invariant AdmissionNeedsAuthority { item.admitted = no or item.authority = yes }
+invariant AdmissionNeedsBinding { item.admitted = no or item.binding = yes }
+invariant AdmissionNeedsRights { item.admitted = no or item.rights = yes }
+invariant AdmissionNeedsValid { item.admitted = no or item.valid = yes }
+invariant DoesNotPublish { item.published = no }
+invariant DoesNotVerify { item.mathematical = no }
+surface RegistrationAdmissionSurface {
+    facing view: RegistrationAdmission
+    exposes:
+        view.authority
+        view.binding
+        view.rights
+        view.valid
+        view.admitted
+        view.published
+        view.mathematical
+    provides:
+        Submit(authority: Flag, binding: Flag, rights: Flag, valid: Flag)
+        Reset()
+}
