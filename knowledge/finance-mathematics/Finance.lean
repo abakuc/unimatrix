@@ -12,7 +12,7 @@ def floorShares : List Nat → Nat → Nat
 theorem floor_shares_product_bound (products : List Nat) (denominator : Nat) :
     floorShares products denominator * denominator ≤ sumNat products := by
   induction products with
-  | nil => simp [floorShares, sumNat]
+  | nil => exact Nat.le_refl 0
   | cons p ps ih =>
     simp only [floorShares, sumNat, Nat.add_mul] at *
     exact Nat.add_le_add (Nat.div_mul_le_self p denominator) ih
@@ -20,8 +20,10 @@ theorem floor_shares_product_bound (products : List Nat) (denominator : Nat) :
 theorem weighted_products_sum (weights : List Nat) (total : Nat) :
     sumNat (weights.map (fun w => total * w)) = total * sumNat weights := by
   induction weights with
-  | nil => simp [sumNat]
-  | cons w ws ih => simp [sumNat, ih, Nat.mul_add]
+  | nil => exact (Nat.mul_zero total).symm
+  | cons w ws ih =>
+    change total * w + sumNat (ws.map (fun x => total * x)) = total * (w + sumNat ws)
+    rw [ih, Nat.mul_add]
 
 theorem proportional_floor_sum_bounded (weights : List Nat) (total : Nat)
     (positive : 0 < sumNat weights) :
