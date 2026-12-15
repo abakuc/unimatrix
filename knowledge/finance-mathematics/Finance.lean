@@ -1,6 +1,12 @@
 import Std
 
 /- Version 0.2 candidate additions. Generic mathematics only; no business policy. -/
+theorem quotient_product_bounded (amount unit : Nat) : amount / unit * unit ≤ amount := by
+  calc
+    amount / unit * unit = unit * (amount / unit) := Nat.mul_comm _ _
+    _ ≤ amount % unit + unit * (amount / unit) := Nat.le_add_left _ _
+    _ = amount := Nat.mod_add_div amount unit
+
 def floorShares (products : List Nat) (denominator : Nat) : Nat :=
   (products.map (fun p => p / denominator)).sum
 
@@ -10,7 +16,7 @@ theorem floor_shares_product_bound (products : List Nat) (denominator : Nat) :
   | nil => simp [floorShares]
   | cons p ps ih =>
     simp only [floorShares, List.map_cons, List.sum_cons, Nat.add_mul] at *
-    exact Nat.add_le_add (Nat.div_mul_le_self p denominator) ih
+    exact Nat.add_le_add (quotient_product_bounded p denominator) ih
 
 theorem weighted_products_sum (weights : List Nat) (total : Nat) :
     (weights.map (fun w => total * w)).sum = total * weights.sum := by
@@ -84,7 +90,7 @@ theorem commission_conservation (received rate denominator : Nat)
     let commission := received * rate / denominator
     commission + (received - commission) = received := by
   dsimp
-  have productBound := Nat.div_mul_le_self (received * rate) denominator
+  have productBound := quotient_product_bounded (received * rate) denominator
   have rateBound := Nat.mul_le_mul_left received within
   have shareBound : received * rate / denominator ≤ received := by
     by_cases h : received * rate / denominator ≤ received
