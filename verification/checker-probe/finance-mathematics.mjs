@@ -4,10 +4,6 @@ import {mkdirSync,readFileSync,writeFileSync,openSync,closeSync,copyFileSync,rea
 import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {foundationalRoots} from './export-roots.mjs';
-// These candidates use natural-number arithmetic, not bitwise operations or gcd.
-// leanexport still traverses every theorem dependency. This changes only surplus
-// export roots; the pinned checker, axiom policy and native negative controls stay fixed.
-const arithmeticRoots=foundationalRoots.filter(n=>!['Nat.gcd','Nat.pow','Nat.land','Nat.lor','Nat.xor','Nat.shiftLeft','Nat.shiftRight'].includes(n));
 if(process.env.GITHUB_ACTIONS!=='true')throw Error('remote qualification only');
 const families={
  proportional:['floor_shares_product_bound','proportional_floor_sum_bounded','proportional_remainder_conservation','weighted_products_sum'],
@@ -44,7 +40,7 @@ for(const [name,solution] of Object.entries(variants)){
  offline(name+'-source',lake,['comparator','--config','config.json'],{cwd:dir,exit:name==='valid'?0:1,contains:name==='valid'?'Your solution is okay!':errors[name]});
  if(name==='valid'||name==='weakened')for(const module of name==='valid'?['Challenge','Solution']:['Solution']){
   const path=join(out,`${name}-${module}.export`),fd=openSync(path,'wx',0o600);
-  try{offline(name+'-export-'+module,lake,['env','leanexport',module,'--',...names,...arithmeticRoots],{cwd:dir,fd});}finally{closeSync(fd);}
+  try{offline(name+'-export-'+module,lake,['env','leanexport',module,'--',...names,...foundationalRoots],{cwd:dir,fd});}finally{closeSync(fd);}
   exports[name+'-'+module]=readFileSync(path);
   console.log('FINANCE_EXPORT '+JSON.stringify({variant:name,module,bytes:exports[name+'-'+module].length}));
  }

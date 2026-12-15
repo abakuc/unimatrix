@@ -27,3 +27,7 @@ is not Bend proof or mechanical refinement. Numeric parsing, overflow, business
 approval, receipt authenticity, implementation correspondence, journal admission,
 concurrency and production operation remain consumer obligations. Receiving a package
 or report never means the recipient has independently reproduced its mathematics.
+
+The candidate defines its natural-number list sum by explicit recursion; each family
+retains the complete transitive theorem closure and the unchanged foundational roots.
+Family failures are collected independently, but any failure still fails the job.

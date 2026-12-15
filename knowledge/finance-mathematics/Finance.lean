@@ -1,35 +1,34 @@
 import Std
 
 /- Version 0.2 candidate additions. Generic mathematics only; no business policy. -/
-theorem quotient_product_bounded (amount unit : Nat) : amount / unit * unit ≤ amount := by
-  calc
-    amount / unit * unit = unit * (amount / unit) := Nat.mul_comm _ _
-    _ ≤ amount % unit + unit * (amount / unit) := Nat.le_add_left _ _
-    _ = amount := Nat.mod_add_div amount unit
+def sumNat : List Nat → Nat
+  | [] => 0
+  | n :: ns => n + sumNat ns
 
-def floorShares (products : List Nat) (denominator : Nat) : Nat :=
-  (products.map (fun p => p / denominator)).sum
+def floorShares : List Nat → Nat → Nat
+  | [], _ => 0
+  | p :: ps, denominator => p / denominator + floorShares ps denominator
 
 theorem floor_shares_product_bound (products : List Nat) (denominator : Nat) :
-    floorShares products denominator * denominator ≤ products.sum := by
+    floorShares products denominator * denominator ≤ sumNat products := by
   induction products with
-  | nil => simp [floorShares]
+  | nil => simp [floorShares, sumNat]
   | cons p ps ih =>
-    simp only [floorShares, List.map_cons, List.sum_cons, Nat.add_mul] at *
-    exact Nat.add_le_add (quotient_product_bounded p denominator) ih
+    simp only [floorShares, sumNat, Nat.add_mul] at *
+    exact Nat.add_le_add (Nat.div_mul_le_self p denominator) ih
 
 theorem weighted_products_sum (weights : List Nat) (total : Nat) :
-    (weights.map (fun w => total * w)).sum = total * weights.sum := by
+    sumNat (weights.map (fun w => total * w)) = total * sumNat weights := by
   induction weights with
-  | nil => simp
-  | cons w ws ih => simp [ih, Nat.mul_add]
+  | nil => simp [sumNat]
+  | cons w ws ih => simp [sumNat, ih, Nat.mul_add]
 
 theorem proportional_floor_sum_bounded (weights : List Nat) (total : Nat)
-    (positive : 0 < weights.sum) :
-    floorShares (weights.map (fun w => total * w)) weights.sum ≤ total := by
-  have bound := floor_shares_product_bound (weights.map (fun w => total * w)) weights.sum
+    (positive : 0 < sumNat weights) :
+    floorShares (weights.map (fun w => total * w)) (sumNat weights) ≤ total := by
+  have bound := floor_shares_product_bound (weights.map (fun w => total * w)) (sumNat weights)
   rw [weighted_products_sum] at bound
-  by_cases h : floorShares (weights.map (fun w => total * w)) weights.sum ≤ total
+  by_cases h : floorShares (weights.map (fun w => total * w)) (sumNat weights) ≤ total
   · exact h
   · have greater := Nat.lt_of_not_ge h
     have contradiction := Nat.mul_lt_mul_of_pos_right greater positive
@@ -38,8 +37,8 @@ theorem proportional_floor_sum_bounded (weights : List Nat) (total : Nat)
 -- The implementation must award exactly this many single-unit remainder bonuses.
 -- Ordering ties by recipient identity affects fairness/determinism, not conservation.
 theorem proportional_remainder_conservation (weights : List Nat) (total : Nat)
-    (positive : 0 < weights.sum) :
-    let assigned := floorShares (weights.map (fun w => total * w)) weights.sum
+    (positive : 0 < sumNat weights) :
+    let assigned := floorShares (weights.map (fun w => total * w)) (sumNat weights)
     assigned + (total - assigned) = total := by
   exact Nat.add_sub_of_le (proportional_floor_sum_bounded weights total positive)
 
@@ -76,11 +75,11 @@ theorem invoice_rounding_bounds (amount unit : Nat) (positive : 0 < unit) :
 -- and policy authority. This theorem does not select or approve a tax rate.
 theorem whole_invoice_conservation (net tax : List Nat) (unit : Nat)
     (positive : 0 < unit) :
-    let subtotal := net.sum + tax.sum
+    let subtotal := sumNat net + sumNat tax
     let payable := invoiceRound subtotal unit
-    payable = net.sum + tax.sum + (payable - subtotal) ∧ payable - subtotal < unit := by
+    payable = sumNat net + sumNat tax + (payable - subtotal) ∧ payable - subtotal < unit := by
   dsimp
-  have bounds := invoice_rounding_bounds (net.sum + tax.sum) unit positive
+  have bounds := invoice_rounding_bounds (sumNat net + sumNat tax) unit positive
   constructor
   · exact (Nat.add_sub_of_le bounds.1).symm
   · exact bounds.2
@@ -90,7 +89,7 @@ theorem commission_conservation (received rate denominator : Nat)
     let commission := received * rate / denominator
     commission + (received - commission) = received := by
   dsimp
-  have productBound := quotient_product_bounded (received * rate) denominator
+  have productBound := Nat.div_mul_le_self (received * rate) denominator
   have rateBound := Nat.mul_le_mul_left received within
   have shareBound : received * rate / denominator ≤ received := by
     by_cases h : received * rate / denominator ≤ received

@@ -130,9 +130,11 @@ jobs:
           BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
         run: |
           "$RUNNER_TEMP/allium/allium" check knowledge/finance-mathematics/arithmetic.allium
-          node verification/checker-probe/finance-mathematics.mjs proportional
-          node verification/checker-probe/finance-mathematics.mjs invoice
-          node verification/checker-probe/finance-mathematics.mjs commission
+          failed=0
+          for family in proportional invoice commission; do
+            node verification/checker-probe/finance-mathematics.mjs "$family" || failed=1
+          done
+          exit "$failed"
       - name: Retain separate arithmetic candidate packages
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
