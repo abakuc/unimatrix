@@ -7,8 +7,8 @@ Apache-2.0 attribution. No private application source or business terms are incl
 
 The source is checked with the pinned Lean comparator, including incomplete proof,
 invented axiom and weakened-statement controls. Each family exports only its named
-statements, the preserved parent ledger conservation statement and a shared false-
-statement control. Every package must pass fresh native offline replay twice and
+statements and a shared false-statement control. They are independent generic
+packages: no unrelated integer ledger theorem is included in their export. Every package must pass fresh native offline replay twice and
 reject a mismatched package request. A successful discovery run establishes candidate
 identities; publication requires separate frozen metadata, exact-source qualification
 and the existing owner publication gate. No publisher consumes these candidate paths.

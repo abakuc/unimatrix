@@ -1,4 +1,4 @@
-import Ledger
+import Std
 
 /- Version 0.2 candidate additions. Generic mathematics only; no business policy. -/
 def floorShares (products : List Nat) (denominator : Nat) : Nat :=

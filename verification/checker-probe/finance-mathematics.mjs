@@ -23,7 +23,7 @@ function offline(name,command,args,{cwd=out,exit=0,contains,fd}={}){
  cases.push({name,exit:r.status,expected_result_observed:true,network_disabled:true});return r.stdout;
 }
 const source=readFileSync('knowledge/finance-mathematics/Finance.lean','utf8');
-const names=[...families[family],'transfer_preserves_balance','unbounded_allocation_counterexample'].sort();
+const names=[...families[family],'unbounded_allocation_counterexample'].sort();
 const policy={schema:'unimatrix.lean-export-policy.v1',theorem_names:names,permitted_axioms:['Classical.choice','Quot.sound','propext']};
 const start=source.indexOf('theorem unbounded_allocation_counterexample'),body=source.indexOf(':= by',start);
 if(start<0||body<start)throw Error('fixture boundary');
@@ -45,16 +45,11 @@ for(const [name,solution] of Object.entries(variants)){
   console.log('FINANCE_EXPORT '+JSON.stringify({variant:name,module,bytes:exports[name+'-'+module].length}));
  }
 }
-// Reuse must preserve the parent's registered conservation statement exactly.
-const preservationConfig=join(out,'parent-preservation.json');
-writeFileSync(preservationConfig,json({challenge_module:'Challenge',solution_module:'Solution',theorem_names:['transfer_preserves_balance'],permitted_axioms:policy.permitted_axioms}));
-const preservation=offline('parent-statement-preserved',lake,['comparator','--config',preservationConfig,'--challenge-from-export',join(root,'valid-Challenge.export'),'--solution-from-export',join(out,'valid-Solution.export')],{cwd:join(out,'valid')});
-if(!preservation.includes('Your solution is okay!')||/Building |Exporting /.test(preservation))throw Error('parent theorem changed');
 const objects=join(root,'transport-objects');
 function put(kind,bytes){const file=join(out,kind+'-'+sha(bytes)+'.input');writeFileSync(file,bytes);const id=offline('id-'+kind+'-'+sha(bytes).slice(0,8),binary,['id','--profile','2',kind,file]).trim();writeFileSync(join(objects,kind+'-'+id.split(':').at(-1)),bytes);return id;}
 const manifest=JSON.parse(readFileSync(join(root,'ledger-workflow/original-manifest.json')));
 const parent=JSON.parse(readFileSync(join(root,'ledger-workflow/original-request.json'))).package;
-manifest.name='finance.'+family;manifest.parents=[parent];manifest.subjects=[];manifest.evidence=[];
+manifest.name='finance.'+family;manifest.parents=[];manifest.subjects=[];manifest.evidence=[];
 manifest.environment.configuration=put('configuration',json({purpose:'generic '+family+' arithmetic',specification_mapping:'reviewed correspondence, not established refinement',implementation:'not_evaluated',assumptions:['single common unit','unbounded natural numbers','positive denominators','conditional rate or weight bounds','source-defined theorem preconditions']}));
 manifest.specifications=[put('specification',readFileSync('knowledge/finance-mathematics/arithmetic.allium'))];
 manifest.policy=put('policy',json(policy));manifest.proofs=[put('proof',exports['valid-Solution'])];manifest.statements=[put('statement',exports['valid-Challenge'])];
