@@ -83,7 +83,7 @@ theorem proportional_floor_sum_bounded (weights : List Nat) (total : Nat)
   · exact h
   · have greater := Nat.lt_of_not_ge h
     have contradiction := Nat.mul_lt_mul_of_pos_right greater positive
-    omega
+    exact (Nat.not_lt_of_ge bound contradiction).elim
 
 -- The implementation must award exactly this many single-unit remainder bonuses.
 -- Ordering ties by recipient identity affects fairness/determinism, not conservation.
@@ -131,7 +131,7 @@ theorem commission_conservation (received rate denominator : Nat)
     · exact h
     · have greater := Nat.lt_of_not_ge h
       have contradiction := Nat.mul_lt_mul_of_pos_right greater positive
-      omega
+      exact (Nat.not_lt_of_ge (Nat.le_trans productBound rateBound) contradiction).elim
   exact Nat.add_sub_of_le shareBound
 
 -- Conservation alone is insufficient: applying all received funds can exceed debt.
