@@ -55,8 +55,8 @@ manifest.specifications=[put('specification',readFileSync('knowledge/finance-mat
 manifest.policy=put('policy',json(policy));manifest.proofs=[put('proof',exports['valid-Solution'])];manifest.statements=[put('statement',exports['valid-Challenge'])];
 function pack(label,m){const file=join(out,label+'-manifest.json'),bundle=join(out,label+'.bundle');writeFileSync(file,json(m));const id=offline(label+'-pack',binary,['pack','--profile','2',file,objects,bundle]).trim();const request={package:id,proof:m.proofs[0],statement:m.statements[0],policy:m.policy,configuration:m.environment.configuration,dependencies:m.environment.dependencies,toolchain:m.environment.toolchain};const requestFile=join(out,label+'-request.json');writeFileSync(requestFile,json(request));return {id,bundle,request,requestFile};}
 const packet=pack(slug,manifest);
-// Discovery candidate only. No publication adapter consumes these outputs.
-// Freeze each identity from successful native replay before adding a publisher.
+const frozen=JSON.parse(readFileSync("knowledge/finance-mathematics/packages.json"));
+if(packet.id!==frozen.packages[family])throw Error("qualified mathematics package changed");
 console.log('FINANCE_CANDIDATE '+JSON.stringify({family,package:packet.id}));
 function replay(label,p,exit=0){const text=offline(label,binary,['verify-lean','--offline',p.bundle,'--request',p.requestFile,'--installation',installation,'--sandbox',sandbox,'--sandbox-sha256',sha(readFileSync(sandbox)),'--evidence-directory',join(out,label+'-execution')],{exit});const r=JSON.parse(text);if(r.cleanup!=='confirmed'||r.cached!==false||r.results.implementation!=='not_evaluated'||r.results.specification!=='not_evaluated')throw Error('scope or cleanup mismatch');return r;}
 const first=replay('native-original',packet);
