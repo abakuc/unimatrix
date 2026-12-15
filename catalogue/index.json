@@ -103,6 +103,127 @@
         "allocation.initial.json": "bf38cf311fe5a5233f93c2345012ee861611ee1e57fc307b45f59891a3d418af"
       },
       "specification_mapping": "not_evaluated"
+    },
+    {
+      "slug": "finance-proportional",
+      "name": "Proportional allocation arithmetic",
+      "summary": "Proportional floor shares are bounded by the total; allocating the exact residual conserves the total.",
+      "tags": [
+        "finance",
+        "proportional",
+        "conservation"
+      ],
+      "package": "umx:1:package:sha256:99ac9bd08d5f9e7fe3cf7871be3a63a09fea94fc428a712268b76a52d389ef50",
+      "source": "3411bde3536bbe2513f955bfa4f5a950bb4d4f99",
+      "release": "https://github.com/abakuc/unimatrix/releases/tag/knowledge-finance-proportional-v0.1.0",
+      "assets": "https://github.com/abakuc/unimatrix/releases/download/knowledge-finance-proportional-v0.1.0/",
+      "bundle": "finance-allocation.bundle",
+      "inventory_sha256": "acbefc15923db03239582747c017aa49eb955554396007620a2bbe9579e4a9a1",
+      "licence": "MIT AND Apache-2.0",
+      "attribution": "Original generic mathematics: Abakuc, MIT. Exported Lean/Std definitions retain Apache-2.0 attribution.",
+      "assumptions": [
+        "Amounts and weights are natural numbers in one common unit",
+        "The sum of weights is positive",
+        "Residual allocation must distribute exactly the remaining units; Hamilton ranking is not proved",
+        "Application authority, bounded parsing, overflow, provenance, atomicity and implementation refinement remain separate obligations"
+      ],
+      "theorems": [
+        "floor_shares_product_bound",
+        "proportional_floor_sum_bounded",
+        "proportional_remainder_conservation",
+        "unbounded_allocation_counterexample",
+        "weighted_products_sum"
+      ],
+      "qualification": "https://github.com/abakuc/unimatrix/actions/runs/49524822958",
+      "implementation": "not_evaluated",
+      "consumers": [],
+      "version": "0.1.0",
+      "source_path": "knowledge/finance-proportional",
+      "source_files": {
+        "Finance.lean": "b7060ea6ccb55b312b6de7022499752c710acb73afbed6283313a06b6b34e6ac",
+        "allocation.allium": "de0c4b7fc289d8f5326a0dbe5520cc09c131c5bd19fc3ef5c4490a461f8d6c01",
+        "allocation.initial.json": "67937000907af32c373138a02d802c74eabb3010c40a9a3dd6e7385d150e02f4"
+      },
+      "specification_mapping": "not_evaluated"
+    },
+    {
+      "slug": "finance-invoice",
+      "name": "Whole-invoice rounding arithmetic",
+      "summary": "Ceiling at the invoice boundary has bounded rounding excess and preserves supplied net and tax components.",
+      "tags": [
+        "finance",
+        "invoice",
+        "conservation"
+      ],
+      "package": "umx:1:package:sha256:7276817fe5c6fa077cbec9f2548f704fd425ea636c1fd85d1ce3340bf573e1b2",
+      "source": "3411bde3536bbe2513f955bfa4f5a950bb4d4f99",
+      "release": "https://github.com/abakuc/unimatrix/releases/tag/knowledge-finance-invoice-v0.1.0",
+      "assets": "https://github.com/abakuc/unimatrix/releases/download/knowledge-finance-invoice-v0.1.0/",
+      "bundle": "finance-allocation.bundle",
+      "inventory_sha256": "fa3f1ecc44d7fc81232ef415fa6c575a523c05962813517f17949f4956a8616b",
+      "licence": "MIT AND Apache-2.0",
+      "attribution": "Original generic mathematics: Abakuc, MIT. Exported Lean/Std definitions retain Apache-2.0 attribution.",
+      "assumptions": [
+        "Amounts are natural numbers in one common unit",
+        "The external minor-unit quantum is positive",
+        "Net and tax components are already supplied; no tax or revenue-recognition policy is selected",
+        "Application authority, bounded parsing, overflow, provenance, atomicity and implementation refinement remain separate obligations"
+      ],
+      "theorems": [
+        "invoice_rounding_bounds",
+        "unbounded_allocation_counterexample",
+        "whole_invoice_conservation"
+      ],
+      "qualification": "https://github.com/abakuc/unimatrix/actions/runs/49524822958",
+      "implementation": "not_evaluated",
+      "consumers": [],
+      "version": "0.1.0",
+      "source_path": "knowledge/finance-invoice",
+      "source_files": {
+        "Finance.lean": "b7060ea6ccb55b312b6de7022499752c710acb73afbed6283313a06b6b34e6ac",
+        "allocation.allium": "de0c4b7fc289d8f5326a0dbe5520cc09c131c5bd19fc3ef5c4490a461f8d6c01",
+        "allocation.initial.json": "67937000907af32c373138a02d802c74eabb3010c40a9a3dd6e7385d150e02f4"
+      },
+      "specification_mapping": "not_evaluated"
+    },
+    {
+      "slug": "finance-commission",
+      "name": "Bounded commission arithmetic",
+      "summary": "An explicitly bounded commission rate conserves received funds between commission and retained funds.",
+      "tags": [
+        "finance",
+        "commission",
+        "conservation"
+      ],
+      "package": "umx:1:package:sha256:30223a23d4d862b6014ee4bfddeb32fca1d1405a374156024a7eddd9be0ca52c",
+      "source": "3411bde3536bbe2513f955bfa4f5a950bb4d4f99",
+      "release": "https://github.com/abakuc/unimatrix/releases/tag/knowledge-finance-commission-v0.1.0",
+      "assets": "https://github.com/abakuc/unimatrix/releases/download/knowledge-finance-commission-v0.1.0/",
+      "bundle": "finance-allocation.bundle",
+      "inventory_sha256": "f34c664476abca29db167467fc0e2e5beea48015ae875d242c5827b4a83b61f8",
+      "licence": "MIT AND Apache-2.0",
+      "attribution": "Original generic mathematics: Abakuc, MIT. Exported Lean/Std definitions retain Apache-2.0 attribution.",
+      "assumptions": [
+        "Received funds are a natural number in one common unit",
+        "The denominator is positive and the numerator does not exceed it",
+        "Agreement authority, allocation eligibility and tax treatment are separate obligations",
+        "Application authority, bounded parsing, overflow, provenance, atomicity and implementation refinement remain separate obligations"
+      ],
+      "theorems": [
+        "commission_conservation",
+        "unbounded_allocation_counterexample"
+      ],
+      "qualification": "https://github.com/abakuc/unimatrix/actions/runs/49524822958",
+      "implementation": "not_evaluated",
+      "consumers": [],
+      "version": "0.1.0",
+      "source_path": "knowledge/finance-commission",
+      "source_files": {
+        "Finance.lean": "b7060ea6ccb55b312b6de7022499752c710acb73afbed6283313a06b6b34e6ac",
+        "allocation.allium": "de0c4b7fc289d8f5326a0dbe5520cc09c131c5bd19fc3ef5c4490a461f8d6c01",
+        "allocation.initial.json": "67937000907af32c373138a02d802c74eabb3010c40a9a3dd6e7385d150e02f4"
+      },
+      "specification_mapping": "not_evaluated"
     }
   ]
 }

@@ -1,0 +1,31 @@
+{
+  "schema": "unimatrix.knowledge-source.v1",
+  "catalogue_slug": "finance-proportional",
+  "publication_source": "3411bde3536bbe2513f955bfa4f5a950bb4d4f99",
+  "source_licence": "MIT",
+  "bundle_licence": "MIT AND Apache-2.0",
+  "version": "0.1.0",
+  "package": "umx:1:package:sha256:99ac9bd08d5f9e7fe3cf7871be3a63a09fea94fc428a712268b76a52d389ef50",
+  "release": "https://github.com/abakuc/unimatrix/releases/tag/knowledge-finance-proportional-v0.1.0",
+  "inventory_sha256": "acbefc15923db03239582747c017aa49eb955554396007620a2bbe9579e4a9a1",
+  "assumptions": [
+    "Amounts and weights are natural numbers in one common unit",
+    "The sum of weights is positive",
+    "Residual allocation must distribute exactly the remaining units; Hamilton ranking is not proved",
+    "Application authority, bounded parsing, overflow, provenance, atomicity and implementation refinement remain separate obligations"
+  ],
+  "theorems": [
+    "floor_shares_product_bound",
+    "proportional_floor_sum_bounded",
+    "proportional_remainder_conservation",
+    "unbounded_allocation_counterexample",
+    "weighted_products_sum"
+  ],
+  "source_files": {
+    "Finance.lean": "b7060ea6ccb55b312b6de7022499752c710acb73afbed6283313a06b6b34e6ac",
+    "allocation.allium": "de0c4b7fc289d8f5326a0dbe5520cc09c131c5bd19fc3ef5c4490a461f8d6c01",
+    "allocation.initial.json": "67937000907af32c373138a02d802c74eabb3010c40a9a3dd6e7385d150e02f4"
+  },
+  "implementation": "not_evaluated",
+  "specification_mapping": "not_evaluated"
+}

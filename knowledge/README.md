@@ -8,6 +8,9 @@ requiring an Abakuc account.
 | Package | Published version | Scope |
 | --- | --- | --- |
 | [Receipt allocation and budget arithmetic](finance-allocation/README.md) | 0.1.0 | Conservation, bounded admission and release; application correspondence remains separate |
+| [Proportional allocation](finance-proportional/README.md) | 0.1.0 | Bounded floor shares and conditional residual conservation |
+| [Whole-invoice rounding](finance-invoice/README.md) | 0.1.0 | Ceiling bounds and supplied-component conservation |
+| [Bounded commission](finance-commission/README.md) | 0.1.0 | Conservation under an explicitly bounded rate |
 | [Conditional snapshot convergence](snapshot-convergence/README.md) | 0.1.0 | Version monotonicity and convergence after delivery, under explicit assumptions |
 
 Each package contains a behavioural specification, formal proof sources, a

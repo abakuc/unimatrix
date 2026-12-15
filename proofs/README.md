@@ -224,3 +224,9 @@ mandatory registration-model manifest, preserving the historical snapshot adapte
 Existing finite publication/admission models and negative guards are unchanged.
 Exact-source receipts and publication adapter mutation controls are separate evidence;
 updating a pin never converts the failed historical publication into a passing run.
+
+The finance mathematics catalogue additions bind published proportional, invoice and
+commission packages to their exact source bytes and immutable release inventories.
+Source substitution controls and fresh per-package hosted consumer replay are required;
+listing a package is not passing replay evidence or application refinement. Existing
+Allium/Bend contracts and publication admission remain unchanged.

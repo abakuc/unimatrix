@@ -42,3 +42,14 @@ const ff=Object.fromEntries(['Finance.lean','allocation.allium','allocation.init
 validate(fd,fc,ff,'finance-allocation');
 for(const name of Object.keys(ff)){const altered={...ff,[name]:Buffer.from('substituted source')};assert.throws(()=>validate(fd,fc,altered,'finance-allocation'));}
 console.log('UNIMATRIX_FINANCE_CATALOGUE_CONTROLS '+JSON.stringify({package:fd.package,negative_controls:3,scope:'published source binding; native consumer replay is separate'}));
+
+for(const family of ['proportional','invoice','commission']){
+ const slug='finance-'+family,root='knowledge/'+slug+'/',d=JSON.parse(readFileSync(root+'package.json'));
+ const c=JSON.parse(readFileSync('catalogue/index.json')).proofs.find(p=>p.slug===slug);
+ const f=Object.fromEntries(['Finance.lean','allocation.allium','allocation.initial.json'].map(n=>[n,readFileSync(root+n)]));
+ validate(d,c,f,slug);
+ assert.equal(d.package,JSON.parse(readFileSync('knowledge/finance-mathematics/packages.json')).packages[family]);
+ for(const name of Object.keys(f))assert.throws(()=>validate(d,c,{...f,[name]:Buffer.from('substituted source')},slug));
+ const wrong=structuredClone(d);wrong.theorems=['unrelated'];assert.throws(()=>validate(wrong,c,f,slug));
+ console.log('UNIMATRIX_MATHEMATICS_CATALOGUE_CONTROLS '+JSON.stringify({package:d.package,family,negative_controls:4,scope:'published source binding; native consumer replay is separate'}));
+}
