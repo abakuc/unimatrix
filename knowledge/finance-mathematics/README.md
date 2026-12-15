@@ -41,3 +41,11 @@ proportional proof uses explicit induction equations to keep its exported closur
 within the existing object limit. No object bound, axiom policy or checker changed.
 These are mathematical candidate receipts, not published-release or application
 conformance claims. Publication status must be established from the release itself.
+
+Publication controller alignment: the finance gate pins docs main
+782488497f31927a47cc54c504400b37ec2badcf. Compared with its previous
+805fdc6fa26f3fc0941513c1dc07cfafdf3b2b77 pin, the protected Unimatrix
+workflow, required manifest and ci/go-qualify coordinator bytes are unchanged.
+This explicit controller repin changes no owner identity, evaluator/kernel digest,
+mandatory model count, exact-source binding, isolation or security requirement.
+The new exact-main candidate still requires its own protected receipt.
