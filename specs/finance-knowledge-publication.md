@@ -31,3 +31,10 @@ All publication prerequisites are scheduled for checker-probe adapter changes as
 well as knowledge source changes. This preserves exact-source qualification after
 a publication-controller fix; it does not substitute older or manual-run evidence
 for the required main-push runs.
+
+The subsequent explicit controller alignment (PR #60) pins docs
+782488497f31927a47cc54c504400b37ec2badcf. Workflow, required manifest and coordinator
+bytes match the historical controller above; exact owner/evaluator/manifest and
+source gates remain unchanged. Protected run 49523260029 checked all 28 models
+for publication source 3411bde3536bbe2513f955bfa4f5a950bb4d4f99. Hosted publication
+49524822958 then released the three frozen mathematics packages.

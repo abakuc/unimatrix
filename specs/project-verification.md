@@ -116,3 +116,10 @@ same public action on a hosted runner with read-only repository permissions. Thi
 is a fresh first-party consumer-path exercise, not independent reproduction by an
 external organisation. Published source and inventory identities remain historical;
 adding catalogue metadata does not rewrite the release or requalify applications.
+
+Finance mathematics packages are independently selected catalogue entries for
+proportional allocation, whole-invoice rounding and bounded commission. Each retains
+its own published inventory and package identity. Consumer matrix jobs perform fresh
+replay separately and retain proof-slug-qualified artifact names, preventing evidence
+from separate packages colliding within one workflow run. No mathematical admission
+rule, authority gate or application-refinement claim changes.

@@ -1,0 +1,29 @@
+{
+  "schema": "unimatrix.knowledge-source.v1",
+  "catalogue_slug": "finance-invoice",
+  "publication_source": "3411bde3536bbe2513f955bfa4f5a950bb4d4f99",
+  "source_licence": "MIT",
+  "bundle_licence": "MIT AND Apache-2.0",
+  "version": "0.1.0",
+  "package": "umx:1:package:sha256:7276817fe5c6fa077cbec9f2548f704fd425ea636c1fd85d1ce3340bf573e1b2",
+  "release": "https://github.com/abakuc/unimatrix/releases/tag/knowledge-finance-invoice-v0.1.0",
+  "inventory_sha256": "fa3f1ecc44d7fc81232ef415fa6c575a523c05962813517f17949f4956a8616b",
+  "assumptions": [
+    "Amounts are natural numbers in one common unit",
+    "The external minor-unit quantum is positive",
+    "Net and tax components are already supplied; no tax or revenue-recognition policy is selected",
+    "Application authority, bounded parsing, overflow, provenance, atomicity and implementation refinement remain separate obligations"
+  ],
+  "theorems": [
+    "invoice_rounding_bounds",
+    "unbounded_allocation_counterexample",
+    "whole_invoice_conservation"
+  ],
+  "source_files": {
+    "Finance.lean": "b7060ea6ccb55b312b6de7022499752c710acb73afbed6283313a06b6b34e6ac",
+    "allocation.allium": "de0c4b7fc289d8f5326a0dbe5520cc09c131c5bd19fc3ef5c4490a461f8d6c01",
+    "allocation.initial.json": "67937000907af32c373138a02d802c74eabb3010c40a9a3dd6e7385d150e02f4"
+  },
+  "implementation": "not_evaluated",
+  "specification_mapping": "not_evaluated"
+}

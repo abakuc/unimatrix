@@ -1,10 +1,10 @@
 name: Published finance package consumer
 on:
   pull_request:
-    paths: ['catalogue/**', 'actions/verify/**', 'knowledge/finance-allocation/**', '.github/workflows/finance-consumer.yml']
+    paths: ['catalogue/**', 'actions/verify/**', 'knowledge/finance-*/**', '.github/workflows/finance-consumer.yml']
   push:
     branches: [main]
-    paths: ['catalogue/**', 'actions/verify/**', 'knowledge/finance-allocation/**', '.github/workflows/finance-consumer.yml']
+    paths: ['catalogue/**', 'actions/verify/**', 'knowledge/finance-*/**', '.github/workflows/finance-consumer.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +13,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   consume:
+    strategy:
+      fail-fast: false
+      matrix:
+        proof: [finance-allocation, finance-proportional, finance-invoice, finance-commission]
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     steps:
@@ -21,4 +25,4 @@ jobs:
           persist-credentials: false
       - uses: ./actions/verify
         with:
-          proof: finance-allocation
+          proof: ${{ matrix.proof }}

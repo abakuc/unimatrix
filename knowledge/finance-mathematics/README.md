@@ -49,3 +49,11 @@ workflow, required manifest and ci/go-qualify coordinator bytes are unchanged.
 This explicit controller repin changes no owner identity, evaluator/kernel digest,
 mandatory model count, exact-source binding, isolation or security requirement.
 The new exact-main candidate still requires its own protected receipt.
+
+All three immutable releases were published from exact main 3411bde on hosted run
+49524822958 after exact-source qualification, 28 protected models and security checks.
+Maintained package descriptors and consumer instructions are in the sibling
+finance-proportional, finance-invoice and finance-commission directories. Their source
+bytes are unchanged from publication. This directory retains the shared producer
+source; the catalogue selects each family separately. Application refinement remains
+not evaluated.
