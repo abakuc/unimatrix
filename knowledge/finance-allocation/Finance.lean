@@ -56,5 +56,83 @@ theorem receipt_transfer_preserves_balance (debit credit : Int) (received outsta
       (credit + Int.ofNat (allocateReceipt received outstanding).applied) = debit + credit := by
   exact transfer_preserves_balance debit credit (Int.ofNat (allocateReceipt received outstanding).applied)
 
+/- Version 0.2 candidate additions. Generic mathematics only; no business policy. -/
+def floorShares (products : List Nat) (denominator : Nat) : Nat :=
+  (products.map (fun p => p / denominator)).sum
+
+theorem floor_shares_product_bound (products : List Nat) (denominator : Nat) :
+    floorShares products denominator * denominator ≤ products.sum := by
+  induction products with
+  | nil => simp [floorShares]
+  | cons p ps ih =>
+    simp only [floorShares, List.map_cons, List.sum_cons, Nat.add_mul] at *
+    exact Nat.add_le_add (Nat.div_mul_le_self p denominator) ih
+
+theorem weighted_products_sum (weights : List Nat) (total : Nat) :
+    (weights.map (fun w => total * w)).sum = total * weights.sum := by
+  induction weights with
+  | nil => simp
+  | cons w ws ih => simp [ih, Nat.mul_add]
+
+theorem proportional_floor_sum_bounded (weights : List Nat) (total : Nat)
+    (positive : 0 < weights.sum) :
+    floorShares (weights.map (fun w => total * w)) weights.sum ≤ total := by
+  have bound := floor_shares_product_bound (weights.map (fun w => total * w)) weights.sum
+  rw [weighted_products_sum] at bound
+  by_cases h : floorShares (weights.map (fun w => total * w)) weights.sum ≤ total
+  · exact h
+  · have greater := Nat.lt_of_not_ge h
+    have contradiction := Nat.mul_lt_mul_of_pos_right greater positive
+    omega
+
+-- The implementation must award exactly this many single-unit remainder bonuses.
+-- Ordering ties by recipient identity affects fairness/determinism, not conservation.
+theorem proportional_remainder_conservation (weights : List Nat) (total : Nat)
+    (positive : 0 < weights.sum) :
+    let assigned := floorShares (weights.map (fun w => total * w)) weights.sum
+    assigned + (total - assigned) = total := by
+  exact Nat.add_sub_of_le (proportional_floor_sum_bounded weights total positive)
+
+def invoiceRound (amount unit : Nat) : Nat :=
+  (amount / unit + if amount % unit = 0 then 0 else 1) * unit
+
+theorem invoice_rounding_bounds (amount unit : Nat) (positive : 0 < unit) :
+    amount ≤ invoiceRound amount unit ∧ invoiceRound amount unit - amount < unit := by
+  have division := Nat.mod_add_div amount unit
+  rw [Nat.mul_comm unit (amount / unit)] at division
+  have remainder := Nat.mod_lt amount positive
+  unfold invoiceRound
+  split
+  next exact => simp only [Nat.add_zero]; omega
+  next inexact => simp only [Nat.add_mul, Nat.one_mul]; omega
+
+-- Every category is retained independently; tax values must already have evidence
+-- and policy authority. This theorem does not select or approve a tax rate.
+theorem whole_invoice_conservation (net tax : List Nat) (unit : Nat)
+    (positive : 0 < unit) :
+    let subtotal := net.sum + tax.sum
+    let payable := invoiceRound subtotal unit
+    payable = net.sum + tax.sum + (payable - subtotal) ∧ payable - subtotal < unit := by
+  dsimp
+  have bounds := invoice_rounding_bounds (net.sum + tax.sum) unit positive
+  constructor
+  · exact (Nat.add_sub_of_le bounds.1).symm
+  · exact bounds.2
+
+theorem commission_conservation (received rate denominator : Nat)
+    (positive : 0 < denominator) (within : rate ≤ denominator) :
+    let commission := received * rate / denominator
+    commission + (received - commission) = received := by
+  dsimp
+  have productBound := Nat.div_mul_le_self (received * rate) denominator
+  have rateBound := Nat.mul_le_mul_left received within
+  have shareBound : received * rate / denominator ≤ received := by
+    by_cases h : received * rate / denominator ≤ received
+    · exact h
+    · have greater := Nat.lt_of_not_ge h
+      have contradiction := Nat.mul_lt_mul_of_pos_right greater positive
+      omega
+  exact Nat.add_sub_of_le shareBound
+
 -- Conservation alone is insufficient: applying all received funds can exceed debt.
 theorem unbounded_allocation_counterexample : ¬ (11 : Nat) ≤ 10 := by decide

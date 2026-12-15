@@ -17,7 +17,7 @@ function offline(name,command,args,{cwd=out,exit=0,contains,fd}={}){
  cases.push({name,exit:r.status,expected_result_observed:true,network_disabled:true});return r.stdout;
 }
 const source=readFileSync('knowledge/finance-allocation/Finance.lean','utf8');
-const names=['accepted_reservation_preserves_limit','receipt_after_payment_becomes_credit','receipt_never_overallocates','receipt_preserves_funds','receipt_transfer_preserves_balance','release_preserves_exposure','transfer_preserves_balance','transfer_preserves_non_negative','unbounded_allocation_counterexample'];
+const names=['commission_conservation','floor_shares_product_bound','invoice_rounding_bounds','proportional_floor_sum_bounded','proportional_remainder_conservation','weighted_products_sum','whole_invoice_conservation','accepted_reservation_preserves_limit','receipt_after_payment_becomes_credit','receipt_never_overallocates','receipt_preserves_funds','receipt_transfer_preserves_balance','release_preserves_exposure','transfer_preserves_balance','transfer_preserves_non_negative','unbounded_allocation_counterexample'];
 const policy={schema:'unimatrix.lean-export-policy.v1',theorem_names:names,permitted_axioms:['Classical.choice','Quot.sound','propext']};
 const start=source.indexOf('theorem unbounded_allocation_counterexample'),body=source.indexOf(':= by',start);
 if(start<0||body<start)throw Error('fixture boundary');
