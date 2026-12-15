@@ -1,0 +1,28 @@
+-- allium: 3
+-- Conditional conservation projection, not mechanical refinement of Lean.
+entity Allocation {
+    total: Integer
+    assigned: Integer
+    residual: Integer
+}
+given { item: Allocation }
+rule Conserve {
+    when: Conserve(total, assigned)
+    requires: total >= 0
+    requires: assigned >= 0
+    requires: assigned <= total
+    ensures: item.total = total
+    ensures: item.assigned = assigned
+    ensures: item.residual = total - assigned
+}
+invariant Conservation { item.assigned + item.residual = item.total }
+invariant NonNegativeResidual { item.residual >= 0 }
+surface Conservation {
+    facing view: Allocation
+    exposes:
+        view.total
+        view.assigned
+        view.residual
+    provides:
+        Conserve(total: Integer, assigned: Integer)
+}

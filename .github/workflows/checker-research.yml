@@ -15,6 +15,7 @@ on:
       - 'examples/ledger/**'
       - 'knowledge/snapshot-convergence/**'
       - 'knowledge/finance-allocation/**'
+      - 'knowledge/finance-mathematics/**'
       - '.github/workflows/checker-research.yml'
       - 'verification/checker-probe/**'
       - '.github/workflows/release-candidate.yml'
@@ -123,6 +124,25 @@ jobs:
           "$RUNNER_TEMP/allium/allium" check knowledge/finance-allocation/allocation.allium
           node --test verification/checker-probe/finance-publication.test.mjs
           node verification/checker-probe/finance-allocation.mjs
+      - name: Qualify bounded finance mathematics candidates
+        env:
+          LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
+          BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
+        run: |
+          "$RUNNER_TEMP/allium/allium" check knowledge/finance-mathematics/arithmetic.allium
+          node verification/checker-probe/finance-mathematics.mjs proportional
+          node verification/checker-probe/finance-mathematics.mjs invoice
+          node verification/checker-probe/finance-mathematics.mjs commission
+      - name: Retain separate arithmetic candidate packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: finance-mathematics-candidates-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          path: |
+            finance-proportional-candidate/
+            finance-invoice-candidate/
+            finance-commission-candidate/
+          if-no-files-found: error
       - name: Retain allowlisted candidate finance knowledge
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

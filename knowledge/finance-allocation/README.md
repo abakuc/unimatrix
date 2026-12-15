@@ -71,15 +71,9 @@ on the caller's runner. See [action instructions](../../actions/verify/README.md
 The hosted catalogue-consumer workflow tests that path; it does not establish an
 independent external operator or an application's implementation correspondence.
 
-## Version 0.2 candidate
+## Additional arithmetic candidates
 
-The candidate source adds arbitrary-list proportional floor bounds and remainder
-conservation, whole-invoice net/tax sum and final rounding bounds, and explicit
-commission conservation when the configured rate is bounded by its denominator.
-These statements are pending hosted native replay. The published v0.1.0 identity
-and catalogue remain valid only for their original retained release bytes. Do not
-claim that v0.1.0 contains these candidate statements. A new frozen package and
-publication are required before catalogue promotion. Hamilton remainder ranking,
-individual tax calculation, business policy and implementation correspondence remain
-separate obligations; the remainder theorem requires exactly the residual number
-of single-unit bonuses. No private application source is published.
+New proportional allocation, invoice rounding and commission statements are separate
+[candidate packages](../finance-mathematics/README.md). They are not part of the
+published v0.1.0 identity. The original source and registered theorem roots remain
+unchanged; the new candidates require their own frozen identities and publication.
