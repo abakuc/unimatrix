@@ -12,7 +12,7 @@ def floorShares : List Nat → Nat → Nat
 theorem floor_shares_product_bound (products : List Nat) (denominator : Nat) :
     floorShares products denominator * denominator ≤ sumNat products := by
   induction products with
-  | nil => exact Nat.le_refl 0
+  | nil => simp only [floorShares, sumNat, Nat.zero_mul, Nat.le_refl]
   | cons p ps ih =>
     simp only [floorShares, sumNat, Nat.add_mul] at *
     exact Nat.add_le_add (Nat.div_mul_le_self p denominator) ih
