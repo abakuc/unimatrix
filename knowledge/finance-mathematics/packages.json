@@ -1,0 +1,13 @@
+{
+  "schema": "unimatrix.finance-mathematics-candidates.v1",
+  "qualified_source": "3a36f05f96a1f267850c629c2523d099ea58666d",
+  "qualification_run": 49510410200,
+  "packages": {
+    "proportional": "umx:1:package:sha256:99ac9bd08d5f9e7fe3cf7871be3a63a09fea94fc428a712268b76a52d389ef50",
+    "invoice": "umx:1:package:sha256:7276817fe5c6fa077cbec9f2548f704fd425ea636c1fd85d1ce3340bf573e1b2",
+    "commission": "umx:1:package:sha256:30223a23d4d862b6014ee4bfddeb32fca1d1405a374156024a7eddd9be0ca52c"
+  },
+  "publication": "pending-exact-main-protected-qualification",
+  "implementation": "not_evaluated",
+  "specification_mapping": "not_evaluated"
+}

@@ -70,3 +70,10 @@ released verifier, validates the pinned inventory and reproduces native mathemat
 on the caller's runner. See [action instructions](../../actions/verify/README.md).
 The hosted catalogue-consumer workflow tests that path; it does not establish an
 independent external operator or an application's implementation correspondence.
+
+## Additional arithmetic candidates
+
+New proportional allocation, invoice rounding and commission statements are separate
+[candidate packages](../finance-mathematics/README.md). They are not part of the
+published v0.1.0 identity. The original source and registered theorem roots remain
+unchanged; the new candidates require their own frozen identities and publication.

@@ -15,6 +15,7 @@ on:
       - 'examples/ledger/**'
       - 'knowledge/snapshot-convergence/**'
       - 'knowledge/finance-allocation/**'
+      - 'knowledge/finance-mathematics/**'
       - '.github/workflows/checker-research.yml'
       - 'verification/checker-probe/**'
       - '.github/workflows/release-candidate.yml'
@@ -28,6 +29,10 @@ on:
         type: boolean
         default: false
         description: Publish the qualified generic finance knowledge allowlist
+      publish_mathematics:
+        type: boolean
+        default: false
+        description: Publish the three frozen finance mathematics packages after exact-source qualification
       protected_receipt:
         type: string
         required: false
@@ -121,8 +126,29 @@ jobs:
           BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
         run: |
           "$RUNNER_TEMP/allium/allium" check knowledge/finance-allocation/allocation.allium
-          node --test verification/checker-probe/finance-publication.test.mjs
+          node --test verification/checker-probe/finance-publication.test.mjs verification/checker-probe/finance-mathematics-publication.test.mjs
           node verification/checker-probe/finance-allocation.mjs
+      - name: Qualify bounded finance mathematics candidates
+        env:
+          LEAN_PROBE_BIN: ${{ runner.temp }}/lean-4.36.0-linux/bin
+          BWRAP_PROBE_BIN: ${{ runner.temp }}/bwrap-build/bwrap
+        run: |
+          "$RUNNER_TEMP/allium/allium" check knowledge/finance-mathematics/arithmetic.allium
+          failed=0
+          for family in proportional invoice commission; do
+            node verification/checker-probe/finance-mathematics.mjs "$family" || failed=1
+          done
+          exit "$failed"
+      - name: Retain separate arithmetic candidate packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: finance-mathematics-candidates-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          path: |
+            finance-proportional-candidate/
+            finance-invoice-candidate/
+            finance-commission-candidate/
+          if-no-files-found: error
       - name: Retain allowlisted candidate finance knowledge
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -226,3 +252,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PROTECTED_RECEIPT: ${{ inputs.protected_receipt }}
         run: node verification/checker-probe/finance-publication.mjs
+
+  publish-mathematics:
+    needs: probe
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_mathematics && github.ref == 'refs/heads/main' && github.actor_id == '85080'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: finance-mathematics-candidates-${{ github.sha }}-${{ github.run_attempt }}
+          path: public-mathematics
+      - name: Publish only frozen exact-source mathematics assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROTECTED_RECEIPT: ${{ inputs.protected_receipt }}
+        run: |
+          for family in proportional invoice commission; do
+            node verification/checker-probe/finance-mathematics-publication.mjs "$family"
+          done

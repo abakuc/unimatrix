@@ -10,6 +10,7 @@ on:
       - 'specs/release-delivery.md'
       - 'knowledge/snapshot-convergence/**'
       - 'knowledge/finance-allocation/**'
+      - 'knowledge/finance-mathematics/**'
       - 'verification/checker-probe/**'
       - '.github/workflows/**'
       - 'fuzz/**'
