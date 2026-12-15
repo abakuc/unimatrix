@@ -103,8 +103,24 @@ theorem invoice_rounding_bounds (amount unit : Nat) (positive : 0 < unit) :
   have remainder := Nat.mod_lt amount positive
   unfold invoiceRound
   split
-  next exact => simp only [Nat.add_zero]; omega
-  next inexact => simp only [Nat.add_mul, Nat.one_mul]; omega
+  next exact =>
+    simp only [exact, Nat.zero_add] at division
+    simp only [Nat.add_zero, division, Nat.sub_self]
+    exact ⟨Nat.le_refl amount, positive⟩
+  next inexact =>
+    simp only [Nat.add_mul, Nat.one_mul]
+    have decomposition : amount / unit * unit + amount % unit = amount := by
+      simpa only [Nat.add_comm] using division
+    constructor
+    · calc
+        amount = amount / unit * unit + amount % unit := decomposition.symm
+        _ ≤ amount / unit * unit + unit := Nat.add_le_add_left (Nat.le_of_lt remainder) _
+    · calc
+        (amount / unit * unit + unit) - amount =
+            (amount / unit * unit + unit) - (amount / unit * unit + amount % unit) :=
+          congrArg (fun n => (amount / unit * unit + unit) - n) decomposition.symm
+        _ = unit - amount % unit := Nat.add_sub_add_left _ _ _
+        _ < unit := Nat.sub_lt positive (Nat.pos_of_ne_zero inexact)
 
 -- Every category is retained independently; tax values must already have evidence
 -- and policy authority. This theorem does not select or approve a tax rate.
