@@ -1,0 +1,52 @@
+-- allium: 3
+-- External observations describe one complete snapshot and certificate.
+enum Flag { no | yes }
+entity Replay {
+    canonical: Flag
+    pinned: Flag
+    current: Flag
+    matches: Flag
+    admitted: Flag
+    mathematics: Flag
+}
+given { item: Replay }
+rule Accept {
+    when: Accept(canonical, pinned, current, matches)
+    requires: canonical = yes
+    requires: pinned = yes
+    requires: current = yes
+    requires: matches = yes
+    ensures: item.canonical = canonical
+    ensures: item.pinned = pinned
+    ensures: item.current = current
+    ensures: item.matches = matches
+    ensures: item.admitted = yes
+    ensures: item.mathematics = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.canonical = no
+    ensures: item.pinned = no
+    ensures: item.current = no
+    ensures: item.matches = no
+    ensures: item.admitted = no
+    ensures: item.mathematics = no
+}
+invariant NeedsCanonical { item.admitted = no or item.canonical = yes }
+invariant NeedsPin { item.admitted = no or item.pinned = yes }
+invariant NeedsCurrent { item.admitted = no or item.current = yes }
+invariant NeedsReplay { item.admitted = no or item.matches = yes }
+invariant ReplayDoesNotCheckMathematics { item.mathematics = no }
+surface DerivationReplay {
+    facing view: Replay
+    exposes:
+        view.canonical
+        view.pinned
+        view.current
+        view.matches
+        view.admitted
+        view.mathematics
+    provides:
+        Accept(canonical: Flag, pinned: Flag, current: Flag, matches: Flag)
+        Reset()
+}

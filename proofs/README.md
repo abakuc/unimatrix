@@ -230,3 +230,10 @@ commission packages to their exact source bytes and immutable release inventorie
 Source substitution controls and fresh per-package hosted consumer replay are required;
 listing a package is not passing replay evidence or application refinement. Existing
 Allium/Bend contracts and publication admission remain unchanged.
+
+Offline derivation replay adds one finite admission projection and four guard
+removals. Bounded canonical decoding, independent digest binding, epoch equality
+and exact trace reconstruction are adapter assumptions. Reset enumerates fresh
+requests. The model establishes no producer or Rust refinement, evidence truth,
+freshness of the selected release, reviewer authority or mathematical proof.
+See [the replay contract](../specs/derivation.md) for separate controls.
