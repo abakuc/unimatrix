@@ -5,6 +5,7 @@ mod bundle;
 mod check_inputs;
 pub mod checkpoint;
 mod contribution;
+pub mod derivation;
 pub mod disclosure;
 mod id;
 pub mod jobs;

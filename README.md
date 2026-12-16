@@ -232,3 +232,14 @@ private submissions, status, immutable corrections and exact-proposal reviews.
 A shared JSON schema describes the form. This standalone interface is separate
 from package publication and the public GitHub issue form; no managed Abakuc API
 activation or mathematical verification is implied by registration.
+
+The experimental [ground derivation verifier](specs/derivation.md) replays a
+bounded certificate offline, including unresolved claims. The synthetic vector
+below illustrates the command. Use a separately authenticated pin and epoch
+for real work.
+
+```
+unimatrix verify-derivation --offline \
+  --expect sha256:44731edb300664b45116ff957237c137e7896edc63c47797d20e662304c4acd3 \
+  --now 7 < conformance/derivation.json
+```
