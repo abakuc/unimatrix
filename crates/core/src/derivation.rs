@@ -458,6 +458,72 @@ mod tests {
         assert_eq!(evaluate(v).unwrap().discharged, 1);
     }
 
+    #[test]
+    fn exhaustive_one_edge_oracle() {
+        // Odd stride permutes all 256 cases. The seed and case identify a
+        // failing synthetic packet without retaining source or runtime data.
+        const SEED: u8 = 0x53;
+        for ordinal in 0..=u8::MAX {
+            let case = ordinal.wrapping_mul(137).wrapping_add(SEED);
+            let flag = |mask: u8| case & mask != 0;
+            let mut v = fixture();
+            let fact = &mut v["problem"]["facts"][0];
+            fact["revoked"] = json!(flag(1));
+            fact["negative"] = json!(flag(2));
+            if flag(4) {
+                fact["expires"] = json!(7);
+            }
+            let rule = &mut v["problem"]["registry"]["rules"][0];
+            rule["reviewed"] = json!(!flag(8));
+            rule["revoked"] = json!(flag(16));
+            if flag(32) {
+                rule["technology"] = json!("rust-1.86.0");
+            }
+            if flag(64) {
+                v["problem"]["obligations"][0]["claim"]["strength"] = json!("human");
+            }
+            if flag(128) {
+                let mut veto = v["problem"]["facts"][0].clone();
+                veto["atom"] = v["problem"]["registry"]["rules"][0]["conclusion"].clone();
+                veto["expires"] = json!(9);
+                veto["id"] = json!("veto");
+                veto["negative"] = json!(true);
+                veto["revoked"] = json!(false);
+                v["problem"]["facts"].as_array_mut().unwrap().push(veto);
+            }
+
+            // Closed form for a single edge. No traversal or producer result.
+            let source = case & 7 == 0;
+            let target = source && case & 0b1011_1000 == 0;
+            let expected = if flag(64) {
+                "blocked"
+            } else if flag(128) {
+                "contradicted"
+            } else if flag(16) {
+                "invalidated"
+            } else if flag(8) || flag(32) {
+                "blocked"
+            } else if !source {
+                "unresolved"
+            } else {
+                "discharged"
+            };
+            let count = usize::from(source) + usize::from(target);
+            v["result"]["steps"].as_array_mut().unwrap().truncate(count);
+            v["result"]["outcomes"][0]["status"] = json!(expected);
+            if expected != "discharged" {
+                v["result"]["outcomes"][0]["step"] = Value::Null;
+            }
+            assert!(evaluate(v.clone()).is_ok(), "seed {SEED} case {case}");
+            v["result"]["outcomes"][0]["status"] = json!(if expected == "discharged" {
+                "blocked"
+            } else {
+                "discharged"
+            });
+            assert!(evaluate(v).is_err(), "seed {SEED} case {case} forged");
+        }
+    }
+
     proptest! {
         #[test]
         fn every_byte_is_bound(offset in 0..VECTOR.len(), delta in 1..=255u8) {
