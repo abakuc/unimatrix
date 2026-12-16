@@ -74,3 +74,14 @@ remain disclosed. Even a formal strength label requires external proof evidence.
 Controls must reject malformed bytes, wrong pin or time, altered or missing
 parents and outcomes, veto bypass, stale evidence, context substitution and
 unsupported strengths. Test dormant cycles and duplicate derivations separately.
+
+## Optional detached provenance
+
+Append both `--public-key HEX --signature HEX` to require Ed25519 provenance,
+using 32 and 64 bytes in lowercase hex respectively. Verify strictly over
+`por-v1`, one LF and the exact expected digest including the algorithm prefix.
+Reject partial arguments, weak keys, malformed values and mismatches. The
+caller still selects an independently trusted current key for this target.
+Require this mode in policy when a detached signature is mandatory. Report
+`provenance_signature` as `passed` or `not_evaluated`. This adapter reuses
+the existing signature and binding assumptions without expanding authority.
