@@ -970,5 +970,44 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-derivation",
+    "repo": "unimatrix",
+    "source": "specs/allium/derivation.allium",
+    "initial": "specs/allium/derivation.initial.json",
+    "source_sha256": "sha256:7d0c17044a9a94883e3e9893509b01b14df3c532dc738d9bfb6ec01b9def5b61",
+    "initial_sha256": "sha256:143792d9f5c1695d7a932fa617a74281f82d704f59f8df9d832de814e380cf56",
+    "required_yes": {
+      "Accept": [
+        "canonical",
+        "pinned",
+        "current",
+        "matches"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Accept",
+        "remove": "    requires: canonical = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Accept",
+        "remove": "    requires: pinned = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Accept",
+        "remove": "    requires: current = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Accept",
+        "remove": "    requires: matches = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]
