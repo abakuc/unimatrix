@@ -35,7 +35,7 @@ jobs:
           # known diagnostic and reject any further warnings or compiler errors.
           set -o pipefail
           "$lean" -o Ledger.olean Ledger.lean 2>&1 | tee ledger.log
-          test "$(grep -c 'warning:' ledger.log)" = 1
+          test "$(grep -c ': warning:' ledger.log)" = 1
           grep -F 'Ledger.lean:9:5: warning: Variable name `hAmount` is not explicitly referenced.' ledger.log
           "$lean" -DwarningAsError=true -o Finance.olean Finance.lean
           "$lean" -DwarningAsError=true Latinum.lean
