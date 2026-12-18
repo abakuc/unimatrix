@@ -2,6 +2,8 @@
 
 A network for portable, independently verifiable engineering knowledge.
 
+See [Latinum](examples/latinum/README.md) for a worked example of reusing reservation and release proofs.
+
 Looking for reusable proofs? Start with the [knowledge packages](knowledge/README.md)
 and [catalogue](catalogue/index.json), including the independently versioned
 [snapshot-convergence package](knowledge/snapshot-convergence/README.md).
