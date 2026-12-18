@@ -1,0 +1,40 @@
+name: Latinum proof reuse
+on:
+  pull_request:
+    paths: [examples/latinum/**, examples/ledger/Extended.lean, knowledge/finance-allocation/**, .github/workflows/latinum.yml]
+  push:
+    branches: [main]
+    paths: [examples/latinum/**, examples/ledger/Extended.lean, knowledge/finance-allocation/**, .github/workflows/latinum.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arithmetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check ledger arithmetic and reject a false conservation claim
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.34.0/lean-4.34.0-linux.tar.zst
+          echo 'caaa98356098c85dc0fcbbd28e1ec66f39eb6551829972b752ff20e1286b646b  lean.tar.zst' | sha256sum -c -
+          tar --zstd -xf lean.tar.zst
+          lean="$RUNNER_TEMP/lean-4.34.0-linux/bin/lean"
+          "$lean" --version
+          cp "$GITHUB_WORKSPACE/examples/ledger/Extended.lean" Ledger.lean
+          cp "$GITHUB_WORKSPACE/knowledge/finance-allocation/Finance.lean" .
+          cp "$GITHUB_WORKSPACE/examples/latinum/Latinum.lean" .
+          echo '6c9a2d80f4c5d9e6c8bd901452b309402044cd00fadaeefcef8cec4012473b3b  Ledger.lean' | sha256sum -c -
+          echo 'da169408a291c9e615647974b67abdc5bc858d8c19cd196a0f1012b0f9a3cd03  Finance.lean' | sha256sum -c -
+          export LEAN_PATH="$PWD"
+          "$lean" -DwarningAsError=true -o Ledger.olean Ledger.lean
+          "$lean" -DwarningAsError=true -o Finance.olean Finance.lean
+          "$lean" -DwarningAsError=true Latinum.lean
+          printf 'import Finance\nexample : (70 : Nat) - 71 + 71 = 70 := by decide\n' > Broken.lean
+          if "$lean" Broken.lean > negative.log 2>&1; then exit 1; fi
+          grep -i 'decide' negative.log
+          sha256sum Latinum.lean Broken.lean
