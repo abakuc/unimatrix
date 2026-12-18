@@ -31,7 +31,12 @@ jobs:
           echo '6c9a2d80f4c5d9e6c8bd901452b309402044cd00fadaeefcef8cec4012473b3b  Ledger.lean' | sha256sum -c -
           echo 'da169408a291c9e615647974b67abdc5bc858d8c19cd196a0f1012b0f9a3cd03  Finance.lean' | sha256sum -c -
           export LEAN_PATH="$PWD"
-          "$lean" -DwarningAsError=true -o Ledger.olean Ledger.lean
+          # The pinned parent uses hAmount implicitly through omega. Check its
+          # known diagnostic and reject any further warnings or compiler errors.
+          set -o pipefail
+          "$lean" -o Ledger.olean Ledger.lean 2>&1 | tee ledger.log
+          test "$(grep -c 'warning:' ledger.log)" = 1
+          grep -F 'Ledger.lean:9:5: warning: Variable name `hAmount` is not explicitly referenced.' ledger.log
           "$lean" -DwarningAsError=true -o Finance.olean Finance.lean
           "$lean" -DwarningAsError=true Latinum.lean
           printf 'import Finance\nexample : (70 : Nat) - 71 + 71 = 70 := by decide\n' > Broken.lean
