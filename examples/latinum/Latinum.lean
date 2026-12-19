@@ -21,4 +21,19 @@ example : reserveBudget 12 0 0 12 = some 12 := by decide
 example : reserveBudget 12 0 0 13 = none := by decide
 example : ¬ ((70 : Nat) - 71 + 71 = 70) := by decide
 
+-- One currency in integer units. A refund reduces only the beneficiary leg.
+theorem residual_correction (beneficiary fee refund : Nat) (fits : refund ≤ beneficiary) :
+    refund + ((beneficiary - refund) + fee) = beneficiary + fee ∧
+    (beneficiary - refund) + fee ≤ beneficiary + fee := by
+  omega
+
+-- Refunding twice or returning the original gross would over-credit escrow.
+theorem full_after_refund_exceeds_gross (gross refund : Nat) (positive : 0 < refund) :
+    gross < refund + gross := by
+  omega
+
+-- The EUR split purchase, partial refund and residual correction in ledger 202.
+example : (1000 : Nat) + (97999000 + 2000000) = 100000000 := by decide
+example : (1000 : Nat) + (98000000 + 2000000) ≠ 100000000 := by decide
+
 end Latinum
