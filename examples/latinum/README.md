@@ -21,3 +21,15 @@ The [engine comparisons](https://github.com/abakuc/latinum/tree/e11728e977228beb
 and [OCAF](https://github.com/abakuc/ocaf) assess different questions.
 These proofs assume exact natural numbers, consistent units and truthful admission.
 They establish no atomicity, timing, machine arithmetic, recovery or implementation refinement.
+
+## Refund followed by correction
+
+The [EUR programme](https://github.com/abakuc/latinum/blob/723fe7d237d2498748539045ef444d4ab3bf0884/comparison/team.cjs)
+splits 100,000,000 integer units into 98,000,000 for the beneficiary and
+2,000,000 in fees. After returning 1,000, the correction returns 97,999,000
+plus the fee. Returning the original gross again would over-credit escrow.
+
+The general identity assumes the refund fits the beneficiary leg and both
+legs use the same currency and scale. It proves conservation for these amounts.
+Posting order, authority, persistence and duplicate prevention require separate
+implementation evidence.

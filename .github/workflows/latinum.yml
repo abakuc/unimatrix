@@ -43,3 +43,7 @@ jobs:
           if "$lean" Broken.lean > negative.log 2>&1; then exit 1; fi
           grep -i 'decide' negative.log
           sha256sum Latinum.lean Broken.lean
+          printf 'import Finance\nexample : (1000 : Nat) + (98000000 + 2000000) = 100000000 := by decide\n' > Overcredit.lean
+          if "$lean" Overcredit.lean > overcredit.log 2>&1; then exit 1; fi
+          grep -i 'decide' overcredit.log
+          sha256sum Overcredit.lean
