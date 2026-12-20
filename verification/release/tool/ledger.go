@@ -334,6 +334,10 @@ func runLedgerDownload() error {
 		return err
 	}
 	for _, f := range files {
+		// unpackLedger admits only the seven fixed names; repeat the bound here.
+		if !ledgerNames[f.name] || strings.Contains(f.name, "..") {
+			return errors.New("ledger artifact path/type")
+		}
 		if err := os.WriteFile(filepath.Join(out, f.name), f.data, 0o666); err != nil {
 			return err
 		}
