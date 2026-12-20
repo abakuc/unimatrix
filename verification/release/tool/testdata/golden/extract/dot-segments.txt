@@ -1,0 +1,8 @@
+status: 0
+stdout:
+files:
+d "promotion/extracted"
+d "promotion/extracted/release-candidate"
+d "promotion/extracted/release-candidate/assets"
+f "promotion/extracted/release-candidate/assets/a" 3 e392dad8b08599f74d4819cd291feef81ab4389e0a6fae2b1286f99411b0c7ca
+  | "dot"

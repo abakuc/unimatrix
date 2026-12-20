@@ -1,0 +1,7 @@
+status: 0
+stdout:
+UNIMATRIX_RELEASE_EXTRACTION {"source": null, "cases": [{"name": "bounded-regular-entry", "matched": true}, {"name": "wrong-archive-digest", "matched": true}, {"name": "parent-traversal", "matched": true}, {"name": "absolute-path", "matched": true}, {"name": "unexpected-prefix", "matched": true}, {"name": "symlink-entry", "matched": true}, {"name": "device-entry", "matched": true}, {"name": "too-many-entries", "matched": true}, {"name": "duplicate-entry", "matched": true}], "scope": "offline archive fixtures; no production artifact or publication"}
+files:
+d "evidence"
+f "evidence/release-extraction.json" 526 9d000595a1958fc4976603bd5d407b736c79796e1d29320889a3192cda7521b6
+  | "{\"source\": null, \"cases\": [{\"name\": \"bounded-regular-entry\", \"matched\": true}, {\"name\": \"wrong-archive-digest\", \"matched\": true}, {\"name\": \"parent-traversal\", \"matched\": true}, {\"name\": \"absolute-path\", \"matched\": true}, {\"name\": \"unexpected-prefix\", \"matched\": true}, {\"name\": \"symlink-entry\", \"matched\": true}, {\"name\": \"device-entry\", \"matched\": true}, {\"name\": \"too-many-entries\", \"matched\": true}, {\"name\": \"duplicate-entry\", \"matched\": true}], \"scope\": \"offline archive fixtures; no production artifact or publication\"}\n"

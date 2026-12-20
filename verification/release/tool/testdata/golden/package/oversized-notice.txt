@@ -1,0 +1,53 @@
+status: 1
+stdout:
+files:
+d "release-candidate"
+d "release-candidate/assets"
+f "release-candidate/assets/Cargo.lock" 7 718475cd179c5fce5f3cbaf68fb45b15017015ebeec359c040cf704e3f1c86b6
+  | "# lock\n"
+f "release-candidate/assets/LICENSE" 12 267f7a2e19dfa9df99af774520985a0e521925293ea5b7e767ab06969d06bf91
+  | "MIT License\n"
+f "release-candidate/assets/host-packages.txt" 36 63dbae0839a1e58ff3ece05929273b10411a4754aaeedd84eed4b593728ee4d8
+  | "libc6\t2.35\tamd64\n"
+  | "zlib1g\t1:1.2\tamd64\n"
+f "release-candidate/assets/ledger-LICENSE" 11 99e9c4e4d0985ab86256361e6b49d71bbe7e192fb8542c34e03d43f6da1eb990
+  | "MIT fixture"
+f "release-candidate/assets/ledger-README.txt" 6 711a6108ba2ce6ca93dd47d6817f2361db10d8ab6eec89460b2dfc2c325efabe
+  | "readme"
+f "release-candidate/assets/ledger-demo.json" 41 f5d051fb4b870e9a6e114610e64ca6b3bb43f79f80340023806a0d0851eb6492
+  | "{\"schema\": \"unimatrix.ledger-release.v1\"}"
+f "release-candidate/assets/ledger-fork-request.json" 19 9735327942ce5f72bfc897cfb541255c54d4354e8ba01975877a89235749fbc2
+  | "{\"package\": \"fork\"}"
+f "release-candidate/assets/ledger-fork.bundle" 11 bbdc8cc8e801ec61e9350f65ac5234b9405f8a0c64ec61b8ef078865961ca27c
+  | "fork bundle"
+f "release-candidate/assets/ledger-original-request.json" 23 fa906fe89411f7fd554ea03509a1c071faec0a4626365aaf9bfb49d54b14d27b
+  | "{\"package\": \"original\"}"
+f "release-candidate/assets/ledger-original.bundle" 15 f7e9a4ae3bc8ca0ca5b4d6b737f3377380a1230924827a8997e543800c8d1f03
+  | "original bundle"
+f "release-candidate/assets/ledger-provenance.json" 20 b62bf6f9e5cc09aafedf60e36b00b42b36494de97df7bf8b94018a1b8aee9be5
+  | "{\n"
+  | "  \"source\": \"x\"\n"
+  | "}\n"
+f "release-candidate/assets/native-libraries.txt" 205 d73a599b031f098c9588bfc57838bb3f1ec27cc8a906a63f253cc6bd2b52db2c
+  | "unimatrix\n"
+  | "\tlinux-vdso.so.1 (0x0)\n"
+  | "\tlibc.so.6 => /lib/libc.so.6 (0x0) target/release/unimatrix\n"
+  | "\n"
+  | "unimatrix-registry\n"
+  | "\tlinux-vdso.so.1 (0x0)\n"
+  | "\tlibc.so.6 => /lib/libc.so.6 (0x0) target/release/unimatrix-registry\n"
+f "release-candidate/assets/native-platform.json" 17 75aeb5f1526706f2c4fd61e7e5d15e8a231e9bad6f9aec5a4632707a387c1df8
+  | "{\"glibc\": \"2.35\"}"
+f "release-candidate/assets/rustc.txt" 54 117fd4d8e41cba17a1cd54cfa86658ba63760904fb2550136e4fba937a5e0bba
+  | "rustc 1.85.1 (fixture)\n"
+  | "host: x86_64-unknown-linux-gnu\n"
+f "release-candidate/assets/source.tar" 12 688f92288ab64b1f4c37cfdf2889cd6ff4a8370fc8a30a30b9580697660012dd
+f "release-candidate/assets/unimatrix-linux-x86_64" 19 cecfe4588c2915d188d96653cd878084b9b142b318e980e544187ea105908904
+  | "\x7fELF native fixture"
+f "release-candidate/assets/unimatrix-registry-linux-x86_64" 21 15d9ee5a7425885d1de4f766a1f77edae71865d83e9cda4030cc65e6ca58167f
+  | "\x7fELF registry fixture"
+f "release-candidate/assets/unimatrix_wasm.js" 18 96909e1dce85ca534fd8881f6c8369a8a87e06df5a4bf81ef44a72db195b0704
+  | "export default 1;\n"
+f "release-candidate/assets/unimatrix_wasm_bg.wasm" 8 93a44bbb96c751218e4c00d479e4c14358122a389acca16205b1e4d0dc5f9476
+f "release-candidate/assets/verify-release.mjs" 10 0377ca414eda43997fd972fed45cd361ec2062969b7bee2f4cb053f072496a50
+  | "// verify\n"

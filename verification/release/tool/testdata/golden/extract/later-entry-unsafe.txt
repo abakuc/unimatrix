@@ -1,0 +1,7 @@
+status: 1
+stdout:
+files:
+d "promotion/extracted"
+d "promotion/extracted/release-candidate"
+f "promotion/extracted/release-candidate/first" 7 ccc0e8da6b80e08e80d75a89afe11e8f2d5cd0f29a10f782104ca5f2648e8903
+  | "written"

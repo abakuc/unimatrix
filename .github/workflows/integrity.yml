@@ -54,6 +54,9 @@ jobs:
           node conformance/knowledge-sources.mjs 2>&1 | tee evidence/knowledge-sources.log
           GOTOOLCHAIN=local GOWORK=off go -C actions/verify test -count=1 -v ./... 2>&1 | tee evidence/project-action-go.log
           GOTOOLCHAIN=local GOWORK=off go -C actions/report test -count=1 -v ./... 2>&1 | tee evidence/project-report-go.log
+          GOTOOLCHAIN=local GOWORK=off GOPROXY=off go -C verification/release/tool vet ./... 2>&1 | tee evidence/release-tool-vet.log
+          GOTOOLCHAIN=local GOWORK=off GOPROXY=off go -C verification/release/tool test -count=1 ./... 2>&1 | tee evidence/release-tool-go.log
+          GOTOOLCHAIN=local GOWORK=off GOPROXY=off go -C verification/release/tool build -trimpath -o "$RUNNER_TEMP/release-tool" .
           node conformance/project-action.mjs 2>&1 | tee evidence/project-action.log
           node conformance/signatures.mjs 2>&1 | tee evidence/signatures.log
           node conformance/policy.mjs 2>&1 | tee evidence/policy.log
@@ -72,7 +75,7 @@ jobs:
           sudo unshare --net -- bash -c 'set -e; ip link set lo up; exec runuser -u runner -- env GITHUB_SHA="$1" node conformance/retrieval.mjs loopback' -- "$GITHUB_SHA" 2>&1 | tee evidence/retrieval-loopback.log
           sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" node conformance/release-triggers.mjs 2>&1 | tee evidence/release-triggers.log
           sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" node conformance/release-admission.mjs 2>&1 | tee evidence/release-admission.log
-          sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" python3 conformance/release-extraction.py 2>&1 | tee evidence/release-extraction.log
+          sudo unshare --net -- runuser -u runner -- env GITHUB_SHA="$GITHUB_SHA" "$RUNNER_TEMP/release-tool" extraction-controls 2>&1 | tee evidence/release-extraction.log
           sha256sum target/release/unimatrix > evidence/binary.sha256
       - name: Qualify explicit HTTPS retrieval against immutable public fixture
         env:

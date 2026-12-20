@@ -1,0 +1,6 @@
+status: 0
+stdout:
+files:
+d "promotion/extracted"
+f "promotion/extracted/release-candidate" 29 e98b6f686fcc63b2bcca450e506ea40eee593c8858248647595d744e607fab5e
+  | "file named like its directory"

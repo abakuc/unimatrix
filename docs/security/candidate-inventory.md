@@ -12,7 +12,7 @@ toolchain and its published lock. Metadata and generation use application Rust
 dependencies first, then generate offline and require the application lockfile to
 remain byte-identical. No generator is a runtime dependency of Unimatrix.
 
-An independent Python traversal of Cargo's target-filtered resolve graph selects
+An independent Go traversal (`release-tool candidate-inventory`) of Cargo's target-filtered resolve graph selects
 the root and transitive non-development edges. Each generated inventory must have
 the same name/version set, the expected root identity, target and CycloneDX format/version.
 Removed-component, wrong-root and wrong-target mutations must fail those checks. This is a

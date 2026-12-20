@@ -1,0 +1,20 @@
+status: 0
+stdout:
+files:
+d "out"
+f "out/0-ledger-original.bundle" 16 b1e6795bb49e742c9c2d1c35c58ae657281268193dca6703dcf7831efb0a9c90
+  | "fixture original"
+f "out/1-ledger-original-request.json" 14 198b11145516d836f767daddf5780b45641032c6cc4beec8c891234c4e5dd64c
+  | " \n"
+  | "\t{\"a\": 1}\r\n"
+  | " "
+f "out/2-ledger-fork.bundle" 12 fad8a8cc8d25871dea779dd05961696b868cd4fe274e9192a80fb69839b9f370
+  | "fixture fork"
+f "out/3-ledger-fork-request.json" 19 9735327942ce5f72bfc897cfb541255c54d4354e8ba01975877a89235749fbc2
+  | "{\"package\": \"fork\"}"
+f "out/4-ledger-demo.json" 693 94fe08651d849823ce3b0df210b82170a413941e90fd0de723c9299694ace217
+  | "{\"schema\": \"unimatrix.ledger-release.v1\", \"source\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"licence\": \"MIT\", \"independent_operators\": 0, \"records\": [{\"name\": \"original\", \"expected\": {\"a\": 1}, \"cleanup\": \"confirmed\", \"reported_mathematical\": \"passed\", \"implementation\": \"not_evaluated\", \"execution_id\": \"fixture\", \"bundle_sha256\": \"b1e6795bb49e742c9c2d1c35c58ae657281268193dca6703dcf7831efb0a9c90\"}, {\"name\": \"fork\", \"expected\": {\"package\": \"fork\"}, \"cleanup\": \"confirmed\", \"reported_mathematical\": \"passed\", \"implementation\": \"not_evaluated\", \"execution_id\": \"fixture\", \"bundle_sha256\": \"fad8a8cc8d25871dea779dd05961696b868cd4fe274e9192a80fb69839b9f370\"}], \"run\": \"1\", \"scope\": \"fixture\"}"
+f "out/5-ledger-README.txt" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "out/6-ledger-LICENSE" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"

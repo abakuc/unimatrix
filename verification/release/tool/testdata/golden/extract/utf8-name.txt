@@ -1,0 +1,7 @@
+status: 0
+stdout:
+files:
+d "promotion/extracted"
+d "promotion/extracted/release-candidate"
+f "promotion/extracted/release-candidate/naïve-☃" 4 941b7ecd47e5a3d6066847def67a662f539afe44c5bdf95d962f9dc785dd96f3
+  | "utf8"

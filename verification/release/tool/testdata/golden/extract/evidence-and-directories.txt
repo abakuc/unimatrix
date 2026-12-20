@@ -1,0 +1,17 @@
+status: 0
+stdout:
+files:
+d "promotion/extracted"
+d "promotion/extracted/release-candidate"
+d "promotion/extracted/release-candidate/assets"
+f "promotion/extracted/release-candidate/assets/one" 6 b640e840b19d378660b32fb51ae18d67dccb4a8596a29e7bd72c1b2ae5928f41
+  | "first\n"
+f "promotion/extracted/release-candidate/assets/plain" 12 33cff0377914d5e4d527040530e13dbc19e9810609b9eb9e4bc20b861c1540f2
+  | "no mode bits"
+f "promotion/extracted/release-candidate/manifest.json" 13 bf9af628c72f78c22981d5abbfca3903f761f85a2bcb7015316bb3eba3d0a775
+  | "{\"assets\":[]}"
+d "promotion/extracted/release-evidence"
+d "promotion/extracted/release-evidence/empty"
+f "promotion/extracted/release-evidence/log.txt" 15 983c325a5581415be86540a547a8b8a3e18ec4860100141cf57d81de48be1b65
+  | "evidence\r\n"
+  | "line\n"

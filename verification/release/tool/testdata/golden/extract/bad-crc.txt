@@ -1,0 +1,8 @@
+status: 1
+stdout:
+files:
+d "promotion/extracted"
+d "promotion/extracted/release-candidate"
+f "promotion/extracted/release-candidate/bad" 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+f "promotion/extracted/release-candidate/ok" 2 2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df
+  | "ok"

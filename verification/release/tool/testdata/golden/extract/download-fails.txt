@@ -1,0 +1,8 @@
+status: 1
+stdout:
+files:
+d "promotion"
+f "promotion/admission.json" 46 22ad39324e7c2a8251f5d984b653699fed114216962091bea6250cdc00ca4002
+  | "{\"artifact\": {\"id\": 1, \"digest\": \"sha256:00\"}}"
+f "promotion/candidate.zip" 8 95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e
+  | "partial\n"

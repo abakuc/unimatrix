@@ -1,0 +1,7 @@
+status: 0
+stdout:
+files:
+d "promotion/extracted"
+d "promotion/extracted/release-candidate"
+f "promotion/extracted/release-candidate/kept" 3 99e6242759016035192f8efe5f53878a355026b61b0da04e0b56942148936eb2
+  | "nul"
