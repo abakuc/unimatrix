@@ -12,7 +12,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"path/filepath"
+	"path"
 	"strings"
 	"time"
 )
@@ -45,8 +45,8 @@ func runExtract() error {
 	if err != nil {
 		return err
 	}
-	path := "promotion/candidate.zip"
-	out, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o666)
+	archivePath := "promotion/candidate.zip"
+	out, err := os.OpenFile(archivePath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o666)
 	if err != nil {
 		return err
 	}
@@ -61,14 +61,14 @@ func runExtract() error {
 	if runErr != nil {
 		return fmt.Errorf("artifact download: %w", runErr)
 	}
-	info, err := os.Stat(path)
+	info, err := os.Stat(archivePath)
 	if err != nil {
 		return err
 	}
 	if info.Size() > extractMaxArchive {
 		return errors.New("artifact digest or size mismatch")
 	}
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(archivePath)
 	if err != nil {
 		return err
 	}
@@ -84,6 +84,13 @@ func runExtract() error {
 	if err := os.Mkdir(root, 0o777); err != nil {
 		return err
 	}
+	// Every write goes through an os.Root, so the kernel also confines it to the
+	// extraction directory; the path checks below already refuse any escape.
+	extracted, err := os.OpenRoot(root)
+	if err != nil {
+		return err
+	}
+	defer extracted.Close()
 	entries, err := openPyZip(data)
 	if err != nil {
 		return err
@@ -114,30 +121,30 @@ func runExtract() error {
 		if kind == 0o120000 || (kind != 0 && kind != 0o100000 && kind != 0o040000) || e.size > extractMaxEntry {
 			return errors.New("unsafe archive entry")
 		}
-		destination := filepath.Join(append([]string{root}, p.parts...)...)
+		destination := path.Join(p.parts...)
 		if e.isDir() {
-			if err := os.MkdirAll(destination, 0o777); err != nil {
+			if err := extracted.MkdirAll(destination, 0o777); err != nil {
 				return err
 			}
 			continue
 		}
-		if err := os.MkdirAll(filepath.Dir(destination), 0o777); err != nil {
+		if err := extracted.MkdirAll(path.Dir(destination), 0o777); err != nil {
 			return err
 		}
-		if err := extractEntry(e, destination); err != nil {
+		if err := extractEntry(e, extracted, destination); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func extractEntry(e pyZipEntry, destination string) error {
+func extractEntry(e pyZipEntry, root *os.Root, destination string) error {
 	in, err := e.open()
 	if err != nil {
 		return err
 	}
 	defer in.Close()
-	out, err := os.OpenFile(destination, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o666)
+	out, err := root.OpenFile(destination, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o666)
 	if err != nil {
 		return err
 	}
