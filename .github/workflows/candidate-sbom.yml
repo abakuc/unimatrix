@@ -16,7 +16,6 @@ on:
       - '**/Cargo.toml'
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
-      - 'verification/candidate-inventory.py'
       - '.github/workflows/candidate-sbom.yml'
   workflow_dispatch:
 permissions:
@@ -29,6 +28,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.27.4'
+          cache: false
       - name: Prepare pinned generator
         shell: bash
         run: |
@@ -43,6 +46,7 @@ jobs:
           rustc +1.99.0 -Vv > sbom-evidence/generator-rustc.txt
           sha256sum Cargo.lock > sbom-evidence/lock-before.sha256
           cargo +1.85.1 fetch --locked
+          GOTOOLCHAIN=local GOWORK=off GOPROXY=off go -C verification/release/tool build -trimpath -o "$RUNNER_TEMP/release-tool" .
       - name: Generate and compare target inventories offline
         shell: bash
         env:
@@ -54,7 +58,7 @@ jobs:
             cargo +1.85.1 metadata --locked --format-version 1 --filter-platform "$target" > "sbom-evidence/$target/metadata.json"
             cargo +1.85.1 cyclonedx --format json --all --spec-version 1.5 --override-filename bom --target "$target" 2>&1 | tee "sbom-evidence/$target/generation.log"
             sha256sum -c sbom-evidence/lock-before.sha256
-            python3 verification/candidate-inventory.py "$target"
+            "$RUNNER_TEMP/release-tool" candidate-inventory "$target"
           done
       - name: Retain candidate inventory and failures
         if: always()

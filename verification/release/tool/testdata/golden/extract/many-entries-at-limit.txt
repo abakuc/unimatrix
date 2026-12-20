@@ -1,0 +1,518 @@
+status: 0
+stdout:
+files:
+d "promotion/extracted"
+d "promotion/extracted/release-candidate"
+d "promotion/extracted/release-candidate/assets"
+f "promotion/extracted/release-candidate/assets/0" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/1" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/10" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/100" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/101" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/102" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/103" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/104" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/105" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/106" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/107" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/108" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/109" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/11" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/110" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/111" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/112" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/113" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/114" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/115" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/116" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/117" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/118" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/119" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/12" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/120" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/121" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/122" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/123" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/124" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/125" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/126" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/127" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/128" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/129" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/13" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/130" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/131" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/132" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/133" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/134" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/135" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/136" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/137" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/138" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/139" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/14" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/140" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/141" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/142" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/143" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/144" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/145" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/146" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/147" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/148" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/149" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/15" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/150" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/151" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/152" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/153" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/154" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/155" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/156" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/157" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/158" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/159" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/16" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/160" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/161" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/162" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/163" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/164" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/165" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/166" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/167" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/168" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/169" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/17" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/170" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/171" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/172" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/173" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/174" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/175" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/176" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/177" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/178" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/179" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/18" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/180" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/181" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/182" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/183" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/184" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/185" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/186" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/187" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/188" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/189" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/19" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/190" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/191" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/192" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/193" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/194" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/195" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/196" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/197" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/198" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/199" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/2" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/20" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/200" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/201" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/202" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/203" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/204" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/205" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/206" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/207" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/208" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/209" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/21" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/210" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/211" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/212" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/213" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/214" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/215" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/216" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/217" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/218" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/219" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/22" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/220" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/221" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/222" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/223" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/224" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/225" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/226" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/227" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/228" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/229" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/23" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/230" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/231" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/232" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/233" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/234" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/235" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/236" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/237" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/238" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/239" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/24" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/240" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/241" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/242" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/243" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/244" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/245" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/246" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/247" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/248" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/249" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/25" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/250" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/251" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/252" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/253" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/254" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/255" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/26" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/27" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/28" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/29" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/3" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/30" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/31" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/32" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/33" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/34" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/35" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/36" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/37" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/38" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/39" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/4" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/40" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/41" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/42" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/43" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/44" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/45" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/46" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/47" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/48" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/49" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/5" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/50" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/51" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/52" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/53" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/54" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/55" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/56" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/57" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/58" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/59" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/6" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/60" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/61" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/62" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/63" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/64" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/65" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/66" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/67" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/68" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/69" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/7" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/70" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/71" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/72" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/73" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/74" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/75" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/76" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/77" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/78" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/79" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/8" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/80" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/81" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/82" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/83" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/84" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/85" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/86" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/87" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/88" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/89" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/9" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/90" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/91" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/92" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/93" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/94" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/95" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/96" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/97" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/98" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "promotion/extracted/release-candidate/assets/99" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"

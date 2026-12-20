@@ -34,6 +34,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Build the release tool
+        run: GOTOOLCHAIN=local GOWORK=off GOPROXY=off go -C verification/release/tool build -trimpath -o "$RUNNER_TEMP/release-tool" .
       - name: Admit exact owner-approved qualified packet
         env:
           GH_TOKEN: ${{ github.token }}
@@ -45,7 +51,7 @@ jobs:
       - name: Retrieve and check retained candidate on the runner
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 verification/release/extract.py
+        run: '"$RUNNER_TEMP/release-tool" extract'
       - name: Sign exact inventory using isolated environment identity
         env:
           RELEASE_SEED: ${{ secrets.UNIMATRIX_RELEASE_SEED }}

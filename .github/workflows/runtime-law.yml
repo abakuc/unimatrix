@@ -9,7 +9,8 @@ jobs:
   # Add no new Python. Every tracked Python file (by extension or by a python
   # shebang on its first line) must be in the inventory below, and the inventory
   # must list only files that exist, so it can shrink but not grow without review.
-  # The inventory is the Python already on main when this check was added.
+  # The inventory started as the Python already on main when this check was added.
+  # Each file still listed is recorded, with its reason, in the Abakuc component register.
   no-new-python:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -22,13 +23,7 @@ jobs:
           set -euo pipefail
           export LC_ALL=C
           cat > "$RUNNER_TEMP/inventory" <<'INVENTORY'
-          conformance/release-extraction.py
-          verification/candidate-inventory.py
           verification/checker-probe/resource-fixture.py
-          verification/release/extract.py
-          verification/release/ledger-download.py
-          verification/release/package.py
-          verification/release/test-ledger-download.py
           INVENTORY
           git ls-files -z | while IFS= read -r -d '' f; do
             case "$f" in *.py|*.pyc|*.pyi|*.pyw|*.pyz|*.ipynb) echo "$f"; continue ;; esac

@@ -1,0 +1,7 @@
+status: 0
+stdout:
+files:
+d "promotion/extracted"
+d "promotion/extracted/release-candidate"
+f "promotion/extracted/release-candidate/café-Üß" 5 a230ff302a8d0e25a0fc4a07490f01bfef3797f0cc65c11f04c1ac8d555b562b
+  | "cp437"

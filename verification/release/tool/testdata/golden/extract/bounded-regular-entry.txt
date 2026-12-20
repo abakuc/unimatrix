@@ -1,0 +1,8 @@
+status: 0
+stdout:
+files:
+d "promotion/extracted"
+d "promotion/extracted/release-candidate"
+d "promotion/extracted/release-candidate/assets"
+f "promotion/extracted/release-candidate/assets/test" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"

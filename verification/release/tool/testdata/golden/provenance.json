@@ -1,0 +1,16 @@
+{
+  "captured": "2026-12-20",
+  "python_source_commit": "808da3fa5944b07812f4f7c387f0c4dc67c9a912",
+  "interpreter": "Python 3.14.4, run with -I and a cleared environment (PATH=<workspace>/bin:/usr/bin:/bin, HOME=<workspace>, LANG=C.UTF-8)",
+  "python_files": {
+    "conformance/release-extraction.py": "sha256:5a99e5deffcbca93405fdecc6813b575a2a417ae2e890d4dcbc66dfc39b53914",
+    "verification/candidate-inventory.py": "sha256:7496a7e96c3d682ad900999049edccfd894b369183a8c6601c4994f3a8289c95",
+    "verification/release/extract.py": "sha256:40c18c37d24c320bbeb9f1872f93d62145ee1ba4187cb78eefc3560b54cb1792",
+    "verification/release/ledger-download.py": "sha256:27ae9af224690b077f788b791c2dc58a094a1ee3b187293f3759fd13dc483d0d",
+    "verification/release/package.py": "sha256:57ef4d97f4636fa8d286d5f8f8a8355fda787852a1e8e3d01aaaa3aec5092688",
+    "verification/release/test-ledger-download.py": "sha256:7abf827140743c4ea3869162218a2f185d69c1172e6439823c2b650db25889c4"
+  },
+  "cases": 122,
+  "method": "RELEASE_TOOL_CORPUS=generate wrote each case workspace; each retired script ran once in its workspace (ledger-unpack cases called ledger-download.py unpack() and wrote the accepted files to out/ in archive order; the controls cases ran with extract.py or ledger-download.py copied to their relative path); RELEASE_TOOL_CORPUS=snapshot recorded exit status (non-zero as 1), standard output and the files under each case output path.",
+  "masked": "comparison_source_sha256 in the inventory suite, which names the implementation source and so differs by design"
+}

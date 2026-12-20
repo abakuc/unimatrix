@@ -1,0 +1,6 @@
+status: 0
+stdout:
+files:
+d "promotion/extracted"
+d "promotion/extracted/release-candidate"
+f "promotion/extracted/release-candidate/big" 131072 a2706a20394e48179a86c71e82c360c2960d3652340f9b9fdb355a42e3ac7691

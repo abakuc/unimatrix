@@ -1,0 +1,7 @@
+status: 0
+stdout:
+files:
+d "promotion/extracted"
+d "promotion/extracted/release-candidate"
+f "promotion/extracted/release-candidate/d" 18 93c49cfd4a2db673d82f6d21498c33c9cfe8dbc8fd4a09230300bb167b9f267f
+  | "dir mode, no slash"

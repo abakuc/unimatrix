@@ -26,11 +26,16 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.27.4'
+          cache: false
       - name: Prepare pinned compilers
         run: |
           rustup toolchain install 1.85.1 --profile minimal --target wasm32-unknown-unknown
           rustup toolchain install 1.99.0 --profile minimal
           cargo fetch --locked
+          GOTOOLCHAIN=local GOWORK=off GOPROXY=off go -C verification/release/tool build -trimpath -o "$RUNNER_TEMP/release-tool" .
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           key: wasm-bindgen-ubuntu22-linux-x64-0.2.130-rust1.99.0
@@ -52,13 +57,13 @@ jobs:
           cmp target/release/unimatrix "$RUNNER_TEMP/release-rebuild/release/unimatrix"
           cmp target/release/unimatrix-registry "$RUNNER_TEMP/release-rebuild/release/unimatrix-registry"
       - name: Qualify curated example extraction
-        run: python3 verification/release/test-ledger-download.py
+        run: '"$RUNNER_TEMP/release-tool" ledger-controls'
       - name: Retrieve exact-source qualified portable ledger examples
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 verification/release/ledger-download.py
+        run: '"$RUNNER_TEMP/release-tool" ledger-download'
       - name: Package tracked source and dependency notices
-        run: python3 verification/release/package.py
+        run: '"$RUNNER_TEMP/release-tool" package'
       - name: Rehearse offline signing and independent verification
         shell: bash
         run: |

@@ -1,0 +1,8 @@
+status: 0
+stdout:
+files:
+d "promotion/extracted"
+d "promotion/extracted/release-candidate"
+d "promotion/extracted/release-candidate/assets"
+f "promotion/extracted/release-candidate/assets/a" 5 939d59d1285efa522f3964451c00cbfea1e22d19a6769b9aa00317fecd681e93
+  | "slash"

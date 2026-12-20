@@ -1,0 +1,28 @@
+status: 0
+stdout:
+UNIMATRIX_LEDGER_DOWNLOAD {"source": "0123456789abcdef0123456789abcdef01234567", "run": 4242, "artifact": 503, "digest": "sha256:be94a8e18bd586c81f9585642f9780fb9bea0c28b9b6593c4355ad0e21baa8d2", "files": 7}
+files:
+d "ledger-release"
+f "ledger-release/ledger-LICENSE" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "ledger-release/ledger-README.txt" 7 f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d
+  | "fixture"
+f "ledger-release/ledger-demo.json" 711 5b1c147498586f2ef19879bfd420f3f1c07c6060c79f1b04c38fea5cd944117e
+  | "{\"schema\": \"unimatrix.ledger-release.v1\", \"source\": \"0123456789abcdef0123456789abcdef01234567\", \"licence\": \"MIT\", \"independent_operators\": 0, \"records\": [{\"name\": \"original\", \"expected\": {\"package\": \"original\"}, \"cleanup\": \"confirmed\", \"reported_mathematical\": \"passed\", \"implementation\": \"not_evaluated\", \"execution_id\": \"fixture\", \"bundle_sha256\": \"b1e6795bb49e742c9c2d1c35c58ae657281268193dca6703dcf7831efb0a9c90\"}, {\"name\": \"fork\", \"expected\": {\"package\": \"fork\"}, \"cleanup\": \"confirmed\", \"reported_mathematical\": \"passed\", \"implementation\": \"not_evaluated\", \"execution_id\": \"fixture\", \"bundle_sha256\": \"fad8a8cc8d25871dea779dd05961696b868cd4fe274e9192a80fb69839b9f370\"}], \"run\": \"4242\", \"scope\": \"fixture\"}"
+f "ledger-release/ledger-fork-request.json" 19 9735327942ce5f72bfc897cfb541255c54d4354e8ba01975877a89235749fbc2
+  | "{\"package\": \"fork\"}"
+f "ledger-release/ledger-fork.bundle" 12 fad8a8cc8d25871dea779dd05961696b868cd4fe274e9192a80fb69839b9f370
+  | "fixture fork"
+f "ledger-release/ledger-original-request.json" 23 fa906fe89411f7fd554ea03509a1c071faec0a4626365aaf9bfb49d54b14d27b
+  | "{\"package\": \"original\"}"
+f "ledger-release/ledger-original.bundle" 16 b1e6795bb49e742c9c2d1c35c58ae657281268193dca6703dcf7831efb0a9c90
+  | "fixture original"
+f "ledger-release/ledger-provenance.json" 300 204877014a185c60e75e94896fb449fbb73ffbd7007bba7a558bc904d3841185
+  | "{\n"
+  | "  \"source\": \"0123456789abcdef0123456789abcdef01234567\",\n"
+  | "  \"checker_run\": 4242,\n"
+  | "  \"artifact\": 503,\n"
+  | "  \"digest\": \"sha256:be94a8e18bd586c81f9585642f9780fb9bea0c28b9b6593c4355ad0e21baa8d2\",\n"
+  | "  \"scope\": \"exact-source retrieval and integrity; historical checker result, no new mathematical reproduction\"\n"
+  | "}\n"
+f "ledger-artifact.zip" 1421 be94a8e18bd586c81f9585642f9780fb9bea0c28b9b6593c4355ad0e21baa8d2

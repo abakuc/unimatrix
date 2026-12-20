@@ -1,0 +1,6 @@
+status: 1
+stdout:
+files:
+d "promotion/extracted"
+d "promotion/extracted/release-candidate"
+d "promotion/extracted/release-candidate/y"
