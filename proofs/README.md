@@ -237,3 +237,11 @@ and exact trace reconstruction are adapter assumptions. Reset enumerates fresh
 requests. The model establishes no producer or Rust refinement, evidence truth,
 freshness of the selected release, reviewer authority or mathematical proof.
 See [the replay contract](../specs/derivation.md) for separate controls.
+
+The proposed [feed](../specs/evidence-feed.md) adds two single-decision
+projections. Issue requires admission, availability, commit and checkpoint.
+Advance requires authentication, inclusion, consistency and persistence.
+Each has four mandatory removed-guard controls. Neither decision can grant
+qualification. Reset clears only a model observation. Every guard is an
+adapter assumption. No sequence, cryptography, storage, policy or runtime
+refinement theorem is claimed. See the rule matrix for residual obligations.

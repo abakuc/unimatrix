@@ -1,0 +1,52 @@
+-- allium: 3
+-- Project one decision. Adapter facts and limits are specified in evidence-feed.md.
+enum Flag { no | yes }
+entity FeedReceipt {
+    admitted: Flag
+    available: Flag
+    committed: Flag
+    checkpointed: Flag
+    issued: Flag
+    qualified: Flag
+}
+given { item: FeedReceipt }
+rule Issue {
+    when: Issue(admitted, available, committed, checkpointed)
+    requires: admitted = yes
+    requires: available = yes
+    requires: committed = yes
+    requires: checkpointed = yes
+    ensures: item.admitted = admitted
+    ensures: item.available = available
+    ensures: item.committed = committed
+    ensures: item.checkpointed = checkpointed
+    ensures: item.issued = yes
+    ensures: item.qualified = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.admitted = no
+    ensures: item.available = no
+    ensures: item.committed = no
+    ensures: item.checkpointed = no
+    ensures: item.issued = no
+    ensures: item.qualified = no
+}
+invariant FeedReceiptNeedsAdmitted { item.issued = no or item.admitted = yes }
+invariant FeedReceiptNeedsAvailable { item.issued = no or item.available = yes }
+invariant FeedReceiptNeedsCommitted { item.issued = no or item.committed = yes }
+invariant FeedReceiptNeedsCheckpointed { item.issued = no or item.checkpointed = yes }
+invariant FeedReceiptGrantsNoQualification { item.qualified = no }
+surface FeedReceiptSurface {
+    facing view: FeedReceipt
+    exposes:
+        view.admitted
+        view.available
+        view.committed
+        view.checkpointed
+        view.issued
+        view.qualified
+    provides:
+        Issue(admitted: Flag, available: Flag, committed: Flag, checkpointed: Flag)
+        Reset()
+}

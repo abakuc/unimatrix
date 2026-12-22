@@ -1009,5 +1009,83 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-feed-receipt",
+    "repo": "unimatrix",
+    "source": "specs/allium/feed-receipt.allium",
+    "initial": "specs/allium/feed-receipt.initial.json",
+    "source_sha256": "sha256:9bdb89246ba0118851b34341a6784127341f0329d00580b85498526436770608",
+    "initial_sha256": "sha256:57e182db79bc7614eab816c7a80505993c29524c5ada8b63674e226fad7c0374",
+    "required_yes": {
+      "Issue": [
+        "admitted",
+        "available",
+        "committed",
+        "checkpointed"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Issue",
+        "remove": "    requires: admitted = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Issue",
+        "remove": "    requires: available = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Issue",
+        "remove": "    requires: committed = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Issue",
+        "remove": "    requires: checkpointed = yes\n",
+        "bend_rejects": true
+      }
+    ]
+  },
+  {
+    "name": "unimatrix-replica-progress",
+    "repo": "unimatrix",
+    "source": "specs/allium/replica-progress.allium",
+    "initial": "specs/allium/replica-progress.initial.json",
+    "source_sha256": "sha256:a6b70be8e8dab052ac6ada9e147cb57d0342df9b32be7ebdc7d11c86849d8e5f",
+    "initial_sha256": "sha256:f7f17669510f13121f7c9ae8bedccb98823a6997d518901bb2d581a8a3efb684",
+    "required_yes": {
+      "Advance": [
+        "authenticated",
+        "included",
+        "consistent",
+        "persisted"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Advance",
+        "remove": "    requires: authenticated = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Advance",
+        "remove": "    requires: included = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Advance",
+        "remove": "    requires: consistent = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Advance",
+        "remove": "    requires: persisted = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]
