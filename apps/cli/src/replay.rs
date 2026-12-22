@@ -1,5 +1,5 @@
 //! Linux exported-proof execution. Received reports never construct CompletedReplay.
-use crate::{invalid, io_error, read, toolchain, Failure};
+use crate::{Failure, invalid, io_error, read, toolchain};
 use std::path::Path;
 use unimatrix_core::*;
 
