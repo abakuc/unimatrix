@@ -1,5 +1,5 @@
 //! Linux exported-proof execution. Received reports never construct CompletedReplay.
-use crate::{Failure, invalid, io_error, read, toolchain};
+use crate::{invalid, io_error, read, toolchain, Failure};
 use std::path::Path;
 use unimatrix_core::*;
 
@@ -322,6 +322,54 @@ mod linux {
         limits: BTreeMap<String, String>,
         systemd: String,
     }
+    // A diagnostic cannot establish invalidity or change admission.
+    fn rejection_reason(result: &Observed) -> &'static str {
+        if result.supervisor.get("Result").map(String::as_str) != Some("exit-code")
+            || result.supervisor.get("ExecMainStatus").map(String::as_str) != Some("1")
+        {
+            return "unclassified";
+        }
+        classify_diagnostic(&result.stdout, &result.stderr)
+    }
+
+    fn classify_diagnostic(stdout: &[u8], stderr: &[u8]) -> &'static str {
+        let (Ok(out), Ok(err)) = (std::str::from_utf8(stdout), std::str::from_utf8(stderr)) else {
+            return "unclassified";
+        };
+        let Some(line) = err.strip_suffix('\n') else {
+            return "unclassified";
+        };
+        if line.chars().any(char::is_control)
+            || out.contains("accepts the solution")
+            || out.contains("Your solution is okay!")
+        {
+            return "unclassified";
+        }
+        if out.contains("kernel rejected the solution") {
+            return if out.ends_with("Lean default kernel rejected the solution\n")
+                && line == "error: Lean default exited with 1"
+            {
+                "kernel_nonacceptance"
+            } else {
+                "unclassified"
+            };
+        }
+        let named = |prefix: &str| {
+            line.strip_prefix(prefix)
+                .and_then(|s| s.strip_suffix('\''))
+                .is_some_and(|name| !name.is_empty() && !name.contains('\''))
+        };
+        if named("error: Illegal axiom detected: '") {
+            "axiom_policy_rejection"
+        } else if named("error: Challenge and solution theorem statement do not match: '") {
+            "statement_mismatch"
+        } else if line.starts_with("error: Invalid JSON: ") {
+            "malformed_export"
+        } else {
+            "unclassified"
+        }
+    }
+
     struct Job {
         slice: String,
         service: String,
@@ -660,7 +708,7 @@ mod linux {
         };
         let accepted = matches!(result.outcome, Outcome::Accepted);
         let executable = std::env::current_exe().map_err(io_error)?;
-        let report=serde_json::json!({"schema":"unimatrix.native-lean-replay.v1","expected":expected,"execution":"performed",
+        let mut document = serde_json::json!({"schema":"unimatrix.native-lean-replay.v1","expected":expected,"execution":"performed",
             "outcome":result.outcome.name(),"results":{"integrity":"passed","mathematical":if accepted{"passed"}else{"inconclusive"},
                 "specification":"not_evaluated","implementation":"not_evaluated","empirical":"not_evaluated"},
             "toolchain_tree_sha256":tree,"sandbox_sha256":sandbox_digest,"adapter_sha256":sha(include_bytes!("replay.rs")),
@@ -669,11 +717,42 @@ mod linux {
             "verifier_version":env!("CARGO_PKG_VERSION"),"verifier_sha256":sha(&read(&executable,64*1024*1024)?),
             "supervisor":result.supervisor,"memory_events":result.memory,"stdout_sha256":sha(&result.stdout),"stderr_sha256":sha(&result.stderr),
             "cleanup":"confirmed","quiescence_before_cleanup":true,"cached":false,
-            "limitations":["trusted host and quiescent operator-controlled installation","official Lean checker only","crash and reboot reconciliation not qualified","not an independent operator attestation"]}).to_string();
+            "limitations":["trusted host and quiescent operator-controlled installation","official Lean checker only","crash and reboot reconciliation not qualified","not an independent operator attestation"]});
+        if matches!(result.outcome, Outcome::Nonacceptance) {
+            document["rejection_reason"] = rejection_reason(&result).into();
+        }
+        let report = document.to_string();
         private_file(&dir.join("result.json"), report.as_bytes())?;
         Ok(CompletedReplay {
             report,
             exit: if accepted { 0 } else { 5 },
         })
+    }
+
+    #[test]
+    fn diagnostics_need_a_complete_unambiguous_record() {
+        let axiom = b"error: Illegal axiom detected: 'sorryAx'\n";
+        assert_eq!(classify_diagnostic(b"", axiom), "axiom_policy_rejection");
+        for err in [
+            b"".as_slice(),
+            b"error: Illegal axiom detected: 'sorryAx'",
+            b"x error: Illegal axiom detected: 'sorryAx'\n",
+            b"error: Illegal axiom detected: 'sorryAx'\nother\n",
+            b"error: Lean default exited with 1\n",
+            b"\xff\n",
+        ] {
+            assert_eq!(classify_diagnostic(b"", err), "unclassified");
+        }
+        assert_eq!(
+            classify_diagnostic(b"Your solution is okay!\n", axiom),
+            "unclassified"
+        );
+        assert_eq!(
+            classify_diagnostic(
+                b"Lean default kernel rejected the solution\n",
+                b"error: Lean default exited with 1\n"
+            ),
+            "kernel_nonacceptance"
+        );
     }
 }
