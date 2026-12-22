@@ -80,3 +80,13 @@ The optional [reporting action](../report/README.md) has narrowly scoped write
 permissions in a separate trusted workflow. Omit it if repository policy forbids
 bot comments or labels; the read-only verification job still provides its summary
 and artifacts. Public catalogue registration remains a separate reviewed operation.
+
+The hosted Ubuntu runner downloads and authenticates the verifier, public
+bundle and prerequisites first. Both native invocations run as the unprivileged
+runner in a fresh network namespace with an empty environment apart from PATH
+and LANG. The first names an absent Lean directory. It must return local_io
+(exit 4) without execution evidence. The second must reproduce the proof with
+the pinned installation, fresh execution and confirmed cleanup. The artifact
+retains the public bundle, request, input digests and refusal alongside the
+normal execution report. A local I/O error by itself establishes no proof.
+Independent operator review and application correctness remain separate.
