@@ -76,3 +76,21 @@ func TestCatalogueBundleSelection(t *testing.T) {
 		}
 	}
 }
+
+func TestMissingClosure(t *testing.T) {
+	refusal := []byte(`{"error":"local_io"}`)
+	if !missingClosure(4, nil, refusal) {
+		t.Fatal("lost expected refusal")
+	}
+	for _, c := range []struct {
+		exit     int
+		out, err string
+	}{
+		{0, "", string(refusal)}, {3, "", string(refusal)}, {4, "accepted", string(refusal)},
+		{4, "", ""}, {4, "", `{"error":"supervisor_command_failed"}`}, {4, "", `{"error":"local_io","accepted":true}`},
+	} {
+		if missingClosure(c.exit, []byte(c.out), []byte(c.err)) {
+			t.Errorf("unexpected admission: %+v", c)
+		}
+	}
+}

@@ -53,6 +53,9 @@ func encode(v any) []byte      { b, e := json.Marshal(v); must(e); return b }
 func command(dir, bin string, args ...string) []byte {
 	c := exec.Command(bin, args...)
 	c.Dir = dir
+	return checkedOutput(c)
+}
+func checkedOutput(c *exec.Cmd) []byte {
 	b, e := c.Output()
 	if e != nil {
 		detail := string(b)
@@ -144,6 +147,51 @@ func download(url string, limit int64) []byte {
 	}
 	return b
 }
+
+// Only the authenticated verifier runs in this network namespace. Fetching
+// and authenticating the public assets has already completed.
+func offlineCommand(cli, bundle, request, installation, sandbox, sandboxHash, output string) *exec.Cmd {
+	c := exec.Command("/usr/bin/sudo", "-n", "/usr/bin/unshare", "--net", "--",
+		"/usr/sbin/runuser", "-u", "runner", "--", "/usr/bin/env", "-i", "PATH=/usr/bin:/bin", "LANG=C.UTF-8",
+		cli, "verify-lean", "--offline", bundle, "--request", request, "--installation", installation,
+		"--sandbox", sandbox, "--sandbox-sha256", sandboxHash, "--evidence-directory", output)
+	c.Env = []string{"PATH=/usr/bin:/bin", "LANG=C.UTF-8"}
+	return c
+}
+
+func missingClosure(exit int, stdout, stderr []byte) bool {
+	return exit == 4 && len(bytes.TrimSpace(stdout)) == 0 && bytes.Equal(bytes.TrimSpace(stderr), []byte(`{"error":"local_io"}`))
+}
+
+func replay(work, output, cli, bundle, sandbox string) []byte {
+	request := filepath.Join(work, "request.json")
+	sandboxHash := hash(read(sandbox))
+	missing := filepath.Join(work, "absent-lean")
+	refused := filepath.Join(output, "missing-execution")
+	for _, p := range []string{missing, refused} {
+		if _, err := os.Lstat(p); !os.IsNotExist(err) {
+			panic("missing-closure control requires absent paths")
+		}
+	}
+	control := offlineCommand(cli, bundle, request, missing, sandbox, sandboxHash, refused)
+	out, err := control.Output()
+	failure, ok := err.(*exec.ExitError)
+	if !ok || !missingClosure(failure.ExitCode(), out, failure.Stderr) {
+		panic("unexpected missing-closure result")
+	}
+	if _, err := os.Lstat(refused); !os.IsNotExist(err) {
+		panic("missing closure created execution evidence")
+	}
+	write(filepath.Join(output, "missing-closure.json"), failure.Stderr)
+	write(filepath.Join(output, "offline-inputs.json"), encode(map[string]any{
+		"cli_sha256": hash(read(cli)), "sandbox_sha256": sandboxHash, "bundle_sha256": hash(read(bundle)),
+		"request_sha256": hash(read(request)), "network": "unshare-net", "missing_closure_exit": failure.ExitCode(),
+	}))
+	write(filepath.Join(output, "request.json"), read(request))
+	write(filepath.Join(output, "proof.bundle"), read(bundle))
+	fmt.Println("UNIMATRIX_MISSING_CLOSURE exit=4 error=local_io execution=absent")
+	return checkedOutput(offlineCommand(cli, bundle, request, filepath.Join(work, "lean-4.36.0-linux"), sandbox, sandboxHash, filepath.Join(output, "execution")))
+}
 func main() {
 	if os.Getenv("GITHUB_ACTIONS") != "true" {
 		panic("GitHub runner required")
@@ -201,7 +249,7 @@ func main() {
 		panic("request binding")
 	}
 	sandbox := filepath.Join(work, "bwrap-build/bwrap")
-	raw := command(workspace, cli, "verify-lean", "--offline", filepath.Join(work, p.Bundle), "--request", filepath.Join(work, "request.json"), "--installation", filepath.Join(work, "lean-4.36.0-linux"), "--sandbox", sandbox, "--sandbox-sha256", hash(read(sandbox)), "--evidence-directory", filepath.Join(output, "execution"))
+	raw := replay(work, output, cli, filepath.Join(work, p.Bundle), sandbox)
 	report, e := admitReport(raw, request)
 	must(e)
 	retained := read(filepath.Join(output, "execution/result.json"))
