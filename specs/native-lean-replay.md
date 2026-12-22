@@ -72,3 +72,22 @@ and sandbox digest; missing supervisor; retry with existing evidence directory;
 and observed cleanup for accepted and rejected checks. Existing namespace/resource
 controls remain separate rig evidence. Unavailable infrastructure, unsupported
 platforms and unqualified crash reconciliation must remain visible limitations.
+
+## Failure diagnostics
+
+For completed checker nonacceptance only, attach a rejection_reason to the
+retained report and CLI output. This field is diagnostic. It never grants
+acceptance, changes the mathematical result, or authenticates received bytes.
+
+Require supervisor exit-code and status 1. Match complete pinned comparator
+diagnostics for statement_mismatch and axiom_policy_rejection. Permit a
+single-line Invalid JSON diagnostic for malformed_export. A default kernel
+exit with matching rejection message is kernel_nonacceptance, never proof
+invalidity. Lean v4.36.0 Lake/CLI/Check.lean runExternalKernel maps any
+nonzero child exit to that message. Require a distinct authenticated checker
+judgement before claiming established proof invalidity. Missing, mixed,
+multiline, unrecognised or contradictory observations remain unclassified.
+Timeout, memory and supervisor classifications continue to take precedence.
+
+Compare actual weakened, incomplete and extra-axiom packets with these reasons.
+Test unknown exit, misleading fragments, invalid encoding and conflicting output.

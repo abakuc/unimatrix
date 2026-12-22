@@ -40,6 +40,9 @@ function check(name,packet,expectedExit,expectedOutcome,{sandboxDigest=digest,ev
        report.quiescence_before_cleanup!==true || report.cached!==false ||
        report.results.mathematical!==(expectedExit===0?'passed':'inconclusive') ||
        report.results.implementation!=='not_evaluated' || report.results.specification!=='not_evaluated')throw new Error('native scope/cleanup mismatch');
+    const diagnostic = {"weakened":"statement_mismatch","incomplete-export":"axiom_policy_rejection","unapproved-export":"axiom_policy_rejection"}[name];
+    if (diagnostic && report.rejection_reason !== diagnostic) throw new Error("unexpected native classification for "+name+": "+report.rejection_reason);
+    if (expectedExit===0 && "rejection_reason" in report) throw new Error("unexpected acceptance diagnostic");
     const retained=JSON.parse(readFileSync(join(evidence,'result.json')));
     if(JSON.stringify(report)!==JSON.stringify(retained))throw new Error('retained report mismatch');
   } else if(JSON.parse(r.stderr).error!==expectedOutcome)throw new Error('unexpected preflight failure');
