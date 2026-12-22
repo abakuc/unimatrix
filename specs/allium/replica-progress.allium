@@ -1,0 +1,52 @@
+-- allium: 3
+-- Project one decision. Adapter facts and limits are specified in evidence-feed.md.
+enum Flag { no | yes }
+entity ReplicaProgress {
+    authenticated: Flag
+    included: Flag
+    consistent: Flag
+    persisted: Flag
+    advanced: Flag
+    qualified: Flag
+}
+given { item: ReplicaProgress }
+rule Advance {
+    when: Advance(authenticated, included, consistent, persisted)
+    requires: authenticated = yes
+    requires: included = yes
+    requires: consistent = yes
+    requires: persisted = yes
+    ensures: item.authenticated = authenticated
+    ensures: item.included = included
+    ensures: item.consistent = consistent
+    ensures: item.persisted = persisted
+    ensures: item.advanced = yes
+    ensures: item.qualified = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.authenticated = no
+    ensures: item.included = no
+    ensures: item.consistent = no
+    ensures: item.persisted = no
+    ensures: item.advanced = no
+    ensures: item.qualified = no
+}
+invariant ReplicaProgressNeedsAuthenticated { item.advanced = no or item.authenticated = yes }
+invariant ReplicaProgressNeedsIncluded { item.advanced = no or item.included = yes }
+invariant ReplicaProgressNeedsConsistent { item.advanced = no or item.consistent = yes }
+invariant ReplicaProgressNeedsPersisted { item.advanced = no or item.persisted = yes }
+invariant ReplicaProgressGrantsNoQualification { item.qualified = no }
+surface ReplicaProgressSurface {
+    facing view: ReplicaProgress
+    exposes:
+        view.authenticated
+        view.included
+        view.consistent
+        view.persisted
+        view.advanced
+        view.qualified
+    provides:
+        Advance(authenticated: Flag, included: Flag, consistent: Flag, persisted: Flag)
+        Reset()
+}

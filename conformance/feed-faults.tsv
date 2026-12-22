@@ -1,0 +1,51 @@
+id	seed	schedule	required_observation
+F01	101	append A, retry A	one index and identical receipt
+F02	102	stage A twice, barrier, commit both	one position
+F03	103	stage A and B, barrier, commit B then A	B at zero and A at one
+F04	104	flip signature byte zero before admission	deny
+F05	105	sign with unlisted key	deny
+F06	106	change signed report subject	invalid
+F07	107	flip retained artifact byte zero	integrity failure
+F08	108	withhold artifact	incomplete
+F09	109	fail first object write	no receipt
+F10	110	crash after object write, restart, retry A	private orphan then one commit
+F11	111	crash before atomic insert	no committed entry
+F12	112	drop response after receipt persistence, retry A	same receipt
+F13	113	fail first checkpoint, restart, retry	pending invisible then one signed prefix
+F14	114	fail hint send, pull	A retrievable
+F15	115	deliver hint twice	one cursor advancement
+F16	116	drop hint, poll	catch up
+F17	117	evict writer after commit, reopen	same prefix
+F18	118	hibernate subscriber host, append, wake	resume verified pull
+F19	119	interrupt after verified prefix A, resume to AB	verify B without skipping
+F20	120	partition after retaining A	local verification available
+F21	121	restart replica after cursor write	recheck identical prefix
+F22	122	change first local leaf	detect corruption
+F23	123	replace inclusion sibling with zero hash	reject path
+F24	124	replace extension sibling with zero hash	reject path
+F25	125	compare signed A and B at size one	retain discrepancy
+F26	126	present A after AB	stale and no rollback
+F27	127	rotate key after A, verify historical A	preserve original key window
+F28	128	revoke key at evaluation second	ineligible now
+F29	129	change outer schema to v999	deny
+F30	130	stream packet limit plus one byte	bounded denial
+F31	131	tenant Y requests X prefix	deny
+F32	132	compare hidden X discovery and absent log	indistinguishable denial
+F33	133	remove grant before private artifact read	deny
+F34	134	stall subscriber through two hints	bounded queue or disconnect
+F35	135	deny operator API after export	verify local closure
+F36	136	deny hosting provider after export	verify local closure
+F37	137	drop search index, rebuild	same ordered identities
+F38	138	remove proof then separately specification	identify each missing dependency
+F39	139	import full A on clean offline host	reproduce advertised checks only
+F40	140	move HTTPS bytes to file	identical signatures and roots
+F41	141	activate new policy, replay prior snapshot	original interpretation retained
+F42	142	straddle expiry with uncertain clock	no current verdict
+F43	143	block witness	unwitnessed
+F44	144	supply conflicting signed witness views	preserve disagreement
+F45	145	import package containing untrusted executable	no execution on import
+F46	146	exhaust request budget before admission	no success or state mutation
+F47	147	exhaust commit storage, restore quota, retry	no partial commit then one receipt
+F48	148	export AB, restore elsewhere, append C	verified extension from AB
+F49	149	disable signer before checkpoint	no success
+F50	150	disable all egress after complete retention	verify locally with freshness limitations
