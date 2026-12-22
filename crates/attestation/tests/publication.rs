@@ -193,3 +193,95 @@ fn malformed_documents_never_construct_ready_states() {
     assert!(PublicationIntent::from_json(&vec![b' '; MAX_INTENT + 1]).is_err());
     assert!(PublicationPolicy::from_json(&vec![b' '; MAX_POLICY + 1]).is_err());
 }
+
+#[test]
+fn feed_proposals_bind_current_authority_and_never_replace_a_position() {
+    use unimatrix_attestation::{
+        checkpoint,
+        feed::{CheckedPrefix, Destination, Proposal},
+        public_key,
+    };
+    use unimatrix_core::log::LogSnapshot;
+    let registry = RegistryId::parse(&format!("registry:{}", "a".repeat(64))).unwrap();
+    let p = policy(&policy_document());
+    let key = PublicKey::parse(&key_text()).unwrap();
+    let signer = public_key(&[72; 32]);
+    let log: unimatrix_core::checkpoint::LogId = format!("log:{}", "1".repeat(64)).parse().unwrap();
+    let destination = Destination {
+        log: &log,
+        signer: &signer,
+        registry: &registry,
+        policy: &p,
+    };
+    let restore = |snapshot: &LogSnapshot, ids: &[unimatrix_core::PackageId]| {
+        let head = snapshot.checkpoint().unwrap();
+        let signed = checkpoint::sign(&head, &[72; 32]).unwrap();
+        CheckedPrefix::restore(&log, &signer, head.id(), &signed, ids).unwrap()
+    };
+    let empty = restore(&LogSnapshot::new(log.clone()), &[]);
+    let parent = empty.checkpoint().id();
+    let a = package();
+    let ar = review(&a);
+    let first = authorise(&a, &ar, &envelope(&intent(&a, &ar, &p)), key, &p, 30).unwrap();
+    let b = a.fork("second public fork".into()).unwrap();
+    let br = review(&b);
+    let second = authorise(&b, &br, &envelope(&intent(&b, &br, &p)), key, &p, 30).unwrap();
+    let reserve = |publication: &PublicationReady<'_>| {
+        let Proposal::Reserve {
+            parent: expected,
+            index,
+            next,
+        } = destination
+            .propose(&empty, parent, publication, 30)
+            .unwrap()
+        else {
+            panic!("expected reservation")
+        };
+        assert_eq!(expected, parent);
+        assert_eq!(index, 0);
+        next
+    };
+    let one = reserve(&first);
+    assert_eq!(reserve(&first).root(), one.root());
+    assert_ne!(reserve(&second).root(), one.root());
+    let accepted = restore(&one, &[a.id()]);
+    assert!(matches!(
+        destination.propose(&accepted, parent, &first, 30),
+        Ok(Proposal::CompareOriginal { index: 0 })
+    ));
+    assert_eq!(
+        destination
+            .propose(&accepted, parent, &second, 30)
+            .unwrap_err()
+            .code(),
+        "feed_parent_changed"
+    );
+    let Proposal::Reserve { index, next, .. } = destination
+        .propose(&accepted, accepted.checkpoint().id(), &second, 30)
+        .unwrap()
+    else {
+        panic!("expected rebased reservation")
+    };
+    assert_eq!(index, 1);
+    assert_eq!(next.prefix_root(1).unwrap(), one.root());
+    assert!(destination.propose(&accepted, parent, &first, 31).is_err());
+    let other = RegistryId::parse(&format!("registry:{}", "b".repeat(64))).unwrap();
+    let wrong = Destination {
+        registry: &other,
+        ..destination
+    };
+    assert!(wrong.propose(&accepted, parent, &first, 30).is_err());
+    let wrong = Destination {
+        signer: &[0; 32],
+        ..destination
+    };
+    assert!(wrong.propose(&accepted, parent, &first, 30).is_err());
+    let mut changed = policy_document();
+    changed["valid_until"] = json!(99);
+    let current = policy(&changed);
+    let wrong = Destination {
+        policy: &current,
+        ..destination
+    };
+    assert!(wrong.propose(&accepted, parent, &first, 30).is_err());
+}

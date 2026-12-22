@@ -5,6 +5,7 @@
 use crate::{
     Error,
     checkpoint::{self, SignatureCheckedCheckpoint},
+    publication::{PublicationPolicy, PublicationReady, RegistryId},
     witness::WitnessReady,
 };
 use unimatrix_core::{
@@ -168,6 +169,71 @@ impl StagedPrefix {
             log: self.log,
             signed: self.signed,
             envelope: self.envelope,
+        })
+    }
+}
+
+/// One independently configured public destination. The host must enforce a
+/// one-to-one assignment, including the distribution boundary and issuer scope.
+pub struct Destination<'a> {
+    pub log: &'a LogId,
+    pub signer: &'a [u8; 32],
+    pub registry: &'a RegistryId,
+    pub policy: &'a PublicationPolicy,
+}
+
+/// No branch constitutes publication success. The host must compare exact
+/// packet bytes on retry and serialize reservations against the indicated parent.
+#[derive(Debug)]
+pub enum Proposal {
+    CompareOriginal {
+        index: u64,
+    },
+    Reserve {
+        parent: CheckpointId,
+        index: u64,
+        next: LogSnapshot,
+    },
+}
+
+impl Destination<'_> {
+    /// Prepare one change against the latest visible state. Run only while
+    /// the host holds its admission lock, after re-authorising the packet.
+    /// Recheck the policy, clock and parent after every async boundary.
+    pub fn propose(
+        &self,
+        prefix: &CheckedPrefix,
+        expected: CheckpointId,
+        publication: &PublicationReady<'_>,
+        now: u64,
+    ) -> Result<Proposal, Error> {
+        if self.log != prefix.snapshot().log()
+            || self.signer != prefix.signed.public_key()
+            || self.registry != self.policy.registry()
+            || publication.policy() != self.policy.id()
+        {
+            return Err(Error("feed_destination_mismatch"));
+        }
+        if publication.evaluated_at() != now {
+            return Err(Error("feed_admission_stale"));
+        }
+        let package = publication.bundle().id();
+        let log = prefix.snapshot();
+        let leaf = package.to_string();
+        // A lost response may be retried with an old parent. The position
+        // identifies the record to compare, never a replacement operation.
+        if let Some(index) =
+            (0..log.size()).find(|&i| log.entry(i as usize) == Some(leaf.as_bytes()))
+        {
+            return Ok(Proposal::CompareOriginal { index });
+        }
+        if expected != prefix.checkpoint().id() {
+            return Err(Error("feed_parent_changed"));
+        }
+        Ok(Proposal::Reserve {
+            parent: expected,
+            index: log.size(),
+            next: append(log, package)?,
         })
     }
 }
