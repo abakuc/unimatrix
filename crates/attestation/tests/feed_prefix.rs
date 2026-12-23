@@ -163,3 +163,122 @@ fn rejects_bad_paths_and_distinguishes_authenticated_conflict() {
     assert!(restore(pin, &[package(1), package(0)]).is_err());
     assert_eq!(base.checkpoint().size(), 1);
 }
+
+#[test]
+fn observation_credit_is_scoped_to_policy_time_and_conflicts() {
+    use unimatrix_attestation::{
+        feed::observation::{Assignment, Credit, Evidence, Grant, Interval, Withdrawal},
+        policy::PublicKey,
+        witness,
+    };
+    use unimatrix_core::PolicyId;
+    let a = snapshot(&[package(1)]);
+    let b = snapshot(&[package(1), package(2)]);
+    let fork = signed(&snapshot(&[package(1), package(3)]));
+    let previous = signed(&a);
+    let next = signed(&b);
+    let signer = public_key(&SEED);
+    let path = b.consistency(1).unwrap();
+    let pin = a.checkpoint().unwrap().id();
+    let ready = witness::WitnessReady::prepare(
+        &checkpoint::verify(&previous, a.log(), &signer).unwrap(),
+        &checkpoint::verify(&next, b.log(), &signer).unwrap(),
+        pin,
+        &path,
+    )
+    .unwrap();
+    let witness_seed = [41; 32];
+    let original = witness::sign(&ready, &witness_seed).unwrap();
+    let mut input = Evidence {
+        previous: &previous,
+        next: &next,
+        path: &path,
+        observation: Some(&original),
+        compared: &[],
+    };
+    let grant = Grant {
+        key: PublicKey::from_bytes(signer).unwrap(),
+        operator: [1; 32],
+        from: 10,
+        until: 30,
+        withdrawal: Withdrawal::Clear,
+    };
+    let mut assignment = Assignment {
+        policy: PolicyId::of(b"historical").unwrap(),
+        log: a.log().clone(),
+        signer: grant,
+        observer: Grant {
+            key: PublicKey::from_bytes(public_key(&witness_seed)).unwrap(),
+            operator: [2; 32],
+            withdrawal: Withdrawal::Effective(20),
+            ..grant
+        },
+    };
+    let tip = Some(assignment.policy);
+    let at = |earliest, latest| Some(Interval { earliest, latest });
+    for (lo, hi) in [(10, 10), (15, 19)] {
+        assert_eq!(
+            assignment.assess(pin, tip, at(lo, hi), &input).unwrap(),
+            Credit::Eligible {
+                operator: [2; 32],
+                previous: pin,
+                next: b.checkpoint().unwrap().id()
+            }
+        );
+    }
+    let time = at(15, 15);
+    for interval in [None, at(19, 20), at(9, 10), at(15, 14)] {
+        assert_eq!(
+            assignment.assess(pin, tip, interval, &input).unwrap(),
+            Credit::Unknown
+        );
+    }
+    for interval in [at(20, 20), at(30, 30), at(9, 9)] {
+        assert_eq!(
+            assignment.assess(pin, tip, interval, &input).unwrap(),
+            Credit::Ineligible
+        );
+    }
+    assert_eq!(
+        assignment.assess(pin, None, time, &input).unwrap(),
+        Credit::Unknown
+    );
+    assert_eq!(
+        assignment
+            .assess(pin, Some(PolicyId::of(b"later").unwrap()), time, &input)
+            .unwrap(),
+        Credit::Unknown
+    );
+    assignment.observer.withdrawal = Withdrawal::Unknown;
+    assert_eq!(
+        assignment.assess(pin, tip, time, &input).unwrap(),
+        Credit::Unknown
+    );
+    assignment.observer.withdrawal = Withdrawal::Clear;
+    assignment.observer.operator = grant.operator;
+    assert_eq!(
+        assignment.assess(pin, tip, time, &input).unwrap(),
+        Credit::Ineligible
+    );
+    assignment.observer.operator = [2; 32];
+    assert!(
+        assignment
+            .assess(b.checkpoint().unwrap().id(), tip, time, &input)
+            .is_err()
+    );
+    input.observation = Some(&previous);
+    assert!(assignment.assess(pin, tip, time, &input).is_err());
+    input.observation = None;
+    assert_eq!(
+        assignment.assess(pin, tip, time, &input).unwrap(),
+        Credit::Missing
+    );
+    input.compared = &[b"garbage"];
+    assert!(assignment.assess(pin, tip, time, &input).is_err());
+    let other = [fork.as_slice()];
+    input.compared = &other;
+    assert!(matches!(
+        assignment.assess(pin, tip, time, &input).unwrap(),
+        Credit::Disputed { .. }
+    ));
+}
