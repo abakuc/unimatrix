@@ -345,7 +345,13 @@ fn replay_competing_writers_in_both_orders() {
         });
         assert_eq!(staged[0] != staged[1], distinct);
         let mut ids = Vec::new();
-        let mut retained: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+        use unimatrix_core::merkle::{MerkleHash, verify_inclusion};
+        struct Retained {
+            intent: Vec<u8>,
+            checkpoint: Vec<u8>,
+            inclusion: Vec<MerkleHash>,
+        }
+        let mut retained: Vec<Retained> = Vec::new();
         for i in [order[0], order[1], 0] {
             let ready = admit(i);
             let decision = match destination.propose(&head, empty.id(), &ready, 30) {
@@ -361,9 +367,33 @@ fn replay_competing_writers_in_both_orders() {
             match decision {
                 Proposal::CompareOriginal { index } => {
                     assert_eq!(ids[index as usize], inputs[i].id());
-                    let (original, proof) = &retained[index as usize];
-                    assert_eq!(original, &intents[i]);
-                    let checked = checkpoint::verify(proof, &log, &signer).unwrap();
+                    let original = &retained[index as usize];
+                    assert_eq!(original.intent, intents[i]);
+                    let checked = checkpoint::verify(&original.checkpoint, &log, &signer).unwrap();
+                    let target = checked.checkpoint();
+                    let leaf = MerkleHash::leaf(inputs[i].id().to_string().as_bytes()).unwrap();
+                    verify_inclusion(
+                        leaf,
+                        index,
+                        target.size(),
+                        target.root(),
+                        &original.inclusion,
+                    )
+                    .unwrap();
+                    // A retry after a later append needs its original path and
+                    // signature. Substituting the new head must fail.
+                    if target.size() < head.snapshot().size() {
+                        assert!(
+                            verify_inclusion(
+                                leaf,
+                                index,
+                                head.snapshot().size(),
+                                head.snapshot().root(),
+                                &original.inclusion
+                            )
+                            .is_err()
+                        );
+                    }
                     assert_eq!(checked.checkpoint().size(), index + 1);
                     assert_eq!(
                         checked.checkpoint().root(),
@@ -393,7 +423,11 @@ fn replay_competing_writers_in_both_orders() {
                     let proof = checkpoint::sign(&target, &[72; 32]).unwrap();
                     head =
                         CheckedPrefix::restore(&log, &signer, target.id(), &proof, &ids).unwrap();
-                    retained.push((intents[i].clone(), proof));
+                    retained.push(Retained {
+                        intent: intents[i].clone(),
+                        checkpoint: proof,
+                        inclusion: next.inclusion(index).unwrap(),
+                    });
                 }
             }
         }
