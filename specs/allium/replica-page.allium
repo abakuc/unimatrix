@@ -1,0 +1,52 @@
+-- allium: 3
+-- Project one decision. Adapter facts and limits are specified in feed-adapters.md.
+enum Flag { no | yes }
+entity ReplicaPage {
+    negotiated: Flag
+    targeted: Flag
+    contiguous: Flag
+    bounded: Flag
+    staged: Flag
+    qualified: Flag
+}
+given { item: ReplicaPage }
+rule Stage {
+    when: Stage(negotiated, targeted, contiguous, bounded)
+    requires: negotiated = yes
+    requires: targeted = yes
+    requires: contiguous = yes
+    requires: bounded = yes
+    ensures: item.negotiated = negotiated
+    ensures: item.targeted = targeted
+    ensures: item.contiguous = contiguous
+    ensures: item.bounded = bounded
+    ensures: item.staged = yes
+    ensures: item.qualified = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.negotiated = no
+    ensures: item.targeted = no
+    ensures: item.contiguous = no
+    ensures: item.bounded = no
+    ensures: item.staged = no
+    ensures: item.qualified = no
+}
+invariant ReplicaPageNeedsNegotiated { item.staged = no or item.negotiated = yes }
+invariant ReplicaPageNeedsTargeted { item.staged = no or item.targeted = yes }
+invariant ReplicaPageNeedsContiguous { item.staged = no or item.contiguous = yes }
+invariant ReplicaPageNeedsBounded { item.staged = no or item.bounded = yes }
+invariant ReplicaPageGrantsNoQualification { item.qualified = no }
+surface ReplicaPageSurface {
+    facing view: ReplicaPage
+    exposes:
+        view.negotiated
+        view.targeted
+        view.contiguous
+        view.bounded
+        view.staged
+        view.qualified
+    provides:
+        Stage(negotiated: Flag, targeted: Flag, contiguous: Flag, bounded: Flag)
+        Reset()
+}

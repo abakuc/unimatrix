@@ -1,0 +1,52 @@
+-- allium: 3
+-- Project one decision. Adapter facts and limits are specified in feed-adapters.md.
+enum Flag { no | yes }
+entity ObservationWindow {
+    anchored: Flag
+    assigned: Flag
+    timely: Flag
+    uncontested: Flag
+    credited: Flag
+    qualified: Flag
+}
+given { item: ObservationWindow }
+rule Credit {
+    when: Credit(anchored, assigned, timely, uncontested)
+    requires: anchored = yes
+    requires: assigned = yes
+    requires: timely = yes
+    requires: uncontested = yes
+    ensures: item.anchored = anchored
+    ensures: item.assigned = assigned
+    ensures: item.timely = timely
+    ensures: item.uncontested = uncontested
+    ensures: item.credited = yes
+    ensures: item.qualified = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.anchored = no
+    ensures: item.assigned = no
+    ensures: item.timely = no
+    ensures: item.uncontested = no
+    ensures: item.credited = no
+    ensures: item.qualified = no
+}
+invariant ObservationWindowNeedsAnchored { item.credited = no or item.anchored = yes }
+invariant ObservationWindowNeedsAssigned { item.credited = no or item.assigned = yes }
+invariant ObservationWindowNeedsTimely { item.credited = no or item.timely = yes }
+invariant ObservationWindowNeedsUncontested { item.credited = no or item.uncontested = yes }
+invariant ObservationWindowGrantsNoQualification { item.qualified = no }
+surface ObservationWindowSurface {
+    facing view: ObservationWindow
+    exposes:
+        view.anchored
+        view.assigned
+        view.timely
+        view.uncontested
+        view.credited
+        view.qualified
+    provides:
+        Credit(anchored: Flag, assigned: Flag, timely: Flag, uncontested: Flag)
+        Reset()
+}
