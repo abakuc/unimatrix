@@ -92,7 +92,7 @@ fn config(root: &Path) -> Result<Config, Failure> {
     }
     Ok(c)
 }
-fn checked(path: &Path, id: PackageId) -> Result<Vec<u8>, Failure> {
+pub(super) fn checked(path: &Path, id: PackageId) -> Result<Vec<u8>, Failure> {
     let bytes = fs::read(path, MAX_BUNDLE)?;
     IntegrityChecked::decode(&bytes, Some(id))?;
     Ok(bytes)
