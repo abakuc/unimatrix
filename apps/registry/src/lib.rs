@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+pub mod feed;
 #[cfg(target_os = "linux")]
 pub mod http;
 #[cfg(target_os = "linux")]
