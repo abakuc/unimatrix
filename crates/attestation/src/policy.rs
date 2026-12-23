@@ -26,7 +26,7 @@ impl PublicKey {
         &self.0
     }
 }
-fn identifier(value: &str, prefix: &str) -> Result<[u8; 32], Error> {
+pub(crate) fn identifier(value: &str, prefix: &str) -> Result<[u8; 32], Error> {
     let hex = value
         .strip_prefix(prefix)
         .ok_or(Error("invalid_policy_identifier"))?;

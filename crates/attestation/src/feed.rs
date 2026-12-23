@@ -16,6 +16,7 @@ use unimatrix_core::{
 };
 
 pub mod observation;
+pub mod history;
 
 pub const CAPACITY: u64 = 128;
 pub const PAGE_LIMIT: usize = 16;
