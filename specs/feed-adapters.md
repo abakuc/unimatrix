@@ -147,3 +147,12 @@ Replay F25–28 and F41–44 for observation, F01–14, F17 and F46–49 for app
 F14–16, F19–24, F29–30 and F40 for retrieval. Preserve the prior cursor and
 both sides of every discrepancy. Require independent storage, outage and
 platform trials before any operational claim.
+
+## Required proof runs
+
+The pinned runner accepts at most 33 models at a time. Require both the
+unchanged [31-model registry](../proofs/local-verification-manifest.json)
+and the [three additional models](../proofs/feed-adapters-manifest.json)
+on the same commit. Each uses its separately controlled required input.
+Refuse a missing run, partial inventory, mismatched revision, failed control
+or unconfirmed cleanup. A baseline-only result cannot admit these adapters.
