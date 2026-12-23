@@ -43,7 +43,7 @@ theorem fresh_slot (s : History) (k : Nat) (fresh : s.slot k = none)
     (record s k).slot k = some s.count ∧ (record s k).count = s.count + 1 := by
   unfold record
   have allowed : s.slot k = none ∧ s.count < 128 := ⟨fresh, space⟩
-  rw [if_pos allowed]
+  rw [ite_eq_left allowed]
   simp [grow]
 
 theorem duplicate (s : History) (k i : Nat) (seen : s.slot k = some i) :
@@ -53,13 +53,13 @@ theorem duplicate (s : History) (k i : Nat) (seen : s.slot k = some i) :
 theorem saturated (s : History) (k : Nat) (limit : 128 ≤ s.count) :
     record s k = s := by
   unfold record
-  exact if_neg fun h => Nat.not_lt_of_ge limit h.2
+  exact ite_eq_right fun h => Nat.not_lt_of_ge limit h.2
 
 theorem idempotent (s : History) (k : Nat) :
     record (record s k) k = record s k := by
   by_cases h : s.slot k = none ∧ s.count < 128
   · exact duplicate _ _ _ (fresh_slot s k h.1 h.2).1
-  · have unchanged : record s k = s := if_neg h
+  · have unchanged : record s k = s := ite_eq_right h
     rw [unchanged, unchanged]
 
 private theorem preserve (s : History) (k : Nat) (fresh : s.slot k = none) :
@@ -88,20 +88,20 @@ private theorem grow_valid {s : History} (valid : Valid s) (k : Nat)
     change (if a = k then some s.count else s.slot a) = some i at ha
     change (if b = k then some s.count else s.slot b) = some i at hb
     by_cases first : a = k
-    · rw [if_pos first] at ha
+    · rw [ite_eq_left first] at ha
       by_cases second : b = k
       · exact first.trans second.symm
-      · rw [if_neg second] at hb
+      · rw [ite_eq_right second] at hb
         have bound := valid.inside b i hb
         have eq := Option.some.inj ha
         omega
-    · rw [if_neg first] at ha
+    · rw [ite_eq_right first] at ha
       by_cases second : b = k
-      · rw [if_pos second] at hb
+      · rw [ite_eq_left second] at hb
         have bound := valid.inside a i ha
         have eq := Option.some.inj hb
         omega
-      · rw [if_neg second] at hb
+      · rw [ite_eq_right second] at hb
         exact valid.unique a b i ha hb
   · intro i lt
     change i < s.count + 1 at lt
