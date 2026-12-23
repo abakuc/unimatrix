@@ -40,3 +40,14 @@ IDs and review sequences. The transport does not refresh tokens, retry mutations
 follow redirects or infer rights. Hosted deployment is recorded by its own release,
 not by the existence of this SDK method. Self-hosted signed registration remains
 available independently of accounts and managed infrastructure.
+
+### Feed reads
+
+Use one Feed per pinned origin. The default makes one attempt. Call
+`reader.WithRetries()` to share its four slots and allow up to three further
+attempts on 429, 503 or a truncated response body within 15 seconds total.
+Delays start at 250 ms and double. A single Retry-After in whole seconds up to
+four seconds sets a minimum delay. Other values defer the decision to the
+caller. Count retries against operator quotas. Never retry a refused or
+malformed representation as a successful read. Results remain untrusted.
+See [feed adapters](../../specs/feed-adapters.md) for replay obligations.

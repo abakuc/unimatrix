@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // Feed is an origin-bound reader. Use one instance per configured origin.
@@ -17,6 +19,7 @@ type Feed struct {
 	client *Client
 	origin string
 	slots  chan struct{}
+	retry  bool
 }
 
 const feedControlBytes = 256 * 1024
@@ -52,8 +55,37 @@ func validCheckpoint(s string) bool {
 	return true
 }
 
-// Do one bounded attempt. The caller may defer a busy resource, but cannot
-// promote a partial response or a failed negotiation to a verified prefix.
+// WithRetries opts in to at most three retries of the same read within
+// one 15-second budget. Both handles share the same origin slots.
+func (f *Feed) WithRetries() *Feed {
+	if f == nil {
+		return nil
+	}
+	copyFeed := *f
+	copyFeed.retry = true
+	return &copyFeed
+}
+
+// Defer ambiguous, date-based and long requests to the operator.
+func retryDelay(values []string, attempt uint) time.Duration {
+	if attempt >= 3 || len(values) > 1 {
+		return 0
+	}
+	delay := 250 * time.Millisecond << attempt
+	if len(values) == 0 {
+		return delay
+	}
+	raw := values[0]
+	if raw == "" || strings.Trim(raw, "0123456789") != "" {
+		return 0
+	}
+	seconds, err := strconv.ParseUint(raw, 10, 8)
+	if err != nil || seconds > 4 {
+		return 0
+	}
+	return max(delay, time.Duration(seconds)*time.Second)
+}
+
 func (f *Feed) get(ctx context.Context, path string) (UntrustedControl, error) {
 	var none UntrustedControl
 	if ctx == nil || f == nil || f.client == nil || f.slots == nil {
@@ -65,6 +97,32 @@ func (f *Feed) get(ctx context.Context, path string) (UntrustedControl, error) {
 	default:
 		return none, ErrFeedBusy
 	}
+	if !f.retry {
+		return f.attempt(ctx, path, nil)
+	}
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	for n := uint(0); ; n++ {
+		if ctx.Err() != nil {
+			return none, ErrTimeout
+		}
+		var delay time.Duration
+		result, err := f.attempt(ctx, path, func(values []string) { delay = retryDelay(values, n) })
+		if delay == 0 {
+			return result, err
+		}
+		timer := time.NewTimer(delay)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return none, ErrTimeout
+		case <-timer.C:
+		}
+	}
+}
+
+func (f *Feed) attempt(ctx context.Context, path string, retry func([]string)) (UntrustedControl, error) {
+	var none UntrustedControl
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, f.origin+path, nil)
 	if err != nil {
 		return none, ErrTarget
@@ -85,6 +143,9 @@ func (f *Feed) get(ctx context.Context, path string) (UntrustedControl, error) {
 	case res.StatusCode == 404:
 		return none, ErrMissing
 	case res.StatusCode == 429 || res.StatusCode == 503:
+		if retry != nil {
+			retry(res.Header.Values("Retry-After"))
+		}
 		return none, ErrFeedBusy
 	case res.StatusCode != 200:
 		return none, ErrHTTP
@@ -98,6 +159,12 @@ func (f *Feed) get(ctx context.Context, path string) (UntrustedControl, error) {
 	}
 	b, err := io.ReadAll(io.LimitReader(res.Body, feedControlBytes+1))
 	if err != nil {
+		if ctx.Err() != nil {
+			return none, ErrTimeout
+		}
+		if retry != nil && errors.Is(err, io.ErrUnexpectedEOF) {
+			retry(res.Header.Values("Retry-After"))
+		}
 		return none, ErrTransport
 	}
 	if len(b) > feedControlBytes {
