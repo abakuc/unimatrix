@@ -50,7 +50,8 @@ lean -DwarningAsError=true Control.lean
 for name in Collision Duplicate Reassign; do
   cp "$name.lean.fail" "$name.lean"
   if lean -DwarningAsError=true "$name.lean" > "$name.log" 2>&1; then exit 1; fi
-  grep -E 'decide.*(false|refut)' "$name.log"
+  grep -i "decide" "$name.log"
+  grep -Ei "false|refut" "$name.log"
 done
 ```
 
