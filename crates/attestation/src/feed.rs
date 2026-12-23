@@ -126,6 +126,9 @@ pub struct StagedPrefix {
 }
 
 impl StagedPrefix {
+    pub(crate) fn target_id(&self) -> CheckpointId {
+        self.signed.checkpoint().id()
+    }
     pub fn scope(&self) -> ConsistencyScope {
         self.scope
     }
