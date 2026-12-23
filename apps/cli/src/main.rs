@@ -7,6 +7,8 @@ use std::{
 };
 use unimatrix_core::*;
 mod contribution;
+#[cfg(all(test, target_os = "linux"))]
+mod cursor_rehearsal;
 mod disclosure;
 #[cfg(target_os = "linux")]
 mod durable_log;
