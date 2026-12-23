@@ -32,7 +32,7 @@ export class FeedStore {
       sql('INSERT OR IGNORE INTO feed VALUES(1,?)', checks.scope);
       requireTrue(sql('SELECT scope FROM feed WHERE id=1').one().scope === checks.scope, 'scope');
       sql('CREATE TABLE IF NOT EXISTS staging(digest TEXT PRIMARY KEY, bytes INTEGER NOT NULL CHECK(bytes BETWEEN 1 AND 25165824))');
-      sql('CREATE TABLE IF NOT EXISTS entries(pos INTEGER PRIMARY KEY CHECK(pos BETWEEN 0 AND 127), package TEXT NOT NULL UNIQUE, digest TEXT NOT NULL UNIQUE, epoch TEXT NOT NULL)');
+      sql('CREATE TABLE IF NOT EXISTS entries(pos INTEGER PRIMARY KEY CHECK(pos BETWEEN 0 AND 127), package TEXT NOT NULL UNIQUE, digest TEXT NOT NULL UNIQUE, bytes INTEGER NOT NULL CHECK(bytes BETWEEN 1 AND 25165824), epoch TEXT NOT NULL)');
       sql('CREATE TABLE IF NOT EXISTS pending(id INTEGER PRIMARY KEY CHECK(id=1), pos INTEGER NOT NULL UNIQUE REFERENCES entries(pos), tries INTEGER NOT NULL DEFAULT 0)');
       sql('CREATE TABLE IF NOT EXISTS receipts(pos INTEGER PRIMARY KEY REFERENCES entries(pos), material TEXT NOT NULL)');
     });
@@ -62,7 +62,23 @@ export class FeedStore {
     return raw;
   }
 
+  // Only an authorised host may trigger recovery. Never accept an object
+  // name from a notification. Read the exact bytes named by the durable job,
+  // then pass through all the same admission checks as a client retry.
+  async resume() {
+    const job = this.#state().at(-1);
+    if (!job || job.material !== null) return null;
+    requireTrue(job.tries < this.#checks.attempts, 'exhausted');
+    requireTrue(/^[0-9a-f]{64}$/.test(job.digest), 'corrupt');
+    const raw = await this.#read(job.digest, job.bytes);
+    return this.#publish(raw, job);
+  }
+
   async publish(packet) {
+    return this.#publish(packet, null);
+  }
+
+  async #publish(packet, jobPin) {
     requireTrue(packet instanceof Uint8Array && packet.length > 0 && packet.length <= limit, 'size');
     const bytes = packet.slice();
     const checks = this.#checks;
@@ -80,10 +96,12 @@ export class FeedStore {
       requireTrue(facts.package === initial.package && facts.epoch === initial.epoch, 'changed');
     };
     const hash = await digest(bytes);
+    if (jobPin) requireTrue(jobPin.package === initial.package && jobPin.epoch === initial.epoch && jobPin.digest === hash, 'stale');
     const known = this.#storage.transactionSync(() => {
       current();
       const rows = this.#state();
       const existing = rows.find(r => r.package === initial.package);
+      if (jobPin) requireTrue(existing?.pos === jobPin.pos && existing.epoch === jobPin.epoch, 'stale');
       if (existing) {
         requireTrue(existing.digest === hash, 'conflict');
         return true;
@@ -115,7 +133,7 @@ export class FeedStore {
       } else {
         requireTrue(!known && rows.length < 128 && rows.at(-1)?.material !== null, 'busy');
         requireTrue(checks.reserve(rows, retained), 'parent');
-        sql('INSERT INTO entries VALUES(?,?,?,?)', rows.length, initial.package, hash, initial.epoch);
+        sql('INSERT INTO entries VALUES(?,?,?,?,?)', rows.length, initial.package, hash, bytes.length, initial.epoch);
         sql('INSERT INTO pending(id,pos) VALUES(1,?)', rows.length);
         sql('DELETE FROM staging WHERE digest=?', hash);
         item = this.#state().at(-1);
