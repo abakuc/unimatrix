@@ -1,0 +1,19 @@
+case	fault	change	expected
+H01	F41	independent genesis and consecutive tip covering both grants	eligible_with_valid_observation
+H02	F41	signed revision skips predecessor	reject_chain
+H03	F41	replay valid older tip against pinned successor	reject_tip
+H04	F44	two authenticated successors of same revision	disputed_preserve_both
+H05	F27	same witness operator rotates to a new key	count_once_per_pair
+H06	F27	log key change within checkpoint pair	unsupported_transition
+H07	F28	unknown compromise onset	unknown
+H08	F28	current snapshot moves withdrawal from 20 to 21	reject_chain
+H09	F42	trusted interval 19 through 20 with withdrawal at 20	unknown
+H10	F28	exact second 20 with withdrawal at 20	ineligible
+H11	F43	historical pin only with no current snapshot	current_unknown
+H12	F25	invalid signature on purported competing policy	reject_without_fork_claim
+H13	F29	unknown policy schema	reject_schema
+H14	F30	129 unique revisions	reject_limit
+H15	F41	later snapshot withdraws at 18 after historical credit at 19	preserve_prior_report_ineligible_on_reassessment
+H16	F41	caller selects policy key from replica	reject_untrusted_root
+H17	F41	known withdrawal omitted in successor	reject_chain
+H18	F42	trusted interval crosses policy activation	unknown
