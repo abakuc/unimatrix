@@ -282,3 +282,96 @@ fn observation_credit_is_scoped_to_policy_time_and_conflicts() {
         Credit::Disputed { .. }
     ));
 }
+
+// F44, seed 144. Two synthetic roles on one test host. A checkpoint
+// conflict alone cannot authenticate either witness statement.
+#[test]
+fn f44_signed_witness_views_preserve_disagreement_in_both_orders() {
+    use unimatrix_attestation::{
+        feed::observation::{Assignment, Credit, Evidence, Grant, Interval, Withdrawal},
+        policy::PublicKey,
+        witness,
+    };
+    use unimatrix_core::PolicyId;
+
+    let base = snapshot(&[package(144)]);
+    let previous = signed(&base);
+    let pin = base.checkpoint().unwrap().id();
+    let signer = public_key(&SEED);
+    let grant = Grant {
+        key: PublicKey::from_bytes(signer).unwrap(),
+        operator: [1; 32],
+        from: 10,
+        until: 30,
+        withdrawal: Withdrawal::Clear,
+    };
+    let branch = |n: u8| {
+        let log = snapshot(&[package(144), package(u64::from(n))]);
+        let next = signed(&log);
+        let path = log.consistency(1).unwrap();
+        let ready = witness::WitnessReady::prepare(
+            &checkpoint::verify(&previous, base.log(), &signer).unwrap(),
+            &checkpoint::verify(&next, base.log(), &signer).unwrap(),
+            pin,
+            &path,
+        )
+        .unwrap();
+        let seed = [n; 32];
+        let assignment = Assignment {
+            policy: PolicyId::of(b"F44").unwrap(),
+            log: base.log().clone(),
+            signer: grant,
+            observer: Grant {
+                key: PublicKey::from_bytes(public_key(&seed)).unwrap(),
+                operator: [n; 32],
+                ..grant
+            },
+        };
+        (
+            assignment,
+            next,
+            path,
+            witness::sign(&ready, &seed).unwrap(),
+            log.checkpoint().unwrap().id(),
+        )
+    };
+    let left = branch(2);
+    let right = branch(3);
+    assert_ne!(left.4, right.4);
+    for (view, other) in [(&left, &right), (&right, &left)] {
+        let (assignment, next, path, observation, id) = view;
+        let assess = |receipt: &[u8], compared: &[&[u8]]| {
+            assignment.assess(
+                pin,
+                Some(assignment.policy),
+                Some(Interval {
+                    earliest: 15,
+                    latest: 15,
+                }),
+                &Evidence {
+                    previous: &previous,
+                    next,
+                    path,
+                    observation: Some(receipt),
+                    compared,
+                },
+            )
+        };
+        let eligible = Credit::Eligible {
+            operator: assignment.observer.operator,
+            previous: pin,
+            next: *id,
+        };
+        assert_eq!(assess(observation, &[]).unwrap(), eligible);
+        assert!(assess(&other.3, &[]).is_err());
+        assert!(assess(observation, &[&other.3]).is_err());
+        assert_eq!(
+            assess(observation, &[next, next, &other.1]).unwrap(),
+            Credit::Disputed {
+                first: *id,
+                second: other.4
+            }
+        );
+        assert_eq!(assess(observation, &[next]).unwrap(), eligible);
+    }
+}
