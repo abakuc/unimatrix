@@ -1,0 +1,52 @@
+-- allium: 3
+-- Project one decision. Adapter facts and limits are specified in feed-adapters.md.
+enum Flag { no | yes }
+entity PendingCheckpoint {
+    reserved: Flag
+    unchanged: Flag
+    retained: Flag
+    authenticated: Flag
+    eligible: Flag
+    qualified: Flag
+}
+given { item: PendingCheckpoint }
+rule Finalize {
+    when: Finalize(reserved, unchanged, retained, authenticated)
+    requires: reserved = yes
+    requires: unchanged = yes
+    requires: retained = yes
+    requires: authenticated = yes
+    ensures: item.reserved = reserved
+    ensures: item.unchanged = unchanged
+    ensures: item.retained = retained
+    ensures: item.authenticated = authenticated
+    ensures: item.eligible = yes
+    ensures: item.qualified = no
+}
+rule Reset {
+    when: Reset()
+    ensures: item.reserved = no
+    ensures: item.unchanged = no
+    ensures: item.retained = no
+    ensures: item.authenticated = no
+    ensures: item.eligible = no
+    ensures: item.qualified = no
+}
+invariant PendingCheckpointNeedsReserved { item.eligible = no or item.reserved = yes }
+invariant PendingCheckpointNeedsUnchanged { item.eligible = no or item.unchanged = yes }
+invariant PendingCheckpointNeedsRetained { item.eligible = no or item.retained = yes }
+invariant PendingCheckpointNeedsAuthenticated { item.eligible = no or item.authenticated = yes }
+invariant PendingCheckpointGrantsNoQualification { item.qualified = no }
+surface PendingCheckpointSurface {
+    facing view: PendingCheckpoint
+    exposes:
+        view.reserved
+        view.unchanged
+        view.retained
+        view.authenticated
+        view.eligible
+        view.qualified
+    provides:
+        Finalize(reserved: Flag, unchanged: Flag, retained: Flag, authenticated: Flag)
+        Reset()
+}

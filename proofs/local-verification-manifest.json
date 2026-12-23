@@ -1087,5 +1087,122 @@
         "bend_rejects": true
       }
     ]
+  },
+  {
+    "name": "unimatrix-observation-window",
+    "repo": "unimatrix",
+    "source": "specs/allium/observation-window.allium",
+    "initial": "specs/allium/observation-window.initial.json",
+    "source_sha256": "sha256:6c9e7ba387afba0120746e210e0008a8c845d4d5b2b3a3396bc7d3ad0932c18b",
+    "initial_sha256": "sha256:dc02b6d7bc04a281941040456325cd38f098cf82b5d5c6830a7995e3b8857c42",
+    "required_yes": {
+      "Credit": [
+        "anchored",
+        "assigned",
+        "timely",
+        "uncontested"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Credit",
+        "remove": "    requires: anchored = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Credit",
+        "remove": "    requires: assigned = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Credit",
+        "remove": "    requires: timely = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Credit",
+        "remove": "    requires: uncontested = yes\n",
+        "bend_rejects": true
+      }
+    ]
+  },
+  {
+    "name": "unimatrix-pending-checkpoint",
+    "repo": "unimatrix",
+    "source": "specs/allium/pending-checkpoint.allium",
+    "initial": "specs/allium/pending-checkpoint.initial.json",
+    "source_sha256": "sha256:77fb7221dcc1b0f10b1466b8129c34080dc694c805f958572a075259784358f1",
+    "initial_sha256": "sha256:6a9c244177e01b7d48f40cfb55c876b6775a257bf33579060580ae1764e8aa0c",
+    "required_yes": {
+      "Finalize": [
+        "reserved",
+        "unchanged",
+        "retained",
+        "authenticated"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Finalize",
+        "remove": "    requires: reserved = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Finalize",
+        "remove": "    requires: unchanged = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Finalize",
+        "remove": "    requires: retained = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Finalize",
+        "remove": "    requires: authenticated = yes\n",
+        "bend_rejects": true
+      }
+    ]
+  },
+  {
+    "name": "unimatrix-replica-page",
+    "repo": "unimatrix",
+    "source": "specs/allium/replica-page.allium",
+    "initial": "specs/allium/replica-page.initial.json",
+    "source_sha256": "sha256:93b76ef623be8d00178f32d992f6865f340bc6cfc2fbfab82d180b51941c60c4",
+    "initial_sha256": "sha256:9b42f84d3fb7039b9df2355d3051a72009f41a2f0dd9ef8a666fa45ac757b815",
+    "required_yes": {
+      "Stage": [
+        "negotiated",
+        "targeted",
+        "contiguous",
+        "bounded"
+      ]
+    },
+    "stutter": [],
+    "mutations": [
+      {
+        "rule": "Stage",
+        "remove": "    requires: negotiated = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Stage",
+        "remove": "    requires: targeted = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Stage",
+        "remove": "    requires: contiguous = yes\n",
+        "bend_rejects": true
+      },
+      {
+        "rule": "Stage",
+        "remove": "    requires: bounded = yes\n",
+        "bend_rejects": true
+      }
+    ]
   }
 ]

@@ -1,0 +1,16 @@
+decision	inputs	enabled	qualification	fixture
+Credit	1111	yes	no	trusted observation at 19 before withdrawal at 20
+Credit	0111	no	no	prior ID from publisher alone
+Credit	1011	no	no	two keys under one operator
+Credit	1101	no	no	interval reaches withdrawal at 20
+Credit	1110	no	no	two authenticated roots at equal size
+Finalize	1111	yes	no	same pending job after eviction
+Finalize	0111	no	no	delayed reply for earlier job
+Finalize	1011	no	no	withdrawal after upload
+Finalize	1101	no	no	content missing before completion
+Finalize	1110	no	no	valid signature over different root
+Stage	1111	yes	no	first 16 entries of a verified 17-leaf target
+Stage	0111	no	no	different registry in capabilities
+Stage	1011	no	no	second page for a newer signed head
+Stage	1101	no	no	same entry twice
+Stage	1110	no	no	17 entries requested
