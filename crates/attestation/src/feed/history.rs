@@ -1,6 +1,6 @@
 //! Replay externally pinned signed policy revisions. No clock, discovery,
 //! persistence or grant of witness credit. Retain every original separately.
-use super::observation::{Assignment, Grant, Interval, Withdrawal};
+use super::observation::{Assignment, Credit, Evidence, Grant, Interval, Withdrawal};
 use crate::{
     Error,
     policy::{PublicKey, identifier},
@@ -9,7 +9,7 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use unimatrix_core::{PolicyId, checkpoint::LogId};
+use unimatrix_core::{CheckpointId, PolicyId, checkpoint::LogId};
 
 pub const PAYLOAD_TYPE: &str = "application/vnd.unimatrix.observation-policy.v1+json";
 const SCHEMA: &str = "unimatrix.observation-policy.v1";
@@ -70,6 +70,7 @@ struct Revision {
 }
 
 pub struct History {
+    root: PublicKey,
     log: LogId,
     revisions: Vec<Revision>,
 }
@@ -195,6 +196,7 @@ impl Pins<'_> {
             return Err(Error("history_tip"));
         }
         Ok(Replay::Checked(History {
+            root: self.root,
             log: self.log.clone(),
             revisions,
         }))
@@ -267,6 +269,87 @@ impl History {
             signer: grant(signer, Role::Log)?,
             observer: grant(observer, Role::Witness)?,
         })
+    }
+}
+
+/// Trusted inputs to a retrospective check. Never take these from a replica.
+pub struct Observation<'a> {
+    pub previous: CheckpointId,
+    pub signer: PublicKey,
+    pub observer: PublicKey,
+    pub at: Interval,
+    pub evidence: &'a Evidence<'a>,
+}
+
+/// Only provide current time when the host has independently established
+/// that the later tip and revocation snapshot are current for this scope.
+pub struct Later<'a> {
+    pub history: &'a History,
+    pub current: Option<Interval>,
+}
+
+#[derive(Debug)]
+pub struct Assessment {
+    pub historical_policy: PolicyId,
+    pub later_policy: Option<PolicyId>,
+    pub recorded: Credit,
+    pub reassessed: Credit,
+    pub current: Credit,
+}
+
+impl History {
+    /// Call on an independently pinned historical chain. Reverify the original
+    /// checkpoint pair and witness with the old roles, then restrict that result
+    /// using the independently supplied continuation. No retrospective grants.
+    pub fn review(
+        &self,
+        input: &Observation<'_>,
+        later: Option<Later<'_>>,
+    ) -> Result<Assessment, Error> {
+        let tip = self.revisions.last().ok_or(Error("history_gap"))?.id;
+        let evaluate = |history: &History, policy, time, reassess| {
+            let Some(assignment) =
+                history.assignment(policy, time, input.signer, input.observer, reassess)
+            else {
+                return Ok(Credit::Unknown);
+            };
+            assignment.assess(input.previous, Some(policy), Some(time), input.evidence)
+        };
+        let mut result = Assessment {
+            historical_policy: tip,
+            later_policy: None,
+            recorded: evaluate(self, tip, input.at, false)?,
+            reassessed: Credit::Unknown,
+            current: Credit::Unknown,
+        };
+        let Some(later) = later else {
+            return Ok(result);
+        };
+        let history = later.history;
+        if history.root != self.root
+            || history.log != self.log
+            || history
+                .revisions
+                .get(self.revisions.len() - 1)
+                .map(|r| r.id)
+                != Some(tip)
+        {
+            return Err(Error("history_not_continuation"));
+        }
+        let latest = history.revisions.last().ok_or(Error("history_gap"))?.id;
+        result.later_policy = Some(latest);
+        result.reassessed = evaluate(history, tip, input.at, true)?;
+        // A current grant cannot validate a disputed, missing, withdrawn or
+        // uncertain original observation.
+        if let Some(now) = later.current.filter(|t| t.earliest >= input.at.latest) {
+            let credit = evaluate(history, latest, now, false)?;
+            let established = matches!(result.recorded, Credit::Eligible { .. })
+                && matches!(result.reassessed, Credit::Eligible { .. });
+            if established || !matches!(credit, Credit::Eligible { .. }) {
+                result.current = credit;
+            }
+        }
+        Ok(result)
     }
 }
 
@@ -409,5 +492,130 @@ mod tests {
         let id = PolicyId::of(&bytes).unwrap();
         let env = sign_payload(&bytes, PAYLOAD_TYPE, &ROOT).unwrap();
         assert!(check(id, id, &[&env]).is_err());
+    }
+    #[test]
+    fn reassess_signed_observation_without_promoting_later_grants() {
+        use crate::{checkpoint, witness};
+        use unimatrix_core::{PackageId, log::LogSnapshot};
+        let empty = LogSnapshot::new(format!("log:{:064x}", 5).parse().unwrap());
+        let append = |log: &LogSnapshot, n| {
+            log.append(
+                log.root(),
+                log.size(),
+                PackageId::of(&[n]).unwrap().to_string().as_bytes(),
+            )
+            .unwrap()
+        };
+        let a = append(&empty, 1);
+        let b = append(&a, 2);
+        let pin = a.checkpoint().unwrap().id();
+        let previous = checkpoint::sign(&a.checkpoint().unwrap(), &[1; 32]).unwrap();
+        let next = checkpoint::sign(&b.checkpoint().unwrap(), &[1; 32]).unwrap();
+        let path = b.consistency(1).unwrap();
+        let ready = witness::WitnessReady::prepare(
+            &checkpoint::verify(&previous, a.log(), key(1).bytes()).unwrap(),
+            &checkpoint::verify(&next, a.log(), key(1).bytes()).unwrap(),
+            pin,
+            &path,
+        )
+        .unwrap();
+        let envelope = witness::sign(&ready, &[2; 32]).unwrap();
+        let evidence = Evidence {
+            previous: &previous,
+            next: &next,
+            path: &path,
+            observation: Some(&envelope),
+            compared: &[],
+        };
+        let at = |t| Interval {
+            earliest: t,
+            latest: t,
+        };
+        let input = Observation {
+            previous: pin,
+            signer: key(1),
+            observer: key(2),
+            at: at(19),
+            evidence: &evidence,
+        };
+        let (genesis, first) = signed(&document(None, 0, json!("clear")));
+        let Replay::Checked(old) = check(genesis, genesis, &[&first]).unwrap() else {
+            panic!()
+        };
+        let offline = old.review(&input, None).unwrap();
+        assert!(matches!(offline.recorded, Credit::Eligible { .. }));
+        assert_eq!(offline.current, Credit::Unknown);
+        assert_eq!(offline.reassessed, Credit::Unknown);
+        let continuation = |status| {
+            let (tip, last) = signed(&document(Some(genesis), 1, status));
+            let Replay::Checked(h) = check(genesis, tip, &[&first, &last]).unwrap() else {
+                panic!()
+            };
+            h
+        };
+        let replay = |history: &History, current| {
+            old.review(&input, Some(Later { history, current }))
+                .unwrap()
+        };
+        let clear = continuation(json!("clear"));
+        assert_eq!(replay(&clear, None).current, Credit::Unknown);
+        assert!(matches!(
+            replay(&clear, Some(at(20))).current,
+            Credit::Eligible { .. }
+        ));
+        assert_eq!(replay(&clear, Some(at(18))).current, Credit::Unknown);
+        let withdrawn = replay(&continuation(json!(18)), Some(at(20)));
+        assert!(matches!(withdrawn.recorded, Credit::Eligible { .. }));
+        assert_eq!(withdrawn.reassessed, Credit::Ineligible);
+        assert_eq!(withdrawn.current, Credit::Ineligible);
+        let boundary = replay(&continuation(json!(20)), Some(at(20)));
+        assert_eq!(boundary.reassessed, boundary.recorded);
+        assert_eq!(boundary.current, Credit::Ineligible);
+        assert_eq!(
+            replay(&continuation(json!("unknown")), Some(at(20))).reassessed,
+            Credit::Unknown
+        );
+        let fork = continuation(json!(30));
+        assert!(
+            clear
+                .review(
+                    &input,
+                    Some(Later {
+                        history: &fork,
+                        current: None
+                    })
+                )
+                .is_err()
+        );
+        assert!(
+            clear
+                .review(
+                    &input,
+                    Some(Later {
+                        history: &old,
+                        current: None
+                    })
+                )
+                .is_err()
+        );
+        let missing = Evidence {
+            observation: None,
+            ..evidence
+        };
+        let absent = Observation {
+            evidence: &missing,
+            ..input
+        };
+        let result = old
+            .review(
+                &absent,
+                Some(Later {
+                    history: &clear,
+                    current: Some(at(20)),
+                }),
+            )
+            .unwrap();
+        assert_eq!(result.recorded, Credit::Missing);
+        assert_eq!(result.current, Credit::Missing);
     }
 }
