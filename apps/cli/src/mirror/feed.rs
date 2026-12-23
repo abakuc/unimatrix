@@ -235,7 +235,10 @@ impl<'a> Mirror<'a> {
 
     fn store(&self, id: CheckpointId, files: &Files) -> Result<(), Failure> {
         let dir = self.generation(id);
-        if !exists(&dir)? {
+        if exists(&dir)? {
+            // Preserve truncated or conflicting generations for inspection.
+            self.verify_files(id, files)?;
+        } else {
             fs::create_dir(&dir)?;
         }
         fs::directory(&dir)?;
@@ -353,12 +356,7 @@ impl Mirror<'_> {
     fn publish(&self, target: CheckpointId) -> Result<(), Failure> {
         let pending = self.dir.join("pending");
         immutable(&pending, target.to_string().as_bytes())?;
-        fs::sync(&self.dir)?;
-        disk::rename(pending, self.dir.join("current")).map_err(io_error)?;
-        fs::sync(&self.dir).map_err(|_| Failure {
-            code: "feed_commit_uncertain",
-            exit: 4,
-        })
+        replace_pointer(&self.dir, fs::sync)
     }
     fn output(
         &self,
@@ -387,6 +385,18 @@ impl Mirror<'_> {
         })
         .to_string()
     }
+}
+
+fn replace_pointer(
+    dir: &Path,
+    mut sync: impl FnMut(&Path) -> Result<(), Failure>,
+) -> Result<(), Failure> {
+    sync(dir)?;
+    disk::rename(dir.join("pending"), dir.join("current")).map_err(io_error)?;
+    sync(dir).map_err(|_| Failure {
+        code: "feed_commit_uncertain",
+        exit: 4,
+    })
 }
 
 pub(crate) fn run(directory: &str, pins: &str, action: Action<'_>) -> Result<String, Failure> {
@@ -424,6 +434,7 @@ pub(crate) fn run(directory: &str, pins: &str, action: Action<'_>) -> Result<Str
         let outcome = if exists(&current)? {
             identical(&current, id.to_string().as_bytes())?;
             m.verify_files(id, &files)?;
+            fs::sync(&m.dir)?;
             "unchanged"
         } else {
             m.store(id, &files)?;
@@ -461,7 +472,7 @@ pub(crate) fn run(directory: &str, pins: &str, action: Action<'_>) -> Result<Str
     let Some((target, dir)) = advance else {
         return Ok(m.output("check", "read_only", &prior, inputs, items));
     };
-    if exists(&pending)? && pointer(&pending)? != target {
+    if exists(&pending)? && (pointer(&pending)? != target || !exists(&m.generation(target))?) {
         return Err(invalid("pending_mismatch"));
     }
     m.inventory(id, Some(target))?;
@@ -490,4 +501,39 @@ pub(crate) fn run(directory: &str, pins: &str, action: Action<'_>) -> Result<Str
     identical(&current, id.to_string().as_bytes())?;
     m.publish(target)?;
     Ok(m.output("advance", "committed", &installed, inputs, items))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn sync_failure_before_and_after_pointer_rename() {
+        let dir = std::env::temp_dir().join(format!("umx-pointer-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap_or_else(|e| panic!("{}", e.code));
+        let current = dir.join("current");
+        let pending = dir.join("pending");
+        fs::write_new(&current, b"old").unwrap_or_else(|e| panic!("{}", e.code));
+        fs::write_new(&pending, b"new").unwrap_or_else(|e| panic!("{}", e.code));
+        for failed in [1, 2] {
+            let mut calls = 0;
+            let result = replace_pointer(&dir, |path| {
+                calls += 1;
+                if calls == failed {
+                    Err(invalid("injected_sync_failure"))
+                } else {
+                    fs::sync(path)
+                }
+            });
+            let (expected, code) = if failed == 1 {
+                ("old", "injected_sync_failure")
+            } else {
+                ("new", "feed_commit_uncertain")
+            };
+            assert_eq!(calls, failed);
+            assert_eq!(result.err().map(|e| e.code), Some(code));
+            assert_eq!(disk::read_to_string(&current).unwrap(), expected);
+            assert_eq!(pending.exists(), failed == 1);
+        }
+        disk::remove_dir_all(dir).unwrap();
+    }
 }

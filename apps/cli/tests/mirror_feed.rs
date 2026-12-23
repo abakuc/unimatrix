@@ -220,6 +220,24 @@ fn mirror_advances_only_after_replaying_original_files() {
     check(&last, false);
     check(&first, true);
     assert!(pending.exists());
+    // M20. A deliberately incorrect writer skips the persistence check.
+    // The independent reader must detect the prematurely advanced pointer.
+    fs::remove_file(&bundle).unwrap();
+    fail();
+    assert_eq!(fs::read_to_string(&current).unwrap(), first);
+    write(current.clone(), &last);
+    assert_eq!(check(&last, false)["error"], "missing_selected_bundle");
+    write(current.clone(), &first);
+    write(bundle.clone(), BUNDLE);
+    let staged = path
+        .join("store/feed/generations")
+        .join(target.object_id().filename())
+        .join("page-17");
+    let original = fs::read(&staged).unwrap();
+    fs::remove_file(&staged).unwrap();
+    fail();
+    assert!(!staged.exists());
+    write(staged, original);
     assert_eq!(advance(&first, &last, true)["commit"], "committed");
     assert!(!pending.exists());
     assert_eq!(check(&last, true)["revocation"], "unknown");
