@@ -1,4 +1,5 @@
 //! Explicit selected pull preservation, never public redistribution or proof execution.
+pub(crate) mod feed;
 use crate::{Failure, invalid, io_error, private_state as fs, read, retrieval, signatures};
 use serde::{Deserialize, Serialize};
 use std::{
