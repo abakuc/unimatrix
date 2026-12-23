@@ -1,0 +1,3 @@
+import Prefix
+open Unimatrix.Feed
+example : (replay emptyHistory [7, 7]).count = 2 := by decide

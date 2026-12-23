@@ -1,0 +1,59 @@
+name: Serial feed prefix model
+on:
+  pull_request:
+    paths:
+      - 'verification/feed/**'
+      - '.github/workflows/feed-prefix-proof.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'verification/feed/**'
+      - '.github/workflows/feed-prefix-proof.yml'
+permissions:
+  contents: read
+jobs:
+  serial-prefix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify pinned Lean archive
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst
+          echo '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  lean.tar.zst' | sha256sum -c -
+          tar --zstd -xf lean.tar.zst
+      - name: Check serial model and require false equalities to fail
+        working-directory: verification/feed
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/revision
+          sha256sum Prefix.lean *.lean.fail "$RUNNER_TEMP/lean-4.36.0-linux/bin/lean" > evidence/inputs
+          sudo unshare --net -- runuser -u runner -- env -i HOME="$HOME" PATH="$RUNNER_TEMP/lean-4.36.0-linux/bin:/usr/bin:/bin" bash -euo pipefail <<'CHECK' 2>&1 | tee evidence/check.log
+          lean --version
+          lean -DwarningAsError=true -o Prefix.olean Prefix.lean
+          export LEAN_PATH="$PWD"
+          echo 'import Prefix' > Control.lean
+          for lemma in empty_valid step trace fresh_slot duplicate idempotent saturated retry_after_suffix; do
+            echo "#print axioms Unimatrix.Feed.$lemma" >> Control.lean
+          done
+          lean -DwarningAsError=true Control.lean | tee evidence/axioms
+          if grep -F 'sorryAx' evidence/axioms; then exit 1; fi
+          for name in Collision Duplicate Reassign; do
+            cp "$name.lean.fail" "$name.lean"
+            if lean -DwarningAsError=true "$name.lean" > "evidence/$name.log" 2>&1; then exit 1; fi
+            grep -i 'decide' "evidence/$name.log"
+            grep -Ei 'false|refut' "evidence/$name.log"
+          done
+          CHECK
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: feed-model-${{ github.sha }}-${{ github.run_attempt }}
+          path: verification/feed/evidence/
+          if-no-files-found: error
+          retention-days: 30

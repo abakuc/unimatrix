@@ -245,3 +245,9 @@ Each has four mandatory removed-guard controls. Neither decision can grant
 qualification. Reset clears only a model observation. Every guard is an
 adapter assumption. No sequence, cryptography, storage, policy or runtime
 refinement theorem is claimed. See the rule matrix for residual obligations.
+
+The [serial feed Lean candidate](../verification/feed/README.md) models
+immutable assignments and retries for one bounded log under serialized
+admission. It has separate rejection examples. Evidence for a checked revision
+requires explicit hosted replay. This is separate from the finite guard models
+and from Rust, storage and concurrency qualification.

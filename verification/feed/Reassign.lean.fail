@@ -1,0 +1,3 @@
+import Prefix
+open Unimatrix.Feed
+example : (replay emptyHistory [7, 9, 7]).slot 7 = some 2 := by decide
