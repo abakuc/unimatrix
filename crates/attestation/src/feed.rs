@@ -15,8 +15,8 @@ use unimatrix_core::{
     merkle::{ConsistencyScope, MerkleHash, verify_inclusion},
 };
 
-pub mod observation;
 pub mod history;
+pub mod observation;
 
 pub const CAPACITY: u64 = 128;
 pub const PAGE_LIMIT: usize = 16;
