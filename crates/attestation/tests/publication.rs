@@ -285,3 +285,124 @@ fn feed_proposals_bind_current_authority_and_never_replace_a_position() {
     };
     assert!(wrong.propose(&accepted, parent, &first, 30).is_err());
 }
+
+// F01–03 at the deterministic boundary. The fixture owns serialization and
+// retains signed checkpoints in memory. No storage or network receipt is issued.
+#[test]
+fn replay_competing_writers_in_both_orders() {
+    use std::{sync::Barrier, thread};
+    use unimatrix_attestation::{
+        checkpoint,
+        feed::{CheckedPrefix, Destination, Proposal},
+        public_key,
+    };
+    use unimatrix_core::{checkpoint::LogId, log::LogSnapshot, merkle::verify_consistency};
+
+    let policy = policy(&policy_document());
+    let key = PublicKey::parse(&key_text()).unwrap();
+    let log: LogId = format!("log:{}", "1".repeat(64)).parse().unwrap();
+    let signer = public_key(&[72; 32]);
+    let destination = Destination {
+        log: &log,
+        signer: &signer,
+        registry: policy.registry(),
+        policy: &policy,
+    };
+    let a = package();
+    let b = a.fork("distinct signed input".into()).unwrap();
+    let empty = LogSnapshot::new(log.clone()).checkpoint().unwrap();
+    let anchor = checkpoint::sign(&empty, &[72; 32]).unwrap();
+    for (seed, distinct, order) in [
+        (102, false, [0, 1]),
+        (102, false, [1, 0]),
+        (103, true, [1, 0]),
+        (103, true, [0, 1]),
+    ] {
+        let inputs = [&a, if distinct { &b } else { &a }];
+        let mut head = CheckedPrefix::restore(&log, &signer, empty.id(), &anchor, &[]).unwrap();
+        let reviews = inputs.map(review);
+        let intents = [0, 1].map(|i| envelope(&intent(inputs[i], &reviews[i], &policy)));
+        let admit =
+            |i: usize| authorise(inputs[i], &reviews[i], &intents[i], key, &policy, 30).unwrap();
+        // Both workers must capture the original parent before either may
+        // propose a reservation. The test coordinator controls the commit order.
+        let barrier = Barrier::new(2);
+        let stage = |i| {
+            let parent = head.checkpoint().id();
+            barrier.wait();
+            let Proposal::Reserve { next, index, .. } =
+                destination.propose(&head, parent, &admit(i), 30).unwrap()
+            else {
+                panic!("unexpected duplicate at empty anchor")
+            };
+            assert_eq!(index, 0);
+            next.root()
+        };
+        let staged = thread::scope(|s| {
+            let worker = s.spawn(|| stage(0));
+            let other = stage(1);
+            [worker.join().unwrap(), other]
+        });
+        assert_eq!(staged[0] != staged[1], distinct);
+        let mut ids = Vec::new();
+        let mut retained: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+        for i in [order[0], order[1], 0] {
+            let ready = admit(i);
+            let decision = match destination.propose(&head, empty.id(), &ready, 30) {
+                Ok(decision) => decision,
+                Err(error) => {
+                    assert!(distinct && ids.len() == 1 && i == order[1]);
+                    assert_eq!(error.code(), "feed_parent_changed");
+                    destination
+                        .propose(&head, head.checkpoint().id(), &ready, 30)
+                        .unwrap()
+                }
+            };
+            match decision {
+                Proposal::CompareOriginal { index } => {
+                    assert_eq!(ids[index as usize], inputs[i].id());
+                    let (original, proof) = &retained[index as usize];
+                    assert_eq!(original, &intents[i]);
+                    let checked = checkpoint::verify(proof, &log, &signer).unwrap();
+                    assert_eq!(checked.checkpoint().size(), index + 1);
+                    assert_eq!(
+                        checked.checkpoint().root(),
+                        head.snapshot().prefix_root(index + 1).unwrap()
+                    );
+                }
+                Proposal::Reserve {
+                    parent,
+                    index,
+                    next,
+                } => {
+                    assert_eq!(parent, head.checkpoint().id());
+                    assert_eq!(index, ids.len() as u64);
+                    assert!(!ids.contains(&inputs[i].id()));
+                    assert_eq!(next.size(), index + 1);
+                    assert_eq!(next.prefix_root(index).unwrap(), head.snapshot().root());
+                    verify_consistency(
+                        index,
+                        next.size(),
+                        head.snapshot().root(),
+                        next.root(),
+                        &next.consistency(index).unwrap(),
+                    )
+                    .unwrap();
+                    ids.push(inputs[i].id());
+                    let target = next.checkpoint().unwrap();
+                    let proof = checkpoint::sign(&target, &[72; 32]).unwrap();
+                    head =
+                        CheckedPrefix::restore(&log, &signer, target.id(), &proof, &ids).unwrap();
+                    retained.push((intents[i].clone(), proof));
+                }
+            }
+        }
+        let expected = if distinct {
+            order.map(|i| inputs[i].id()).to_vec()
+        } else {
+            vec![a.id()]
+        };
+        assert_eq!(ids, expected, "schedule {seed}, order {order:?}");
+        assert_eq!(retained.len(), expected.len());
+    }
+}
