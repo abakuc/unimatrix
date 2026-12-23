@@ -1,0 +1,21 @@
+case	seed	input_or_interruption	required_observation
+M01	116	drop all hints and import full suffix	target checked without hints
+M02	115	replay identical committed target	revalidate and report unchanged
+M03	119	stop after first of two pages	revalidate staged bytes before continuing
+M04	119	replace target between pages	reject mixed prefix
+M05	120	disconnect with only retained controls	check without network
+M06	121	new process after pointer rename	recover exact target after recheck
+M07	122	modify first retained UMLG leaf	reject before advancement
+M08	123	zero one inclusion sibling	reject page
+M09	124	zero one consistency sibling	reject suffix without alleging fork
+M10	125	authenticated equal-size different roots	preserve both and suspend
+M11	126	restore entire older directory	external expected ID detects rollback
+M12	129	duplicate pin key or unknown profile	reject before mutation
+M13	130	control of 262145 bytes	bounded rejection
+M14	138	missing selected bundle	incomplete and prior cursor retained
+M15	139	verified selected bundle and one unselected leaf	retain selected and explicitly enumerate skipped
+M16	147	file sync fails before rename	old pointer remains
+M17	147	directory sync fails after rename	uncertain and no success
+M18	119	changed pending pointer	refuse adoption
+M19	122	alter pin bytes or mirror selection	reject binding
+M20	119	omit persisted guard and drop bundle	mutant must expose false advancement
