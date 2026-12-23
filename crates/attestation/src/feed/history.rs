@@ -618,4 +618,106 @@ mod tests {
         assert_eq!(result.recorded, Credit::Missing);
         assert_eq!(result.current, Credit::Missing);
     }
+
+    #[test]
+    fn rotated_witness_preserves_one_operator_and_rejects_mixed_log_keys() {
+        use crate::{checkpoint, witness};
+        use unimatrix_core::{PackageId, log::LogSnapshot};
+
+        // H05: two keys under one operator, on opposite sides of the cutover.
+        let (genesis, first) = signed(&document(None, 0, json!("clear")));
+        let mut revision = document(Some(genesis), 1, json!("clear"));
+        let grants = revision["grants"].as_array_mut().unwrap();
+        let grant = grants.iter_mut().find(|g| g["role"] == "witness").unwrap();
+        grant["key"] = json!(key_text(key(3).bytes()));
+        grant["valid_from"] = json!(20);
+        grants.sort_by_key(|g| g["key"].as_str().unwrap().to_owned());
+        let (tip, second) = signed(&revision);
+        let Replay::Checked(old) = check(genesis, genesis, &[&first]).unwrap() else {
+            panic!()
+        };
+        let Replay::Checked(new) = check(genesis, tip, &[&second, &first]).unwrap() else {
+            panic!()
+        };
+
+        let empty = LogSnapshot::new(format!("log:{:064x}", 5).parse().unwrap());
+        let base = PackageId::of(b"first").unwrap().to_string();
+        let a = empty.append(empty.root(), 0, base.as_bytes()).unwrap();
+        let package = PackageId::of(b"rotation").unwrap().to_string();
+        let b = a.append(a.root(), a.size(), package.as_bytes()).unwrap();
+        let pin = a.checkpoint().unwrap().id();
+        let previous = checkpoint::sign(&a.checkpoint().unwrap(), &[1; 32]).unwrap();
+        let next = checkpoint::sign(&b.checkpoint().unwrap(), &[1; 32]).unwrap();
+        let path = b.consistency(1).unwrap();
+        let ready = witness::WitnessReady::prepare(
+            &checkpoint::verify(&previous, a.log(), key(1).bytes()).unwrap(),
+            &checkpoint::verify(&next, a.log(), key(1).bytes()).unwrap(),
+            pin,
+            &path,
+        )
+        .unwrap();
+        let original = witness::sign(&ready, &[2; 32]).unwrap();
+        let rotated = witness::sign(&ready, &[3; 32]).unwrap();
+        let at = |t| Interval {
+            earliest: t,
+            latest: t,
+        };
+        let evidence = Evidence {
+            previous: &previous,
+            next: &next,
+            path: &path,
+            observation: Some(&original),
+            compared: &[],
+        };
+        let before = Observation {
+            previous: pin,
+            signer: key(1),
+            observer: key(2),
+            at: at(19),
+            evidence: &evidence,
+        };
+        let later = Later {
+            history: &new,
+            current: Some(at(20)),
+        };
+        let prior = old.review(&before, Some(later)).unwrap();
+        assert!(matches!(prior.recorded, Credit::Eligible { .. }));
+        assert_eq!(prior.reassessed, prior.recorded);
+        assert_eq!(prior.current, Credit::Unknown);
+
+        let replacement = Evidence {
+            observation: Some(&rotated),
+            ..evidence
+        };
+        let after = Observation {
+            observer: key(3),
+            at: at(20),
+            evidence: &replacement,
+            ..before
+        };
+        let fresh = new.review(&after, None).unwrap();
+        assert_eq!(fresh.recorded, prior.recorded);
+        assert!(
+            new.assignment(genesis, at(19), key(1), key(3), false)
+                .is_none()
+        );
+        let stale = Observation {
+            evidence: &evidence,
+            ..after
+        };
+        assert!(new.review(&stale, None).is_err());
+
+        // H06: a valid new log signature cannot silently bridge log keys.
+        let other = checkpoint::sign(&b.checkpoint().unwrap(), &[4; 32]).unwrap();
+        assert!(checkpoint::verify(&other, a.log(), key(4).bytes()).is_ok());
+        let mixed = Evidence {
+            next: &other,
+            ..replacement
+        };
+        let transition = Observation {
+            evidence: &mixed,
+            ..after
+        };
+        assert!(new.review(&transition, None).is_err());
+    }
 }
