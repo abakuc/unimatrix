@@ -33,3 +33,17 @@ The general identity assumes the refund fits the beneficiary leg and both
 legs use the same currency and scale. It proves conservation for these amounts.
 Posting order, authority, persistence and duplicate prevention require separate
 implementation evidence.
+
+## Market conservation
+
+[Market.lean](Market.lean) uses the same pinned parent for the
+[scale-seven rules](https://github.com/abakuc/ferenginar/blob/0b5a976ede7f9aada280cec5b5e789acd3e96cdb/specs/market.md).
+After issuance, count returned funds in the treasury as available tokens.
+There are at most four billion across these nonnegative holdings. This
+differs from the signed accounting view by the constant issuance liability.
+Assume a single asset, exact natural amounts, distinct parties, affordable
+payments and at most 10004 events each at most one billion units. The
+negative example drops affordability. The native replay authenticates
+finance-allocation 0.1.0 separately from the local consumer theorems.
+The caller reads registration.json and retains the reference for 30 days.
+Neither proves implementation, observed events or authorisation.

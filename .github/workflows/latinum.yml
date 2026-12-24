@@ -47,3 +47,32 @@ jobs:
           if "$lean" Overcredit.lean > overcredit.log 2>&1; then exit 1; fi
           grep -i 'decide' overcredit.log
           sha256sum Overcredit.lean
+          cp "$GITHUB_WORKSPACE/examples/latinum/Market.lean" .
+          "$lean" -DwarningAsError=true Market.lean
+          printf 'import Finance\nexample : (0 : Nat) - 50000000 + 50000000 = 0 := by decide\n' > Unfunded.lean
+          if "$lean" Unfunded.lean > unfunded.log 2>&1; then exit 1; fi
+          grep -i 'decide' unfunded.log
+          sha256sum Market.lean Unfunded.lean
+  market-replay:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: allocation
+        uses: ./actions/verify
+        with:
+          proof: finance-allocation
+      - name: Read back the caller registration before any publication
+        env:
+          PACKAGE: ${{ steps.allocation.outputs.package }}
+          EVIDENCE: ${{ steps.allocation.outputs.evidence }}
+          DIRECTORY: ${{ steps.allocation.outputs.evidence-directory }}
+        run: |
+          set -euo pipefail
+          test "$PACKAGE" = umx:1:package:sha256:ff1fc9c9251842c5ee0f0c0cb65b9dba9bc11cb5fbd5826f836ab3ef9b61399e
+          [[ "$EVIDENCE" =~ ^umx:1:evidence:sha256:[0-9a-f]{64}$ ]]
+          jq -e '.proof == env.PACKAGE and .repository == env.GITHUB_REPOSITORY and .commit == env.GITHUB_SHA and .attempt == env.GITHUB_RUN_ATTEMPT and .cleanup == "confirmed" and .cached == false and .mathematical == "project_reported_pass" and .implementation == "not_evaluated" and .publication == "requires_explicit_review" and .independent_operator_verification == false' "$DIRECTORY/registration.json"
+          echo "$EVIDENCE"

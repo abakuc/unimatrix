@@ -14,6 +14,9 @@ outputs:
   evidence:
     description: Addressed project verification reference
     value: ${{ steps.verify.outputs.evidence }}
+  evidence-directory:
+    description: Local caller evidence directory for same-job readback
+    value: ${{ steps.verify.outputs.evidence-directory }}
 runs:
   using: composite
   steps:
