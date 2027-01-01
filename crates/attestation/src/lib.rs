@@ -11,6 +11,7 @@ use unimatrix_core::ExpectedCheckInputs;
 
 pub mod checkpoint;
 pub mod conflicts;
+pub mod decision;
 pub mod derivation;
 pub mod feed;
 pub mod feed_wire;
