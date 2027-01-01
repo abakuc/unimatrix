@@ -24,6 +24,68 @@ cli('inclusion',['log','inclusion',snapshot,'--index','0','--output',inclusion])
 cli('check-inclusion',['transparency','inclusion','--leaf',one,'--index','0','--size','2','--root',second.root,'--path',inclusion]);
 cli('consistency',['log','consistency',snapshot,'--first-size','1','--output',consistency]);
 cli('check-consistency',['transparency','consistency','--first-size','1','--second-size','2','--first-root',first.root,'--second-root',second.root,'--path',consistency]);
+
+// F48, seed 148. Only exported bytes cross into the second directory.
+// The transfer, key and pin are synthetic and controlled by one test host.
+{
+  const destination = join(dir, 'restore-148');
+  mkdirSync(destination, {mode: 0o700});
+  const restored = join(destination, 'ab');
+  const extended = join(destination, 'abc');
+  const c = join(destination, 'entry-c');
+  const key = join(dir, 'fixture-key');
+  const pub = join(dir, 'fixture-public');
+  const proof = join(destination, 'path-2-3');
+  writeFileSync(key, Buffer.alloc(32, 72), {mode: 0o600});
+  writeFileSync(c, 'public event three');
+  cli('f48-public', ['export-public-key', key, '--output', pub]);
+
+  const authenticate = (label, path) => {
+    const payload = path + '.json';
+    const envelope = path + '.dsse';
+    cli(label + '-checkpoint', ['log', 'checkpoint', path, '--output', payload]);
+    cli(label + '-sign', ['checkpoint', 'sign', payload, '--key', key, '--output', envelope]);
+    const verified = json(label + '-verify', ['checkpoint', 'verify', envelope,
+      '--log', log, '--public-key', pub]);
+    return {verified, envelope, claim: JSON.parse(readFileSync(payload))};
+  };
+  const anchor = authenticate('f48-ab', snapshot);
+  if (anchor.verified.checkpoint !== second.checkpoint || anchor.claim.root !== second.root ||
+      anchor.claim.size !== 2) throw new Error('F48 original anchor');
+  copyFileSync(snapshot, restored);
+  copyFileSync(anchor.envelope, restored + '.dsse');
+  const before = readFileSync(restored);
+  const signedBefore = readFileSync(restored + '.dsse');
+  const transferred = json('f48-restored-signature', ['checkpoint', 'verify',
+    restored + '.dsse', '--log', log, '--public-key', pub]);
+  if (transferred.checkpoint !== anchor.verified.checkpoint) throw new Error('F48 transferred anchor');
+
+  const extend = (path, output) => ['log', 'append', path, '--expect-root', anchor.claim.root,
+    '--expect-size', '2', '--entry', c, '--output', output];
+  const altered = Buffer.from(before);
+  altered[altered.length - 1] ^= 1;
+  const corrupt = join(destination, 'altered');
+  const refused = join(destination, 'refused');
+  writeFileSync(corrupt, altered);
+  cli('f48-reject-changed-ab', extend(corrupt, refused), {exit: 2, error: 'log_parent_mismatch'});
+  if (existsSync(refused)) throw new Error('F48 changed parent produced output');
+
+  const next = json('f48-append-c', extend(restored, extended));
+  const target = authenticate('f48-abc', extended);
+  if (target.claim.root !== next.root || target.claim.size !== 3 || next.size !== 3 ||
+      target.verified.checkpoint === transferred.checkpoint) throw new Error('F48 target');
+  cli('f48-path', ['log', 'consistency', extended, '--first-size', '2', '--output', proof]);
+  cli('f48-verified-extension', ['transparency', 'consistency', '--first-size', '2',
+    '--second-size', '3', '--first-root', anchor.claim.root, '--second-root', target.claim.root,
+    '--path', proof]);
+  const included = join(destination, 'included-c');
+  cli('f48-path-c', ['log', 'inclusion', extended, '--index', '2', '--output', included]);
+  cli('f48-verified-c', ['transparency', 'inclusion', '--leaf', c, '--index', '2',
+    '--size', '3', '--root', target.claim.root, '--path', included]);
+  if (!before.equals(readFileSync(restored)) || !before.equals(readFileSync(snapshot)) ||
+      !signedBefore.equals(readFileSync(restored + '.dsse')) ||
+      !signedBefore.equals(readFileSync(anchor.envelope))) throw new Error('F48 prefix changed');
+}
 // Exact completed pending pointer: recovery advances once without a fresh append.
 writeFileSync(join(state,'current'),first.checkpoint);writeFileSync(join(state,'pending'),second.checkpoint,{mode:0o600});
 const recovered=json('recover',['log','state','status',state]);
